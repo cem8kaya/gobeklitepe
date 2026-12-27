@@ -226,6 +226,7 @@ export const HANDS = {
     caught: T('Şafakta kırdan ses geldi; tuzağına bir hayvan düşmüş olabilir.', 'There was a stir in the scrub at dawn; something may be in your snare.'),
     robbed: T('Bir tilki tuzağındaki avı kapmış.', 'A fox has robbed your snare.'),
     worn: T('Kırdaki tuzaklarından birinin ipi çürüyüp dağılmış.', 'The cord of one of your snares has rotted and fallen apart.'),
+    spoiled: T('Depodaki taze yiyeceğin bir kısmı bozulmuş. Kurutulan ve kabuklu olan dayanır.', 'Some of the fresh food in the store has gone bad. What is dried or in its shell will keep.'),
     mice: T('Nem ve fareler depodaki yiyeceğin bir kısmını götürmüş.', 'Damp and mice have taken some of the food in the store.'),
   },
   drive: {
@@ -324,6 +325,42 @@ export const NET = {
     left: (n, items) => T(`${n.tr} armağanını depoya bırakmış: ${listed(items, 'tr')}.`, `${n.en} has left a gift in the store: ${listed(items, 'en')}.`),
   },
   raising: (n) => (n > 1 ? T('Komşu ocaklardan gelenler de iplere asıldı.', 'People from the neighbouring hearths pulled on the ropes too.') : T('Komşu ocaktan gelenler de iplere asıldı.', 'People from the neighbouring hearth pulled on the ropes too.')),
+};
+
+/** v0.5: the wheel of the year */
+export const YEAR_TEXT = {
+  notYet: (n) => (n <= 1 ? T('Mevsim yarın dönüyor.', 'The season turns tomorrow.') : T(`Mevsimin dönmesine ${n} gün var.`, `The season turns in ${n} days.`)),
+  away: T('Mevsim dönüyor. Yeni mevsim evde, kendi ocağının başında karşılanır.', 'The season is turning. A new season is met at home, by your own hearth.'),
+  noChild: T('Yaşam ancak öğrettiğin çocuklardan biriyle sürebilir.', 'Life can only go on with one of the children you have taught.'),
+  notNow: T('Bu, yıl tamamlandığında, yeni mevsimin ilk günü kararlaştırılır.', 'This is decided when the year has come full circle, on the first day of the new season.'),
+  news: {
+    summer: T('Otlar sararıyor, rüzgâr ısındı. Yarın yaza dönüyor.', 'The grass is yellowing and the wind has warmed. Tomorrow turns to summer.'),
+    autumn: T('Gölgeler uzadı, sürüler kıpırdanıyor. Yarın sonbahara dönüyor.', 'The shadows are longer and the herds are restless. Tomorrow turns to autumn.'),
+    winter: T('Kuzeyden soğuk kokusu geliyor. Yarın kışa dönüyor; depona ve odununa bir daha bak.', 'The north smells of cold. Tomorrow turns to winter; look over your store and your wood once more.'),
+    spring: T('Buzun altından su sesi geliyor. Yarın ilkbahara dönüyor.', 'Water is moving under the ice. Tomorrow turns to spring.'),
+    shattered: T('Deneme yerindeki olgun başaklar dağılmış, taneler toprağa dökülmüş.', 'The ripe ears on the trial plot have fallen apart and dropped their grain.'),
+  },
+  trial: {
+    dark: T('Bu iş için gün ışığı gerekiyor.', 'This needs daylight.'),
+    storm: T('Fırtına dinmeden toprakla uğraşılmaz.', 'No one works the ground until the storm has passed.'),
+    noSeed: (n) => T(`En az ${n} ayrılmış tohum gerekiyor. Yabani siyezin en dolgun başaklarını öğütme taşının başında ayır.`, `You need at least ${n} picked seeds. Pick out the fullest ears of wild einkorn at the grinding stone.`),
+    when: {
+      summer: T('Toprak taş gibi, yağmur yok. Tohum sonbahar yağmurunu bekler.', 'The ground is like stone and there is no rain. Seed waits for the autumn rains.'),
+      winter: T('Toprak donmuş. Tohum sonbaharda ya da ilkbaharda atılır.', 'The ground is frozen. Seed goes in during autumn or spring.'),
+    },
+    tended: T('Bugün ot ayıkladın, kuşları kovdun. Yarın yine bakarsın.', 'You have weeded and chased off the birds today. Look again tomorrow.'),
+    opened: T('Birkaç adımlık yeri taştan ve ottan arındırdın. Toprak kara ve gevşek.', 'You have cleared a few steps of ground of stones and grass. The earth is dark and loose.'),
+    sown: {
+      autumn: T('Tohumu yağmurdan önce toprağa verdin. Kışı toprağın altında geçirecek.', 'You gave the seed to the earth before the rains. It will spend the winter below.'),
+      spring: T('Tohumu geç de olsa toprağa verdin. Yağmur yeterse seyrek çıkar.', 'You gave the seed to the earth, late as it is. If the rain lasts, it will come up thin.'),
+    },
+    tend: {
+      sown: T('Toprağın üstüne diken serdin; kuşlar eşeleyemez.', 'You spread thorns over the ground so that the birds cannot scratch.'),
+      sprout: T('Filizlerin üstünden karı araladın, ezilenleri doğrulttun.', 'You eased the snow off the shoots and set the crushed ones upright.'),
+      green: T('Aralarındaki otu yoldun, ceylan izlerinin önüne taş dizdin.', 'You pulled the weeds between them and set stones across the gazelle tracks.'),
+    },
+    reaped: T('Başakları avucunun içinde topladın. Yarısı eline gelmeden dağıldı.', 'You gathered the ears into your palm. Half of them fell apart before you had them.'),
+  },
 };
 
 export const DREAMS = [

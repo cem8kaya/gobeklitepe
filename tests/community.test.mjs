@@ -137,7 +137,7 @@ test('tasks about people are mixed in, never more than two per phase, and only w
 
 test('a v0.1 save loads: the community appears, the old progress stays', () => {
   const a = createGame({ season: 'autumn', seed: 12 }); until(a, 10); until(a, 10); a.gather('wood'); a.state.vitals.bond = 60; a.state.pillar.stage = 2; const old = a.serialize(); old.v = 1; delete old.state.community; delete old.priv.community; delete old.priv.rng.people; for (const k of ['gifts', 'swaps', 'requests', 'jobs', 'lessons']) delete old.state.stats[k]; for (const k of ['gifts', 'lean', 'giftBond', 'rites']) delete old.priv.day[k];
-  const g = createGame({ save: JSON.parse(JSON.stringify(old)) }), s = g.state; assert.equal(s.day, 2); assert.equal(s.pillar.stage, 2); assert.equal(s.inv.wood, a.state.inv.wood); assert.equal(Object.keys(s.community.rel).length, 12); assert.ok(g.requests().length === 1 && g.barterView('v3').stock.length > 0); assert.ok(g.relation('v1').value >= 6, 'not a stranger any more'); finite(g.serialize()); assert.equal(g.serialize().v, 4); g.talk('v1'); until(g, 10); assert.ok(g.requests().length >= 1); finite(g.serialize());
+  const g = createGame({ save: JSON.parse(JSON.stringify(old)) }), s = g.state; assert.equal(s.day, 2); assert.equal(s.pillar.stage, 2); assert.equal(s.inv.wood, a.state.inv.wood); assert.equal(Object.keys(s.community.rel).length, 12); assert.ok(g.requests().length === 1 && g.barterView('v3').stock.length > 0); assert.ok(g.relation('v1').value >= 6, 'not a stranger any more'); finite(g.serialize()); assert.equal(g.serialize().v, 5); g.talk('v1'); until(g, 10); assert.ok(g.requests().length >= 1); finite(g.serialize());
   const half = calm(at(9)); half.state.community.rel.v10 = 40; half.assignJob('v10', 'wood'); half.state.community.stock.v1 = {}; const copy = createGame({ save: JSON.parse(JSON.stringify(half.serialize())) }); assert.deepEqual(copy.state.community, half.state.community, 'an empty stock stays empty'); half.rest(4); copy.rest(4); assert.equal(JSON.stringify(copy.serialize()), JSON.stringify(half.serialize()));
 });
 
@@ -155,6 +155,6 @@ test('twenty days in every season: no NaN, no broken stock; the same twice; the 
 });
 
 test('balance with neighbours: autumn sits between spring and summer, nobody wins before day 4, winter stays hard', () => {
-  const pack = (season, style, n) => Array.from({ length: n }, (_, i) => run(season, style, i + 1, 7)), alive = (R) => R.filter((r) => r.alive).length / R.length, careless = Object.fromEntries(SEASON_IDS.map((s) => [s, alive(pack(s, 'careless', 24))]));
+  const pack = (season, style, n) => Array.from({ length: n }, (_, i) => run(season, style, i + 1, 7)), alive = (R) => R.filter((r) => r.alive).length / R.length, careless = Object.fromEntries(SEASON_IDS.map((s) => [s, alive(pack(s, 'careless', 72))]));
   assert.ok(careless.spring > careless.autumn + 0.1 && careless.autumn > careless.summer + 0.1, JSON.stringify(careless)); assert.ok(careless.autumn >= 0.4 && careless.autumn <= 0.8); assert.ok(careless.winter <= 0.45); for (const s of ['spring', 'winter']) for (const r of pack(s, 'careful', 12)) assert.ok(r.win === null || r.win >= 4);
 });

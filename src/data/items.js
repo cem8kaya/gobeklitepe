@@ -10,6 +10,7 @@ export const ITEMS = {
   hawthorn:  { tr: 'Alıç', en: 'Hawthorn berries', cat: 'food', w: 0.1, food: { hunger: 4, water: 3 } },
   herbs:     { tr: 'Yenilebilir ot', en: 'Edible herbs', cat: 'food', w: 0.05, food: { hunger: 2, water: 1 } },
   acorn:     { tr: 'Meşe palamudu', en: 'Acorns', cat: 'raw', w: 0.1 },
+  seed:      { tr: 'Ayrılmış tohum', en: 'Picked seed', cat: 'material', w: 0.05 },                  // v0.5: the best grains, kept back for the trial plot
   fiber:     { tr: 'Bitki lifi', en: 'Plant fibre', cat: 'material', w: 0.05 },
   wood:      { tr: 'Odun', en: 'Firewood', cat: 'material', w: 0.8 },
   stick:     { tr: 'Düz dal', en: 'Straight branch', cat: 'material', w: 0.3 },
@@ -36,6 +37,7 @@ export const ITEMS = {
   roast_meat:{ tr: 'Közde et', en: 'Ember-roasted meat', cat: 'food', w: 0.5, food: { hunger: 34, warm: 8 } },
   meat_grain:{ tr: 'Etli tahıl', en: 'Meat and grain mash', cat: 'food', w: 0.6, food: { hunger: 46, water: 6, warm: 14 } },
   dried_meat:{ tr: 'Kurutulmuş et', en: 'Dried meat', cat: 'food', w: 0.25, food: { hunger: 22, water: -4 } },
+  dried_fruit:{ tr: 'Kuru alıç', en: 'Dried hawthorn', cat: 'food', w: 0.08, food: { hunger: 8 } },   // v0.5: keeps through the winter, fresh berries do not
   brew:      { tr: 'Fermente tahıl içeceği', en: 'Fermented grain drink', cat: 'ritual', w: 0.6, food: { hunger: 6, water: 10, warm: 6 } },
   // worked materials
   leather:   { tr: 'İşlenmiş deri', en: 'Worked hide', cat: 'material', w: 0.7 },

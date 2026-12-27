@@ -23,9 +23,10 @@ const OPENING = {
   spring: { kind: 'clear', until: 12.5 }, autumn: { kind: 'clear', until: 11.5 }, summer: { kind: 'clear', until: 14 }, winter: { kind: 'cloudy', until: 11 },
 };
 
-export function initWeather(g) {
+/** base = hours at 00:00 of the day a season begins */
+export function initWeather(g, base = 0) {
   const { season } = g.state, S = SEASONS[season], o = OPENING[season];
-  g.priv.weather = { prev: { kind: o.kind, k: 0.8 }, cur: { kind: o.kind, k: 0.8 }, from: -9, until: o.until, snow: S.snow, wet: season === 'winter' ? 0.15 : 0, storms: 0 };
+  g.priv.weather = { prev: { kind: o.kind, k: 0.8 }, cur: { kind: o.kind, k: 0.8 }, from: base - 9, until: base + o.until, snow: S.snow, wet: season === 'winter' ? 0.15 : 0, storms: 0 };
   g.state.weather = { kind: o.kind, cloud: 0, rain: 0, snowfall: 0, mist: 0, storm: 0, snow: S.snow, wet: 0, dry: S.dry, temp: S.dayTemp, windX: 0, windZ: 0, windSpeed: 0, windDir: 0 };
   computeWeather(g);
 }

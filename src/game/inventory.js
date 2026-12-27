@@ -147,7 +147,7 @@ export function drop(g, id, n = 1) {
 }
 export function store(g, id, n = 1) {
   const s = g.state; if (s.over) return no(R.over); if (isAway(g)) return no(NET.storeHome); if (!g.inv.has(id)) return no(R.noSuch(id));
-  n = Math.min(whole(n), g.inv.count(id)); g.inv.storeAdd(id, n, g.inv.remove(id, n)); return { ok: true, n };
+  n = Math.min(whole(n), g.inv.count(id)); g.inv.storeAdd(id, n, g.inv.remove(id, n)); g.note('stock', id, n); return { ok: true, n };
 }
 export function take(g, id, n = 1) {
   const s = g.state; if (s.over) return no(R.over); if (isAway(g)) return no(NET.storeHome); if (!(s.storage[id] > 0)) return no(R.notStored(id));

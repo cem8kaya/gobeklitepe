@@ -27,5 +27,7 @@ export const RECIPES = [
   { id: 'roast_meat', out: { roast_meat: 1 }, in: { meat_raw: 1 }, station: 'hearth', hours: 0.3, energy: 1 },
   { id: 'meat_grain', out: { meat_grain: 2 }, in: { meat_raw: 1, flour: 1, herbs: 1 }, water: 1, station: 'hearth', hours: 0.6, energy: 1 },
   { id: 'dried_meat', out: { dried_meat: 1 }, in: { meat_raw: 1 }, station: 'hides', hours: 0.4, energy: 1 },
+  { id: 'dried_fruit', out: { dried_fruit: 2 }, in: { hawthorn: 4 }, station: 'hides', hours: 0.3, energy: 1 },
+  { id: 'seed', out: { seed: 4 }, in: { einkorn: 6 }, station: 'grind', hours: 0.5, energy: 2, mini: 'sort', evidence: 'reconstruction' },
   { id: 'brew', out: { brew: 2 }, in: { barley: 4, einkorn: 2 }, water: 2, station: 'trough', hours: 1.0, energy: 3, evidence: 'debated' },
 ];

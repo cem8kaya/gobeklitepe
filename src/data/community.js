@@ -3,7 +3,7 @@
 export const VALUE = {
   einkorn: 1, barley: 1, lentil: 1.2, almond: 1.5, pistachio: 1.5, hawthorn: 1, herbs: 0.7, acorn: 0.7, fiber: 0.8, wood: 1.2, stick: 0.8,
   flint: 2.5, basalt: 2.5, limestone: 1.5, ochre: 3.5, obsidian: 12, shell: 9, obsidian_blade: 16, shell_necklace: 46, meat_raw: 3, fat: 2.5, bone: 1.2, tendon: 2, hide_raw: 5, horn: 5, feather: 1.5,
-  flour: 3.5, roasted_grain: 2.5, porridge: 4, flatbread: 4, roast_meat: 5, meat_grain: 6.5, dried_meat: 4, brew: 5, leather: 9, rope: 3.5,
+  flour: 3.5, roasted_grain: 2.5, porridge: 4, flatbread: 4, roast_meat: 5, meat_grain: 6.5, dried_meat: 4, dried_fruit: 2.4, seed: 1.6, brew: 5, leather: 9, rope: 3.5,
   hammerstone: 3, blade: 5, scraper: 5, awl: 3, bow: 14, arrow: 1.6, spear: 9, torch: 4, snare: 5, basket: 9, waterskin: 14, cloak: 24, sandals: 8, sunhat: 6, beads: 1.8, necklace: 14,
 };
 /** relation 0..100 per villager. The tier is what the player sees. */

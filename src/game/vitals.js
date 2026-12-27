@@ -5,6 +5,7 @@ import { clamp, lerp } from '../core/rng.js';
 import { sunDirection } from '../core/astro.js';
 import { QUALITY } from '../data/craftwork.js';
 import { TOAST, OVER } from './text.js';
+import { hard } from './year.js';
 
 export const RATES = {
   hunger: 3.35, water: 4.3, energy: 2.35,           // idle-to-walking day, before season multipliers
@@ -47,7 +48,7 @@ function damage(g, cause, amount) { g.state.vitals.health -= amount; g.priv.dmg[
 
 /** advance the body by h hours. mode: 'awake' | 'work' | 'rest' | 'sleep' */
 export function stepVitals(g, h, act, mode) {
-  const s = g.state, v = s.vitals, D = SEASONS[s.season].drain, asleep = mode === 'sleep', resting = mode === 'rest';
+  const s = g.state, v = s.vitals, D = SEASONS[s.season].drain, tough = hard(s), asleep = mode === 'sleep', resting = mode === 'rest';
   const m = ACT[act.moving] || ACT.idle, work = act.working || mode === 'work' ? 1.25 : 1, burn = act.toil ? 1.2 : 1; // act.toil: energy per hour on a journey, a day-long march under a load
   const calm = s.buffs.calm > 0 ? 0.84 : 1;
   const F = feel(g, act, mode);
@@ -57,11 +58,11 @@ export function stepVitals(g, h, act, mode) {
   g.priv.bodyWet = clamp(g.priv.bodyWet + (pour * (s.wear.cloak ? 0.6 : 1) - g.priv.bodyWet * (0.35 + 1.8 * (act.heat || 0) + Math.max(0, F.t - 10) * 0.03)) * h);
   // hunger, water, energy
   const chill = F.t < 6 ? Math.min(0.35, (6 - F.t) * 0.022) : 0, sweat = F.t > 27 ? Math.min(1.1, (F.t - 27) * 0.048) : 0;
-  v.hunger -= RATES.hunger * D.hunger * calm * (asleep ? 0.42 : resting ? 0.7 : m[0] * work * burn) * (1 + chill) * h;
-  v.water -= RATES.water * D.water * calm * (asleep ? 0.4 : resting ? 0.65 : m[1] * work) * (1 + sweat) * h;
+  v.hunger -= RATES.hunger * D.hunger * tough * calm * (asleep ? 0.42 : resting ? 0.7 : m[0] * work * burn) * (1 + chill) * h;
+  v.water -= RATES.water * D.water * tough * calm * (asleep ? 0.4 : resting ? 0.65 : m[1] * work) * (1 + sweat) * h;
   if (asleep) v.energy += RATES.sleepEnergy * (1 + 0.2 * (act.comfort || 0)) * (act.bed === false ? 0.6 : 1) * (s.vitals.bond >= 40 ? 1.1 : 1) * (act.bed !== false && (act.heat || 0) > 0.3 ? 1.1 : 1) * (v.warmth < 25 || v.hunger < 8 ? 0.7 : 1) * h;
   else if (resting) v.energy += RATES.restEnergy * (F.sun > 0.45 && F.t > 30 ? 0.35 : 1) * h;
-  else v.energy -= (act.toil || RATES.energy * m[2]) * D.energy * calm * work * (v.warmth > 72 || v.warmth < 28 ? 1.25 : 1) * (v.hunger < 12 || v.water < 12 ? 1.25 : 1) * h;
+  else v.energy -= (act.toil || RATES.energy * m[2]) * D.energy * tough * calm * work * (v.warmth > 72 || v.warmth < 28 ? 1.25 : 1) * (v.hunger < 12 || v.water < 12 ? 1.25 : 1) * h;
   // warmth drifts toward its balance; fire and shade bring it back faster than the weather takes it away
   const toward = Math.abs(F.eq - 50) < Math.abs(v.warmth - 50) || (v.warmth - 50) * (F.eq - 50) < 0;
   const tau = toward ? ((act.heat || 0) > 0.3 ? 0.35 : 0.7) : asleep ? 2.2 : 1.7;

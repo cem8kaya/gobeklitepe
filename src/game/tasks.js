@@ -34,6 +34,11 @@
 //   journey_all    morning    see all three of them (3 places)
 //   shell_necklace noon       make a shell necklace (1)
 //   obsidian_blade noon       strike a blade from obsidian (1)
+// v0.5, only when the season asks for them:
+//   stock_wood     morning    autumn: carry firewood into the store: store('wood', n) (5)
+//   dry_food       noon       autumn: dry meat or berries for the winter (2 batches)
+//   sow_trial      noon       open the trial plot or sow it: trialWork() (1)
+//   tend_trial     morning    look after what grows there, or reap it: trialWork() (1)
 //   guests         afternoon  look after a guest from another place: talk, give, exchange, or raise the pillar with their help (1); offered when one is there
 import { mulberry32 } from '../core/rng.js';
 import { socialToday } from './community.js';
@@ -76,6 +81,10 @@ export const TASKS = {
   shell_necklace:{ phase: 'noon', goal: 1, bond: 1.8, open: true },
   obsidian_blade:{ phase: 'noon', goal: 1, bond: 1.6, open: true },
   guests:        { phase: 'afternoon', goal: 1, bond: 1.8, open: true },
+  stock_wood:    { phase: 'morning', goal: 5, bond: 1.6 },
+  dry_food:      { phase: 'noon', goal: 2, bond: 1.6 },
+  sow_trial:     { phase: 'noon', goal: 1, bond: 1.6 },
+  tend_trial:    { phase: 'morning', goal: 1, bond: 1.4 },
 };
 export const TASK_IDS = Object.keys(TASKS);
 
@@ -83,10 +92,10 @@ const CEREAL = new Set(['einkorn', 'barley']);
 const WILD = new Set(['herbs', 'lentil', 'almond', 'pistachio', 'hawthorn', 'acorn']);
 const FUEL = new Set(['wood', 'stick']);
 const TOOLS = new Set(['hammerstone', 'blade', 'scraper', 'arrows', 'spear', 'bow', 'awl', 'rope', 'snare', 'torch', 'basket', 'waterskin', 'cloak', 'sandals', 'sunhat', 'beads', 'necklace', 'obsidian_blade', 'shell_necklace']);
-const PROCESS = new Set(['leather', 'dried_meat']);
+const PROCESS = new Set(['leather', 'dried_meat']), DRIED = new Set(['dried_meat', 'dried_fruit']);
 const RITES = new Set(['ancestors', 'pour', 'feast', 'raising', 'site']);
 
-const ANY = { request: true, ask: true, teach: true, meet: true }, ALL = { knap: true, snare: true, check: true, start: true, build: true, drive: true }, NET = { first: true, all: true, shell: true, obsidian: true, guests: false };
+const ANY = { request: true, ask: true, teach: true, meet: true }, ALL = { knap: true, snare: true, check: true, start: true, build: true, drive: true }, NET = { first: true, all: true, shell: true, obsidian: true, guests: false }, YEAR = { wood: false, dry: false, sow: false, tend: false };
 /** which of the v0.3 tasks make sense today */
 export function handsToday(g) {
   const s = g.state, h = s.house; return { knap: !g.priv.flags.sound, snare: !s.snares.length, check: s.snares.length > 0, start: !h, build: !!h && h.stage < HOUSE.roofed, drive: !driveReason(g, true) };
@@ -97,6 +106,11 @@ export function roadToday(g) {
   const s = g.state, f = g.priv.flags, seen = SITE_IDS.filter((id) => s.network.visited[id] > 0).length;
   return { first: !seen && s.vitals.bond >= 30, all: seen > 0 && seen < SITE_IDS.length, shell: !f.did_shell_necklace && total(s, 'shell') >= 4, obsidian: !f.did_obsidian_blade && total(s, 'obsidian') > 0, guests: s.network.visitors.length > 0 };
 }
+/** the same for the v0.5 tasks. They take the place of an everyday errand, so that no part of the day asks for more than before */
+export function yearToday(g) {
+  const s = g.state, t = s.trial, n = s.day - s.year.from, autumn = s.season === 'autumn' && (n > 0 || s.year.turns > 0), seeds = (s.inv.seed || 0) + (s.storage.seed || 0) + ((s.inv.einkorn || 0) + (s.storage.einkorn || 0)) / 3, grows = !!t && !['empty'].includes(t.stage);
+  return { wood: autumn && n % 2 === 0, dry: autumn && n % 2 === 1, sow: s.day >= 3 && !grows && ['autumn', 'spring'].includes(s.season) && n % 4 === 2 && (!t || seeds >= 2), tend: grows && n % 3 === (t.stage === 'ripe' ? 0 : 1) };
+}
 /** as a guest: lend a hand, talk, exchange, share the evening */
 export function chooseAway({ season, day, rite = false }) {
   const d = day - 1, winter = season === 'winter'; return ['carry_water', winter || d % 2 ? 'gather_wood' : 'gather_wild', d % 2 ? 'make_tool' : 'meet_people', 'swap_goods', 'share_food', rite ? 'ceremony' : 'hear_story'];
@@ -104,14 +118,14 @@ export function chooseAway({ season, day, rite = false }) {
 /** the ids offered on a given day, never more than two per phase. Deterministic for (seed, day, season, pillar stage, social).
  *  road: which of the v0.4 tasks make sense today
  *  social: which of the tasks about people are possible today (community.js, socialToday); hands: the same for the v0.3 tasks */
-export function chooseTasks({ season, day, seed, pillarStage = 0, social = ANY, hands = ALL, road = NET }) {
+export function chooseTasks({ season, day, seed, pillarStage = 0, social = ANY, hands = ALL, road = NET, year = YEAR }) {
   const rng = mulberry32((seed * 7919 + day * 104729) >>> 0);
   const winter = season === 'winter', d = day - 1, ids = [];
   // dawn: the ember comes first, then water or grinding
   ids.push('kindle_ember', (winter || d % 3 !== 1) ? 'carry_water' : 'grind_flour');
   // morning: one gentle errand and one bigger one
   const errands = winter ? ['gather_wood', 'gather_wood', 'gather_wild'] : season === 'autumn' ? ['gather_wild', 'gather_wood', 'gather_wild'] : ['gather_cereal', 'gather_wild', 'gather_wood'];
-  ids.push(errands[d % errands.length]);
+  ids.push(year.tend ? 'tend_trial' : year.wood ? 'stock_wood' : errands[d % errands.length]);
   const hunt = d % 2 === 1 || winter || rng() < 0.45, snares = [hands.check && 'check_snare', hands.snare && 'set_snare'];
   if (road.first && d % 6 === 3) ids.push('journey_first'); else if (road.all && d % 6 === 1 && d > 5) ids.push('journey_all');
   else if (hands.drive && d % 3 === 2) ids.push('drive_hunt');
@@ -119,7 +133,7 @@ export function chooseTasks({ season, day, seed, pillarStage = 0, social = ANY, 
   else if (hunt) ids.push('hunt');
   // noon: rest from the heat (or the cold), then the neighbours or fine hand work
   ids.push(winter ? 'warm_fire' : 'rest_shade');
-  if (d < 2 && social.meet) ids.push('meet_people');
+  if (d < 2 && social.meet) ids.push('meet_people'); else if (year.sow) ids.push('sow_trial'); else if (year.dry) ids.push('dry_food');
   else if (road.shell && d % 12 === 8) ids.push('shell_necklace'); else if (road.obsidian && d % 12 === 11) ids.push('obsidian_blade');
   else if (d % 2 === 0) ids.push(hands.knap && d % 4 === 2 ? 'learn_knap' : 'make_tool');
   else { const turn = [social.teach && 'teach_child', social.ask && 'ask_help']; ids.push(turn[(d >> 1) % 2] || turn[((d >> 1) + 1) % 2] || 'make_tool'); }
@@ -140,7 +154,7 @@ const fresh = (s, id) => ({ id, phase: TASKS[id].phase, done: false, n: 0, goal:
 /** late = somewhere else within the day (a journey has ended): what is done stays, and only what the rest of the day still allows is offered */
 export function newDayTasks(g, late = false) {
   const s = g.state, away = isAway(g), now = late ? dayClock(g) : 0;
-  let ids = s.journey ? [] : away ? chooseAway({ season: s.season, day: s.day, rite: g.riteToday() }) : chooseTasks({ season: s.season, day: s.day, seed: g.priv.seed, pillarStage: s.pillar.stage, social: socialToday(g), hands: handsToday(g), road: roadToday(g) });
+  let ids = s.journey ? [] : away ? chooseAway({ season: s.season, day: s.day, rite: g.riteToday() }) : chooseTasks({ season: s.season, day: s.day, seed: g.priv.seed, pillarStage: s.pillar.stage, social: socialToday(g), hands: handsToday(g), road: roadToday(g), year: yearToday(g) });
   const keep = s.tasks.filter((t) => (late && t.done) || (!t.done && TASKS[t.id]?.open && (away || late))); if (late) ids = ids.filter((id) => phaseWindow(TASKS[id].phase)[1] > now + 0.75);
   s.tasks = [...keep, ...ids.filter((id) => !keep.some((t) => t.id === id)).map((id) => fresh(s, id))]; if (!late) { g.priv.taskDay = s.day; g.priv.timed = {}; }
 }
@@ -185,9 +199,12 @@ export function noteAction(g, kind, a, n = 1) {
     case 'craft':
       if (a === 'flour') advanceTask(g, 'grind_flour', 1);
       else if (TOOLS.has(a)) advanceTask(g, 'make_tool', 1);
+      if (DRIED.has(a)) advanceTask(g, 'dry_food', 1);
       if (TASKS[a]?.open) reach(g, a, 1);
       else if (PROCESS.has(a)) advanceTask(g, 'butcher', 1);
       break;
+    case 'stock': if (a === 'wood') advanceTask(g, 'stock_wood', n); break;
+    case 'trial': advanceTask(g, a === 'open' || a === 'sow' ? 'sow_trial' : 'tend_trial', 1); break;
     case 'shade': advanceTask(g, 'rest_shade', n); break;
     case 'warm': advanceTask(g, 'warm_fire', n); break;
     case 'sound': g.priv.flags.sound = 1; advanceTask(g, 'learn_knap', 1); break;
