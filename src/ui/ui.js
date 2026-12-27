@@ -8,6 +8,7 @@ import { createPanels, FREEZES } from './panels.js';
 import { createLoading, createTitle, creditsBody, endScreen } from './title.js';
 import { runMini } from './mini.js';
 import { createTouch } from './touch.js';
+import { installGuard } from './guard.js';
 import { createVillager } from './villager.js';
 import { reliefEditor } from './relief_edit.js';
 import { SKILL_SIGN } from './hands.js';
@@ -19,7 +20,7 @@ import * as Content from '../data/content.js';
 export function createUI(opts = {}) {
   lang.v = opts.lang === 'en' ? 'en' : 'tr'; document.documentElement.lang = lang.v;
   if (!document.getElementById('gt-css')) { const s = h('style', { id: 'gt-css' }); s.textContent = CSS; document.head.append(s); }
-  const root = opts.root || document.body, el = h('div.gt.mouse', { style: textures() }), fade = h('div.fade'); root.append(el);
+  installGuard(); const root = opts.root || document.body, el = h('div.gt.mouse', { style: textures() }), fade = h('div.fade'); root.append(el);
   const ui = {
     opts, el, root: el, actions: {}, touch: null, game: null, mini: null, cardOpen: null, endOpen: false, trip: null, closedAt: -1e9, getCtx: () => opts.getCtx?.(),
     settings: { quality: opts.quality || 'high', volume: opts.volume ?? .8, sens: opts.sens ?? 1, invert: !!opts.invert },

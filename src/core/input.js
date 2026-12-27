@@ -6,7 +6,7 @@ export class Input {
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.clear());
     document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; if (was && !this.locked && this.enabled && !this.releasing) this.onUnlock?.(); this.releasing = false; });
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault()); canvas.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     canvas.addEventListener('mousedown', (e) => { if (!this.enabled) return; if (!this.locked && !this.noLock) { this.lock(); if (e.button === 0) { this.drag = true; return; } } if (e.button === 0) { if (this.locked || this.aim) this.fire = true; else this.drag = true; } if (e.button === 2) this.aim = true; });
     addEventListener('mouseup', (e) => { if (e.button === 0) { this.fire = false; this.drag = false; } if (e.button === 2) this.aim = false; });
     addEventListener('mousemove', (e) => { if (!this.enabled) return; if (this.locked || this.drag || (this.aim && !this.locked)) { this.dx += Math.max(-120, Math.min(120, e.movementX)); this.dy += Math.max(-120, Math.min(120, e.movementY)); } });

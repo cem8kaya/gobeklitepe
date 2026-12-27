@@ -1,6 +1,6 @@
 # Gobeklitepe - Anadolu: sürüm geçmişi ve geliştirme planı
 
-Şu anki sürüm: **v0.5.1 İlk adımlar** (27 Aralık 2026). Sıradaki: **v1.0 Cila**.
+Şu anki sürüm: **v0.5.2 Dokunuş** (27 Aralık 2026). Sıradaki: **v1.0 Cila**.
 
 Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde güncellenir: biten iş plandan geçmişe taşınır. Kurulum ve tuşlar için [README.md](README.md), arkeolojik kaynaklar için [docs/ARASTIRMA.md](docs/ARASTIRMA.md). An English version follows [below](#english).
 
@@ -13,6 +13,7 @@ Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde gü
 | v0.4.1 | 27.12.2026 | Açık lisans | bitti |
 | v0.5 | 27.12.2026 | Yılın çarkı | bitti |
 | v0.5.1 | 27.12.2026 | İlk adımlar | bitti |
+| v0.5.2 | 27.12.2026 | Dokunuş | bitti |
 | v1.0 | | Cila | planlandı |
 
 ## Değişmeyen ilkeler
@@ -96,9 +97,20 @@ Yeni oyuncu artık ne yapacağını oynayarak öğreniyor. Kurallar ve denge de�
 
 287 otomatik testin hepsi geçti.
 
+### v0.5.2 Dokunuş (27.12.2026)
+
+Bir iPad denemesinden gelen geri bildirim: el işaretine basılı tutunca tarayıcının "resmi kaydet" menüsü açılıyor, iş yarıda kalıyordu. Kurallar değişmedi, kayıtlar olduğu gibi açılır.
+
+- **Uzun basış oyunundur.** Tarayıcının resim sayabileceği hiçbir şey artık basılan yerde durmuyor. Resim menüsü, metin seçimi, büyüteç, parmakla büyütme ve sürükleme oyun içinde kapalı. Aynısı mini oyunlarda, kabartma çiziminde, yolculukta ve basılı tutarak eşya verilen değiş tokuşta da geçerli.
+- **Hiçbir düğme basılı kalmaz.** Araya bir çağrı, bildirim ya da başka bir uygulama girerse el, yürüme çubuğu ve bakış bırakılır.
+- **Geri kaydırmak oyunu kapatmaz.** Kenardan kaydırma ya da geri düğmesi önce açık sayfayı kapatır, sonra molayı açar, ancak ondan sonra sayfadan çıkar. Sayfadan ayrılırken oyun kaydedilir.
+- **Tablet yerleşimi.** Rehber kartı dik tutulan tablette bütün ekranı kaplamıyor.
+
+292 otomatik testin hepsi geçti. Yeni `tools/plays/touch.mjs` ekranın her noktasında parmağın altına bakar ve gerçek dokunuşlarla oynar.
+
 ## Bilinen eksikler
 
-- [ ] Oyun gerçek bir ekran kartında ve gerçek bir telefonda denenmedi. Bugüne kadarki denemeler ekran kartı olmayan bir makinede yapıldı.
+- [ ] Oyun gerçek bir iPad'de açılıyor ve oynanıyor, ama telefonlarda ve ekran kartlarında düzenli denenmedi. Otomatik denemeler ekran kartı olmayan bir makinede ve yalnızca Chromium ile yapılıyor; iOS'un uzun basış menüsü orada taklit edilemiyor.
 - [ ] Sesler kodla üretildi ve ölçüldü, ama kimse kulakla dinleyip dengelemedi.
 - [ ] Mini oyunların, sürek avının ve yolculuğun zorluğu yalnızca otomatik denemelerle ayarlandı.
 - [ ] Sayburç'ta bazı duvar uçlarında ince koyu çizgiler görünebiliyor.
@@ -126,7 +138,7 @@ Aşağıdaki maddeler taslaktır. Bir sürüme başlarken kapsam kesinleşir, oy
 
 ## English
 
-Current version: **v0.5.1 First steps** (27 December 2026). Next: **v1.0 Polish**. Progress is tracked with the check boxes in the Turkish part above.
+Current version: **v0.5.2 Touch** (27 December 2026). Next: **v1.0 Polish**. Progress is tracked with the check boxes in the Turkish part above.
 
 **Principles.** The game grew out of an article on daily life in Taş Tepeler and is set around 9500 BCE: no pottery, metal, wheel, writing, money, kings or priestly class. There is no music, only the sounds of nature, stone, wood, fire and bodies. All images and sounds are made in code, and the result is one HTML file that needs no network. Knowledge cards say what is certain, what is debated and what is reconstruction. The game is non-commercial, but only openly licensed code goes in.
 
@@ -146,9 +158,11 @@ Current version: **v0.5.1 First steps** (27 December 2026). Next: **v1.0 Polish*
 
 **v0.5.1 First steps (27.12.2026).** Rules and balance are unchanged and saves load as before. When a new life begins the game offers to show the way: fourteen short steps, from looking around and walking to fire, the store, knapping, meeting somebody, gathering, water and the day's work. A card points to the place with an arrow and moves on by itself once the thing has really been done; every step can be skipped (G), the help page starts or closes the guide, and a save remembers the step. On phones it speaks of the signs on the screen instead of keys. The help page now also tells how each kind of work is done. Two new tools look for errors at random: `tools/fuzz_rules.mjs` for the rules and `tools/plays/monkey.mjs` for the built game. Fixed: with a villager at work at the grinding, weaving or knapping place the key mostly chose the villager, now it chooses what you face; a death while the season fades, or a season turning right after the pillar was raised, could lay two screens over each other. All 287 automated tests pass.
 
+**v0.5.2 Touch (27.12.2026).** On an iPad, holding the hand sign opened the browser's "save image" menu and broke off the work. Nothing a browser could take for a picture lies under the finger any more, and its menu, text selection, magnifier, pinch zoom and dragging are off inside the game, also in the hand-skill games, the relief editor, on journeys and while goods are held in an exchange. A call or another app no longer leaves a button pressed. Swiping back first closes what is open, then pauses, and only then leaves the page; the game is saved on the way out. The guide's card no longer fills the width of an upright tablet. All 292 automated tests pass.
+
 ### Known gaps
 
-Not yet tried on a real graphics card or phone; sounds never balanced by ear; difficulty tuned by automated runs only; thin dark lines at some wall ends in Sayburç; after a change of generation the adults and elders of the village have not aged, and the new generation has no new pillar to raise; the balance of a whole year was measured with bots only; the source pages behind the new knowledge stones could not be opened and were read through search summaries; looking straight down at water at noon, the sun's reflection is a flat white patch; commercial use of the star table is not certain.
+Runs on a real iPad, but not yet tried systematically on phones and graphics cards; the automated runs use Chromium only and cannot imitate the long-press menu of iOS; sounds never balanced by ear; difficulty tuned by automated runs only; thin dark lines at some wall ends in Sayburç; after a change of generation the adults and elders of the village have not aged, and the new generation has no new pillar to raise; the balance of a whole year was measured with bots only; the source pages behind the new knowledge stones could not be opened and were read through search summaries; looking straight down at water at noon, the sun's reflection is a flat white patch; commercial use of the star table is not certain.
 
 ### Plan
 

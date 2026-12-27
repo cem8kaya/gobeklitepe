@@ -1,6 +1,7 @@
 // Shared stage for the hand-skill games: one canvas, one press input (space, click or touch), a clear start,
 // an escape and a verdict. Each game is an object {title, how, hint, update(dt, inp), draw(g, v), done, score}.
 import { clamp, h, reduced } from './dom.js';
+import { still } from './guard.js';
 import { t } from './strings.js';
 import { knap } from './mini_knap.js';
 import { carve } from './mini_carve.js';
@@ -25,7 +26,7 @@ export function runMini(ui, name, opts = {}) {
     const V = { w: 1000, h: 560, s: 1, d: 1, vw: 1000, vh: 560, t: 0, calm: reduced() }, G = make({ ...opts, child: opts.child || (/^v1[12]$/.test(ui.talkingTo || '') ? ui.talkingTo : null) }, V, ui), touch = !!ui.touch; let state = 'ready', raf = 0, last = 0, end = 0;
     const cv = h('canvas.stage', { 'aria-hidden': 'true' }), g = cv.getContext('2d'), inp = { held: false, pressed: false, released: false, x: 0, y: 0, moved: false, left: false, right: false, dir: '', digit: 0 }, live = h('div.vh', { 'aria-live': 'polite' });
     const head = h('h2', G.title), how = h('p', G.how), top = h('div.top', head, how), note = h('div.mnote', { hidden: true }), hint = h('div.hint', t('start'), h('small', touch ? t(G.touchHint || 'tap') : t(G.hint || 'press'))), leave = h('button.leave', { onclick: () => finish(0.3), tabindex: -1 }, h('span.keyonly', 'Esc'), t('esc'));
-    const el = h('div.mini', { role: 'dialog', 'aria-modal': 'true', 'aria-label': `${G.title}. ${G.how}`, tabindex: -1 }, cv, top, note, hint, leave, live); let topH = 90, botH = 74;
+    const el = h('div.mini', { role: 'dialog', 'aria-modal': 'true', 'aria-label': `${G.title}. ${G.how}`, tabindex: -1 }, cv, top, note, hint, leave, live); still(el); let topH = 90, botH = 74;
     function size() { const r = el.getBoundingClientRect(), d = Math.min(1.75, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); topH = top.offsetTop + top.offsetHeight + 6; botH = r.height < 480 ? 30 : r.width < 760 ? 118 : 74; const H = Math.max(120, r.height - topH - botH); V.w = clamp(r.width / H * V.h, 620, 1100); V.s = Math.min(r.width / V.w, H / V.h); V.cx = r.width / 2; V.cy = topH + H / 2; V.d = d; V.vw = r.width / V.s; V.vh = H / V.s; }
     const P = (e) => { const r = el.getBoundingClientRect(); inp.x = (e.clientX - r.left - V.cx) / V.s; inp.y = (e.clientY - r.top - V.cy) / V.s; };
     const down = () => { if (state === 'ready') { state = 'play'; hint.hidden = true; G.start?.(); if (G.eatFirst !== false) return; } if (!inp.held) { inp.held = true; inp.pressed = true; } }, up = () => { if (inp.held) { inp.held = false; inp.released = true; } };

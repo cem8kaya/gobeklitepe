@@ -2,6 +2,7 @@
 // main.js drives it: open, leg, event, result ... approach, progress, close. It has its own clock, because the 3D world is gone meanwhile.
 import { ITEMS } from '../data/items.js';
 import { arrowFocus, clamp, ground, h, lerp, reduced, sign } from './dom.js';
+import { still } from './guard.js';
 import { icon } from './hud.js';
 import { along, choiceCost, choiceText, EVENT, EVENT_SIGN, eventText, legLine, lightAt, nameTo, outcomeText, timeText, toScreen, trail, viewOf, whenText } from './net.js';
 import { paintRegion, steps } from './region.js';
@@ -75,5 +76,5 @@ export function createJourney(ui, start) {
     drop() { if (over) return; over = true; cancelAnimationFrame(raf); ro.disconnect(); move?.res(); busy = null; el.remove(); if (ui.trip === J) ui.trip = null; ui.closedAt = performance.now(); ui.sync?.(); },
     key(e) { const d = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (d) { busy?.rows[d[2] - 1]?.click(); return true; } if (e.code.startsWith('Arrow')) return busy ? arrowFocus(body, e.code) : true; if (e.code === 'Space' || e.code === 'Enter') { if (busy && body.contains(document.activeElement)) return e.repeat; if (move && !e.repeat) fast = true; return true; } return e.code === 'Escape'; },
   };
-  el.addEventListener('pointerdown', (e) => { if (move && !busy && !e.target.closest('button')) fast = true; }); el.addEventListener('contextmenu', (e) => e.preventDefault()); return J;
+  el.addEventListener('pointerdown', (e) => { if (move && !busy && !e.target.closest('button')) fast = true; }); still(el); return J;
 }

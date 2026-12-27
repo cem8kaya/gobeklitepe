@@ -75,7 +75,7 @@ export function createVillager(ui) {
   function shift(from, id, n) { const map = from === 'pack' || from === 'give' ? S.give : S.get, V = S.V, max = from === 'pack' ? Q.have(G(), id) : from === 'stock' ? V.stock.find((x) => x.id === id)?.n || 0 : 0; const cur = map[id] || 0, add = from === 'pack' || from === 'stock'; const to = add ? Math.min(max, cur + n) : Math.max(0, cur - n); if (to === cur) return false; if (to) map[id] = to; else delete map[id]; S.line = null; S.note = null; S.mood = null; render(); return true; }
   const stopHold = () => { clearTimeout(hold); hold = 0; };
   function cell(from, id, n, liked) {
-    const key = from + id, go1 = (k) => { if (shift(from, id, k)) snd('pick'); }; return h('button.cell', { 'data-fk': key, 'aria-label': `${L(ITEMS[id])}, ${n}${liked ? ', ' + t('liked') : ''}`, title: L(ITEMS[id]), oncontextmenu: (e) => e.preventDefault(),
+    const key = from + id, go1 = (k) => { if (shift(from, id, k)) snd('pick'); }; return h('button.cell', { 'data-fk': key, 'aria-label': `${L(ITEMS[id])}, ${n}${liked ? ', ' + t('liked') : ''}`, title: ui.touch ? null : L(ITEMS[id]), oncontextmenu: (e) => e.preventDefault(),
       onpointerdown: (e) => { if (e.button) return; stopHold(); const rep = (k) => { mute = performance.now() + 1e6; if (!S || !shift(from, id, k > 7 ? 3 : 1)) return stopHold(); hold = setTimeout(rep, 130, k + 1); }; hold = setTimeout(rep, 400, 0); },
       onclick: (e) => { stopHold(); if (performance.now() < mute) { mute = 0; return; } go1(e.shiftKey ? 5 : 1); } }, icon(id, 56), n > 1 && h('span.q.num', num(n, 0)), from !== 'stock' && from !== 'get' && gradeMark(G(), id), liked && h('i.like', { 'aria-hidden': 'true' }));
   }
