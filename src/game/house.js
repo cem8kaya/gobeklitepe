@@ -74,7 +74,7 @@ export function houseFurnish(g, id) {
 /** mornings: a loved home warms belonging a little; in winter damp and mice get at the food unless there is a store in the house */
 export function dawnHouse(g) {
   const s = g.state, F = roofed(g) ? s.house.furniture : []; if (F.includes('horns')) g.addBond(0.5, true); if (F.includes('slab')) g.addBond(0.6, true);
-  if (s.season !== 'winter' || s.day < 3 || F.includes('store')) return;
+  if (s.season !== 'winter' || s.day < s.year.from + 2 || F.includes('store')) return;
   let kept = 0; const foods = ITEM_IDS.filter((id) => portionOf(id) >= 0.3 && s.storage[id] > 0); for (const id of foods) kept += portionOf(id) * s.storage[id]; if (kept < 4) return;
   const id = foods[Math.floor(rngNext(g.priv.rng, 'wild') * foods.length)]; g.inv.storeRemove(id, Math.min(s.storage[id], Math.max(1, Math.round(kept * 0.1 / portionOf(id))))); g.priv.community.news.push('wild:mice');
 }

@@ -17,7 +17,7 @@ import { grow, lifeOf } from './skills.js';
 import { RESIDENTS, SITE_GOODS } from '../data/network.js';
 import { dealt, present, siteOfNpc, greetGuest, riteAsGuest } from './network.js';
 import { isAway, awayReason } from './place.js';
-import { R, COMM, HANDS, NET } from './text.js';
+import { R, COMM, HANDS, NET, YEAR_TEXT } from './text.js';
 
 // WHO knows everybody one can meet; IDS are the twelve at home, and only they count for the sums, requests, work and lessons
 const WHO = Object.fromEntries([...VILLAGER_DEFS, ...RESIDENTS].map((v) => [v.id, v])), IDS = VILLAGER_DEFS.map((v) => v.id);
@@ -348,10 +348,19 @@ export function dawnCommunity(g) {
   for (const npc in P.handed) { const H = P.handed[npc]; for (const id in H) if (!(H[id] = Math.floor(H[id] / 2))) delete H[id]; if (empty(H)) delete P.handed[npc]; }
   expire(g); for (const id of IDS) restock(g, id); if (!isAway(g)) askAround(g, false); childGifts(g);        // nobody asks a favour of somebody who is not there
 }
+/** v0.5: weeks have gone by. Nobody waits for an old favour, everybody has the things of the new season at hand */
+export function seasonCommunity(g) {
+  const s = g.state, C = s.community, P = g.priv.community; Object.assign(C, { requests: [], helpers: [], taught: {} }); Object.assign(P, { day: s.day, handed: {}, asked: {}, lastReq: {}, favour: {}, news: [] }); for (const id of IDS) restock(g, id); askAround(g, false); P.news = [];
+}
+/** v0.5: a new generation. The grown-ups have known the heir since birth; the two children are new, and nobody has taught them yet */
+export function passRelations(g, [base, k]) {
+  const s = g.state, C = s.community, P = g.priv.community; for (const id in C.rel) C.rel[id] = r1(CHILDREN.includes(id) ? 14 : IDS.includes(id) ? Math.min(84, base + k * C.rel[id]) : k * C.rel[id]);
+  for (const id of CHILDREN) { delete C.met[id]; delete C.visits[id]; for (const l of LESSON_IDS) C.lessons[id][l] = 0; } P.weak = {};
+}
 /** told once the player is awake and the day has begun */
 export function communityNews(g) {
   const P = g.priv.community; if (!P.news.length || (g.state.day === 1 && g.state.hour < 5.9)) return; const L = P.news; P.news = [];
-  for (const n of L) { const [k, c] = n.split(':'); if (k === 'wild') { g.toast(HANDS.news[c], c === 'caught' ? 'good' : 'info'); continue; } g.toast(k === 'ask' ? COMM.someoneAsks : COMM.childGift[k](nameOf(c)), k === 'ask' ? 'info' : 'bond'); }
+  for (const n of L) { const [k, c] = n.split(':'); if (k === 'wild') { g.toast(HANDS.news[c], c === 'caught' ? 'good' : 'info'); continue; } if (k === 'year') { g.toast(YEAR_TEXT.news[c], c === 'shattered' ? 'info' : 'work'); continue; } g.toast(k === 'ask' ? COMM.someoneAsks : COMM.childGift[k](nameOf(c)), k === 'ask' ? 'info' : 'bond'); }
 }
 /** which of the daily tasks about people make sense today */
 export const socialToday = (g) => ({ request: requests(g).length > 0, ask: IDS.some((id) => roleOf(id) !== 'child' && tierFor(g, id) >= 1), teach: CHILDREN.some((c) => LESSON_IDS.some((l) => g.state.community.lessons[c][l] < 3)), meet: IDS.filter((id) => g.state.community.met[id]).length < 6 });

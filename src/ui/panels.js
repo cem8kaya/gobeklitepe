@@ -1,7 +1,7 @@
 // Stone slabs that open over the game: belongings, making, store, memory (journal), map, help, pause.
 import { PIG } from './stone.js';
 import { arrowFocus, clamp, ground, h, sign } from './dom.js';
-import { FIRST, L, lang, low, MOTIF_NAMES, num, PHASE_LINES, pick, PLACES, t, tp, WHERE } from './strings.js';
+import { FIRST, S, L, lang, low, MOTIF_NAMES, num, PHASE_LINES, pick, PLACES, t, tp, WHERE } from './strings.js';
 import { icon, taskText, VITALS } from './hud.js';
 import { langSeg, qualitySeg } from './title.js';
 import { mapPanel } from './map.js';
@@ -10,6 +10,8 @@ import { gradeMark } from './grade.js';
 import { gradeOf, skillOf, stepsFor } from './hands.js';
 import { houseBody, skillsBody } from './house.js';
 import { roadBody } from './road.js';
+import { yearBody } from './year.js';
+import { WORKS } from './guide_data.js';
 import { designTile } from './relief_draw.js';
 import { carveTile } from './mini_carve.js';
 import { ITEMS } from '../data/items.js';
@@ -85,11 +87,12 @@ export function createPanels(ui) {
   function evidence(k) { const n = EV[k] || 1, m = h('span.marks.mk', { 'aria-hidden': 'true' }, [1, 2, 3].map((i) => { const s = sign('mark', 20, i <= n ? PIG.ochre : GROOVE, { dry: .2 }); if (i > n) s.style.opacity = .3; s.style.marginRight = '-8px'; return s; }), h('i', { style: { width: '8px' } })); return h('div.ev', m, h('p', t('ev_' + k), '. ', h('span.soft', t('evd_' + k)))); }
   function article(id) { const c = Content.KNOWLEDGE?.[id]; if (!c) return h('p.soft', t('noKnown')); return h('div.article', h('h3', { style: { fontSize: '23px' } }, L(c.title)), ...L(c.text).split('\n').filter(Boolean).map((x) => h('p', x)), h('hr.rule'), evidence(c.evidence || 'strong'), h('p.soft', { style: { fontSize: '14.5px' } }, [L(c.site), L(c.source)].filter(Boolean).join('. '))); }
   function journal() {
-    const s = st(), tabs = h('div.tabs.sub-tabs', { role: 'tablist', style: { margin: '0 0 8px', flex: 'none' } }, [['today', 'today'], ['cards', 'knowledge'], ['stories', 'stories'], ['skills', 'skills']].map(([k, x]) => h('button', { role: 'tab', 'aria-selected': String(mem.jtab === k), 'data-fk': 'jt' + k, onclick: () => { mem.jtab = k; mem.card = null; render(); } }, h('span.lb', t(x))))); let inner;
+    const s = st(), tabs = h('div.tabs.sub-tabs', { role: 'tablist', style: { margin: '0 0 8px', flex: 'none' } }, [['today', 'today'], ['cards', 'knowledge'], ['stories', 'stories'], ['skills', 'skills'], ['year', 'yearTab']].map(([k, x]) => h('button', { role: 'tab', 'aria-selected': String(mem.jtab === k), 'data-fk': 'jt' + k, onclick: () => { mem.jtab = k; mem.card = null; render(); } }, h('span.lb', t(x))))); let inner;
     if (mem.jtab === 'today') {
       const day = h('ul.day', PHASES.map(([p, a, b]) => { const now = s.phase === p, P = Content.PHASE_TEXT?.[p]; return h('li', h('span.dot', sign({ dawn: 'flame', morning: 'gazelle', noon: 'sun', afternoon: 'tpillar', evening: 'hearth', night: 'moon' }[p], 28, now ? PIG.ochre : GROOVE, { dry: .2 })), h('div.c', { cls: now ? 'now' : '' }, h('h3', t(p), h('small.num', `${a}-${b}`)), h('p.soft', L(P?.line) || pick(PHASE_LINES[p])), (s.tasks || []).filter((x) => x.phase === p).map((x) => h('div.tk', sign(x.done ? 'check' : 'chevron', 18, x.done ? PIG.ochre : GROOVE, { dry: .1 }), h('span', taskText(x.id), x.goal > 1 && !x.done ? h('span.num', ` (${num(Math.floor(x.n), 0)}/${num(x.goal, 0)})`) : '', !x.done && taskText(x.id, 'hint') ? h('span.soft', { style: { display: 'block', fontSize: '14.5px', lineHeight: 1.35 } }, taskText(x.id, 'hint')) : ''))))); })), P = s.pillar || { stage: 0, progress: 0 };
       inner = h('div.pbody', h('div.scroll.main', { style: { flex: '1 1 62%' }, 'data-sc': 'day', tabindex: 0 }, day, h('p.soft', { style: { fontSize: '14px' } }, t('rhythmNote'))), h('div.side.scroll', { 'data-sc': 'pil' }, h('div.detail', h('h3', t('pillar')), carveTile(P.motif, 150, P.stage >= 3 ? (P.stage > 3 ? 1 : P.progress) : 0, P.stage, s.design), h('p', t('stage' + (P.stage || 0))), P.stage > 0 && P.stage < 4 ? bar(P.progress, { role: 'img', 'aria-label': `${Math.round(P.progress * 100)}%` }) : null, P.motif && h('p.soft', tp(MOTIF_NAMES, P.motif)), h('p.soft', `${L(SEASONS[s.season])}, ${low(t('dayN', { n: s.day }))}`))));
-    } else if (mem.jtab === 'skills') inner = h('div.pbody', skillsBody(ui.game));
+    } else if (mem.jtab === 'year') inner = yearBody({ ui });
+    else if (mem.jtab === 'skills') inner = h('div.pbody', skillsBody(ui.game));
     else if (mem.jtab === 'cards') {
       const K = Content.KNOWLEDGE || {}, all = Object.keys(K), known = all.filter((k) => s.known?.includes(k)); if (!known.includes(mem.card)) mem.card = known[known.length - 1] || null; const listed = [...known].reverse();
       inner = known.length ? h('div.pbody', h('div.side.scroll.list', { 'data-sc': 'kl' }, h('p.soft', { style: { padding: '0 0 6px 8px' } }, t('knownOf', { a: known.length, b: all.length })), listed.map((k) => h('button.row', { style: { minHeight: '44px' }, 'aria-pressed': String(k === mem.card), 'data-fk': 'k' + k, onclick: () => { mem.card = k; render(); } }, L(K[k].title)))), h('div.scroll.main', { style: { flex: 1 }, 'data-sc': 'ka' + mem.card, tabindex: 0 }, article(mem.card))) : h('div', h('p', { style: { maxWidth: '56ch', marginBottom: '16px' } }, t('noKnown')), Object.keys(EV).map((k) => h('div', { style: { margin: '8px 0' } }, evidence(k))));
@@ -106,11 +109,13 @@ export function createPanels(ui) {
     const lay = () => { const w = wrap.clientWidth, hh = wrap.clientHeight; if (w < 40) return; const m = mapPanel(ui, mem.view, Math.floor(Math.min(w, hh, 760))); mapUp = m.update; wrap.replaceChildren(m.box); }; requestAnimationFrame(lay); wrap.onwheel = (e) => { const v = e.deltaY > 0 ? 'far' : 'near'; if (v !== mem.view) { mem.view = v; render(); } }; return [wrap, side];
   }
   // ------------------------------------------------------------- help
+  /** the guide for the first steps can be opened again at any time */
+  function guideToggle() { const on = ui.guide.toggle(); close(); if (on) ui.toast({ tr: S.gd_on[0], en: S.gd_on[1], kind: 'info' }); }
   function helpBody() {
     const k = (...a) => h('dt', a.map((x) => h('span.k', { cls: x.length > 2 ? 'w' : '' }, x))), d = (x) => h('dd', t(x)), touch = ui.touch, dl = touch ? h('dl.keys', h('dt', h('span.k.w', t('t_move'))), d('k_move'), h('dt', h('span.k.w', t('t_look'))), d('k_look'), h('dt', sign('hand', 28)), d('k_act'), h('dt', sign('bow', 28)), d('k_aim'), h('dt', sign('strike', 28)), d('k_fire'), h('dt', sign('run', 28)), d('k_run'), h('dt', sign('sneak', 28)), d('k_sneak'), h('dt', sign('eat', 28)), d('k_eat'), h('dt', sign('eye', 28)), d('k_view'), h('dt', sign('bond', 28)), d('t_community'))
       : h('dl.keys', k('W', 'A', 'S', 'D'), d('k_move'), k('Shift'), d('k_run'), k('C'), d('k_sneak'), k('E'), d('k_act'), k(t('rightMouse')), d('k_aim'), k(t('leftMouse')), d('k_fire'), k('1', '2', '3', '4'), d('k_quick'), k('F'), d('k_eat'), k('I', 'U', 'J', 'K', 'M'), d('k_panels'), k('V'), d('k_view'), k('P'), d('k_fps'), k('Esc'), d('k_pause'));
     const signs = h('ul.signs', [...VITALS.slice(0, 5), ['warmth', 'flame'], VITALS[5]].map(([v, g]) => h('li', sign(g, 32), h('div', h('b', t(v)), h('p', t('d_' + v))))));
-    return h('div.pbody.helpb', h('div.scroll.main', { style: { flex: '1 1 50%' }, tabindex: 0 }, h('h3', { style: { marginBottom: '8px' } }, t('firstDay')), h('div', { style: { display: 'grid', gap: '6px', marginBottom: '18px' } }, FIRST.map((x) => h('p', pick(x)))), h('h3', { style: { marginBottom: '8px' } }, t('keysTitle')), dl), h('div.scroll', { style: { flex: '1 1 46%' }, tabindex: 0 }, h('h3', { style: { marginBottom: '10px' } }, t('signsTitle')), signs));
+    return h('div.pbody.helpb', h('div.scroll.main', { style: { flex: '1 1 50%' }, tabindex: 0 }, h('h3', { style: { marginBottom: '8px' } }, t('firstDay')), h('div', { style: { display: 'grid', gap: '6px', marginBottom: '18px' } }, FIRST.map((x) => h('p', pick(x)))), ui.game && (st().site?.id ?? 'home') === 'home' ? h('div.gbtn', h('button.btn.sm', { 'data-fk': 'guide', onclick: () => guideToggle() }, t(ui.guide?.on ? 'gd_stop' : 'gd_start')), h('p.soft', t('gd_note'))) : null, h('h3', { style: { marginBottom: '8px' } }, t('keysTitle')), dl), h('div.scroll', { style: { flex: '1 1 46%' }, tabindex: 0 }, ui.game ? null : h('p.soft', { style: { marginBottom: '14px' } }, t('gd_noteTitle')), h('h3', { style: { marginBottom: '10px' } }, t('worksTitle')), h('ul.signs.works', { style: { marginBottom: '20px' } }, WORKS.map(([g, id]) => h('li', sign(g, 30), h('div', h('b', t('w_' + id)), h('p', t('w_' + id + (touch && S['w_' + id + '_t'] ? '_t' : '_x'))))))), h('h3', { style: { marginBottom: '10px' } }, t('signsTitle')), signs));
   }
   // ------------------------------------------------------------- pause
   function pause() {
@@ -125,7 +130,7 @@ export function createPanels(ui) {
   const BODY = { road, build, inventory, craft, storage, journal, community, map, help: () => [helpBody()], pause, credits: () => [ui.creditsBody()] };
 
   // ------------------------------------------------------------- frame
-  const signature = () => { const s = st(); return JSON.stringify([s.inv, s.storage, s.hand, s.wear, s.sips, s.dur, s.known?.length, s.tasks, s.pillar, s.phase, Math.round((s.load || 0) * 10), s.hearth?.lit, s.home?.lit, cur?.name === 'community' && s.community, cur?.name === 'community' && [s.network, s.site], cur?.name === 'road' && [s.vitals?.energy | 0, Math.floor((s.hour || 0) * 4), s.site], s.quality, s.house, cur?.name === 'build' && s.design, cur?.name === 'journal' && [s.skills, s.design]]); };
+  const signature = () => { const s = st(); return JSON.stringify([s.inv, s.storage, s.hand, s.wear, s.sips, s.dur, s.known?.length, s.tasks, s.pillar, s.phase, Math.round((s.load || 0) * 10), s.hearth?.lit, s.home?.lit, cur?.name === 'community' && s.community, cur?.name === 'community' && [s.network, s.site], cur?.name === 'road' && [s.vitals?.energy | 0, Math.floor((s.hour || 0) * 4), s.site], s.quality, s.house, cur?.name === 'build' && s.design, cur?.name === 'journal' && [s.skills, s.design, s.trial, s.day, s.year?.handover]]); };
   function render() {
     if (!cur) return; const f = document.activeElement?.dataset?.fk, inside = el?.contains(document.activeElement), sc = {}; el?.querySelectorAll('[data-sc]').forEach((x) => (sc[x.dataset.sc] = x.scrollTop)); mapUp = null; sig = signature(); const n = cur.name; body.replaceChildren(...BODY[n]().filter(Boolean)); title.textContent = t(n);
     nav.replaceChildren(...(NAV.some((x) => x[0] === n) ? NAV.map(([k, g, key]) => h('button', { 'aria-current': k === n ? 'page' : null, 'aria-label': t(k), title: `${t(k)} (${key})`, 'data-fk': 'nav' + k, onclick: () => k !== n && open(k) }, sign(g, 21, k === n ? BONE : GROOVE, { dry: .1 }), h('span.lb', t(k)))) : []));

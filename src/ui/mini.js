@@ -13,8 +13,9 @@ import { plants } from './mini_plants.js';
 import { handKnap } from './mini_hands.js';
 import { build } from './mini_build.js';
 import { bearing } from './mini_bearing.js';
+import { sort } from './mini_sort.js';
 import { cleanSteps } from './hands.js';
-const GAMES = { knap: (o, V, ui) => (cleanSteps(o.steps).length ? handKnap : knap)(o, V, ui), carve, grind, rhythm, pour, story, tracks, plants, build, bearing };
+const GAMES = { knap: (o, V, ui) => (cleanSteps(o.steps).length ? handKnap : knap)(o, V, ui), carve, grind, rhythm, pour, story, tracks, plants, build, bearing, sort };
 
 const DIR = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 

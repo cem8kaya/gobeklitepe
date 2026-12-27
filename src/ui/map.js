@@ -2,7 +2,7 @@
 import { hide, maskOf, PIG, rub, canvas } from './stone.js';
 import { figurePath, strokePath } from './figures.js';
 import { heightAt, STREAM } from '../world/height.js';
-import { BASALT, ENCLOSURE, FAUNA, FLINT, HEARTH, HOUSES, KARAHAN, KITE, LAKE, OCHRE, PATHS, PLOTS, QUARRY, ROAD, SAYBURC, SPRING, STATIONS, ZONES, SITE, onLayout } from '../world/layout.js';
+import { BASALT, ENCLOSURE, FAUNA, FLINT, HEARTH, HOUSES, KARAHAN, KITE, LAKE, OCHRE, PATHS, PLOTS, QUARRY, ROAD, SAYBURC, SPRING, STATIONS, TRIAL_PLOT, ZONES, SITE, onLayout } from '../world/layout.js';
 import { h, sign } from './dom.js';
 import { lang, placeName, PLACES, t } from './strings.js';
 import { FAMILY } from './style.js';
@@ -37,7 +37,7 @@ function paint(view, S) {
   return (cache[key] = c);
 }
 const LABELS = {}; onLayout(() => Object.assign(LABELS, { far: [[HEARTH.x - 6, HEARTH.z + 26, 'mapNear', 1], [QUARRY.x, QUARRY.z, 'quarry'], ...(SITE.id === 'home' ? [[KITE.x + 34, KITE.z, 'kite']] : []), [LAKE.x, LAKE.z + 4, 'lake', 1], [SPRING.x - 10, SPRING.z, 'spring'], [FLINT[0].x, FLINT[0].z, 'flint'], [FLINT[1].x, FLINT[1].z, 'flint'], [BASALT[1].x, BASALT[1].z, 'basalt'], [BASALT[0].x, BASALT[0].z, 'basalt'], [OCHRE[0].x, OCHRE[0].z, 'ochre'], [96, -96, 'einkorn'], [-112, 26, 'barley'], [128, 118, 'almond'], [-185, -118, 'oak'], [186, 62, 'pistachio'], [...pull(196, -204), 'crags'], [70, 98, 'stream'], [ROAD.x, ROAD.z, 'road']],
-  near: [[HEARTH.x, HEARTH.z, 'hearth'], [HOUSES[0].x, HOUSES[0].z, 'home'], [ENCLOSURE.x, ENCLOSURE.z - 9, 'enclosure'], [KARAHAN.x, KARAHAN.z, 'karahan'], [SAYBURC.x, SAYBURC.z, 'sayburc'], [QUARRY.x, QUARRY.z, 'quarry'], [ROAD.x, ROAD.z, 'road'], ...['grind', 'knap', 'hides', 'weave', 'trough', ...(SITE.id === 'home' ? ['storage'] : [])].map((k) => [STATIONS[k].x, STATIONS[k].z, k])] }));
+  near: [[HEARTH.x, HEARTH.z, 'hearth'], [HOUSES[0].x, HOUSES[0].z, 'home'], [ENCLOSURE.x, ENCLOSURE.z - 9, 'enclosure'], [KARAHAN.x, KARAHAN.z, 'karahan'], [SAYBURC.x, SAYBURC.z, 'sayburc'], [QUARRY.x, QUARRY.z, 'quarry'], [ROAD.x, ROAD.z, 'road'], ...['grind', 'knap', 'hides', 'weave', 'trough', ...(SITE.id === 'home' ? ['storage'] : [])].map((k) => [STATIONS[k].x, STATIONS[k].z, k]), ...(SITE.id === 'home' ? [[TRIAL_PLOT.x, TRIAL_PLOT.z, 'trial']] : [])] }));
 /** avoid: [[x, z]] places that carry a sign of their own, kept free of names */
 export function mapPanel(ui, view, size, avoid = []) {
   const V = VIEW[view], dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(size * dpr), base = paint(view, S), c = h('canvas', { width: S, height: S, role: 'img', 'aria-label': t('map') }), g = c.getContext('2d'); g.drawImage(base, 0, 0);

@@ -35,6 +35,7 @@ export function clearOf(x, z, r = 0.3, { hearth = 7.3 } = {}) {
   if (pathDistance(x, z) < 1.5 + r) return false; if (Math.hypot(x - L.HEARTH.x, z - L.HEARTH.z) < hearth + r) return false;
   for (const H of L.HOUSES) { const dx = x - H.x, dz = z - H.z, d = Math.hypot(dx, dz), al = dx * Math.cos(H.gap) + dz * Math.sin(H.gap), la = Math.abs(-dx * Math.sin(H.gap) + dz * Math.cos(H.gap)); if (d < H.r + 0.7 + r) return false; if (al > 0 && la < 0.95 + r && d < H.r + 3.6) return false; }
   for (const S of [L.ENCLOSURE, L.KARAHAN, L.SAYBURC]) { const dx = x - S.x, dz = z - S.z, d = Math.hypot(dx, dz), al = dx * Math.cos(S.gap) + dz * Math.sin(S.gap), la = Math.abs(-dx * Math.sin(S.gap) + dz * Math.cos(S.gap)); if (d < S.rOuter + 1 + r) return false; if (al > 0 && la < S.gapHalfWidth + 1 + r && d < S.rampEnd + 3) return false; }
+  if (L.SITE.id === 'home' && Math.hypot(x - L.TRIAL_PLOT.x, z - L.TRIAL_PLOT.z) < L.TRIAL_PLOT.r + 0.8 + r) return false;
   return true;
 }
 

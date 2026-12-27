@@ -8,6 +8,7 @@ import { siteOf, isAway, anyFire, troughOf, useTrough } from './place.js';
 import { addTie } from './network.js';
 import { grow, tierIn, valueOf, TIER, RECIPE_SKILL, isGraded, gradeFor, handScore, lifeOf, powerOf, scaled } from './skills.js';
 import { R, TOAST, HANDS, NET } from './text.js';
+import { pickedSeed } from './year.js';
 
 const no = (reason, extra) => ({ ok: false, got: {}, reason, ...extra });
 const BY_ID = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
@@ -120,6 +121,6 @@ export function craft(g, recipeId, quality = 0.6) {
     const D = ITEMS[id].dur, life = D ? Math.max(2, Math.round(D * lifeOf(grade) * (0.94 + 0.1 * q) * (obs ? 1.25 : 1))) : 0; g.inv.add(id, out[id], { durs: Array(out[id]).fill(life), grades: Array(out[id]).fill(grade) }); res.grade = grade;
   }
   if (knapped && tier && rngNext(g.priv.rng, 'loot') < TIER.spare[tier] && g.inv.room('flint') >= 1) { g.inv.add('flint', 1); res.saved = { flint: 1 }; g.toast(HANDS.spare, 'good'); }
-  if (skill) grow(g, skill, q, weight); if (skill === 'knap' && grade >= 1) g.note('sound', r.id);
+  if (r.id === 'seed') pickedSeed(g, q); if (skill) grow(g, skill, q, weight); if (skill === 'knap' && grade >= 1) g.note('sound', r.id);
   s.stats.crafted++; g.note('craft', r.id); return res;
 }

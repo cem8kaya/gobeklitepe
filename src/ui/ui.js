@@ -3,6 +3,7 @@ import { CSS } from './style.js';
 import { arrowFocus, coarse, FOCUS, ground, h, textures } from './dom.js';
 import { L, lang, t } from './strings.js';
 import { createHud } from './hud.js';
+import { createGuideCard } from './guide.js';
 import { createPanels, FREEZES } from './panels.js';
 import { createLoading, createTitle, creditsBody, endScreen } from './title.js';
 import { runMini } from './mini.js';
@@ -12,6 +13,7 @@ import { reliefEditor } from './relief_edit.js';
 import { SKILL_SIGN } from './hands.js';
 import { createJourney } from './journey.js';
 import { arrival } from './places.js';
+import { generationScreen, heirScreen, seasonScreen } from './year.js';
 import * as Content from '../data/content.js';
 
 export function createUI(opts = {}) {
@@ -26,9 +28,9 @@ export function createUI(opts = {}) {
     get blocking() { return title.open || loading.open || !!panels.name || dialogs.length > 0 || !!vill.el || !!ui.mini || !!ui.cardOpen || !!ui.trip || ui.endOpen || performance.now() - ui.closedAt < 40; },
     /** true only while pause, help, map or journal is open: the simulation freezes */
     get paused() { return !!FREEZES[panels.name] || panels.name === 'credits'; },
-    showTitle(o = {}) { ui.game = null; ui._after = null; ui.trip?.drop(); hud.stop(); loading.set(1); closeAll(); title.show(o); sync(); },
-    startHud(game) { if (game?.on && !heard.has(game)) { heard.add(game); game.on('skill', (e) => hud.signNext(SKILL_SIGN[e?.id])); } ui.game = game; title.hide(); loading.set(1); hud.start(game); sync(); },
-    update(dt = 0) { if (ui.game) hud.update(dt); panels.update(dt); vill.update(dt); touch?.update(); if (ui._after && !ui.blocking) { const f = ui._after; ui._after = ui._late = null; f(); } else if (ui._late && !ui.blocking) ui.phaseBanner(...ui._late); sync(); },
+    showTitle(o = {}) { setGen(1); guide.stop(); ui.game = null; ui._after = null; ui.trip?.drop(); hud.stop(); loading.set(1); closeAll(); title.show(o); sync(); },
+    startHud(game) { if (game?.on && !heard.has(game)) { heard.add(game); game.on('skill', (e) => hud.signNext(SKILL_SIGN[e?.id])); } setGen(game?.state?.year?.gen || 1); ui.game = game; title.hide(); loading.set(1); hud.start(game); guide.relang(); sync(); },
+    update(dt = 0) { if (ui.game) hud.update(dt); guide.update(dt); panels.update(dt); vill.update(dt); touch?.update(); if (ui._after && !ui.blocking) { const f = ui._after; ui._after = ui._late = null; f(); } else if (ui._late && !ui.blocking) ui.phaseBanner(...ui._late); sync(); },
     toast: (o) => hud.toast(o), setPrompt: (o) => hud.prompt(o), crosshair: (on, c) => hud.cross(on, c), sequence: (o) => hud.seq(o),
     open: (name, o) => panels.open(name, o), close: () => closeAll(true), card: (id) => panels.card(id), pickMotif: () => panels.motif(),
     phaseBanner(phase, day) { if (ui.trip || ui._after) return; if (ui.blocking && !ui.game?.skipping && (vill.el || dialogs.length || ui.mini || ui.cardOpen)) { ui._late = [phase, day]; return; } ui._late = null; const P = Content.PHASE_TEXT?.[phase]; hud.banner(L(P?.title) || t(phase), [day && t('dayN', { n: day }) + '.', L(P?.line)].filter(Boolean).join(' ').replace('gün.', 'gün.'), 5); },
@@ -39,19 +41,23 @@ export function createUI(opts = {}) {
     minigame(name, o) { return runMini(ui, name, o || {}); },
     /** the road between two places: J.open, leg, event, result, approach, progress, close (see journey.js) */
     journey: (r) => createJourney(ui, r), arrival: (to, info) => arrival(ui, hud, to, info),
+    /** v0.5: r = game.turnSeason() -> {pass: null | child}; heirs on the first day of a year; what became of the years */
+    season: (r) => { closeAll(true); return seasonScreen(ui, r); }, heirs: (list) => { closeAll(true); return heirScreen(ui, list); }, generation: (p) => { setGen(p.gen); return generationScreen(ui, p); },
     /** one conversation: {npc, line:{tr,en}} -> resolves when it is over */
     villager: (o) => vill.open(o), get talkingTo() { return vill.npc; },
     showEnd(o) { closeAll(); return endScreen(ui, o || {}); },
     dialog, setLang, changeLang(v) { setLang(v); opts.onSettings?.({ lang: v }); }, changeSetting(k, v) { ui.settings[k] = v; opts.onSettings?.({ [k]: v }); }, creditsBody: () => creditsBody(ui),
   };
-  const heard = new WeakSet(), dialogs = [], hud = createHud(ui), title = createTitle(ui), loading = createLoading(ui), panels = ui.panels = createPanels(ui), vill = createVillager(ui); let touch = null;
+  const heard = new WeakSet(), dialogs = [], hud = createHud(ui), title = createTitle(ui), loading = createLoading(ui), panels = ui.panels = createPanels(ui), vill = createVillager(ui), guide = ui.guide = createGuideCard(ui); let touch = null; hud.el.append(guide.el);
   el.append(hud.el, hud.toasts, title.el, fade, loading.el);
-  const enableTouch = () => { if (touch) return; touch = createTouch(ui, hud); ui.touch = touch.state; el.classList.add('touchy'); hud.el.before(touch.el); hud.relang(); title.relang(); };
+  const enableTouch = () => { if (touch) return; touch = createTouch(ui, hud); ui.touch = touch.state; el.classList.add('touchy'); hud.el.before(touch.el); hud.relang(); guide.relang(); title.relang(); };
   if (coarse()) enableTouch(); else addEventListener('pointerdown', function first(e) { if (e.pointerType === 'touch') { removeEventListener('pointerdown', first, true); enableTouch(); } }, true);
 
   let dim = null; function sync() { const d = !ui.game || title.open || loading.open || !!panels.name || !!ui.mini || !!ui.cardOpen || !!ui.trip || ui.endOpen; if (d !== dim) { dim = d; hud.el.classList.toggle('dim', d); } if (touch) touch.el.hidden = d || dialogs.length > 0 || !!vill.el; hud.toasts.hidden = !ui.game || !!ui.mini || !!ui.trip || ui.endOpen; el.classList.toggle('talking', !!vill.el || dialogs.length > 0 || !!ui.mini || !!ui.cardOpen); const mid = !!panels.name || !!ui.cardOpen || dialogs.length > 0 || !!vill.el; if (mid !== hud.toasts.classList.contains('mid')) { hud.toasts.classList.toggle('mid', mid); if (mid) hud.toasts.replaceChildren(); } }
   function closeAll(soft) { panels.close(); for (let i = 0; i < 3 && ui.cardOpen; i++) ui.cardOpen.done(); if (!soft) { while (dialogs.length) dialogs[0].done(-1); vill.close(); ui.mini?.finish(.3); } }
-  function setLang(v) { lang.v = v === 'en' ? 'en' : 'tr'; document.documentElement.lang = lang.v; title.relang(); panels.render(); vill.relang(); hud.relang(); touch?.relang(); }
+  /** the texts name the children of this generation */
+  function setGen(n) { if (lang.gen !== n) { lang.gen = n; hud.relang(); } }
+  function setLang(v) { lang.v = v === 'en' ? 'en' : 'tr'; document.documentElement.lang = lang.v; title.relang(); panels.render(); vill.relang(); hud.relang(); guide.relang(); touch?.relang(); }
 
   /** {name, text:{tr,en,sub?}, choices} -> index, or -1 when dismissed */
   function dialog({ name, text, choices = [{ tr: 'Tamam', en: 'All right' }] }) {

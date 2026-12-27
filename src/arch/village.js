@@ -34,7 +34,7 @@ export function buildVillage(ctx, mats, add, q) {
   const south = Math.PI / 2, near = (H, d, l) => [H.x + Math.cos(H.gap) * d - Math.sin(H.gap) * l, H.z + Math.sin(H.gap) * d + Math.cos(H.gap) * l], hs = (id) => HOUSES.find((o) => o.id === id);
   const finish = () => { add(P.mesh(mats.relief, { name: 'markers' })); }; if (home) {
   marker('building', E.x - 2.7, E.z + 16.9, south, 'building_d'); marker('tpillars', E.x + 2.7, E.z + 16.9, south, 't_pillars'); marker('central', E.x - 3.5, E.z + 0.9, 0.9, 'central_pillars', 1.4);
-  { const m = near(KA, 11.6, 2.2); marker('bedrock', m[0], m[1], KA.gap, 'bedrock_room'); } { const m = near(SB, 6.9, 2.1); marker('sayburc', m[0], m[1], SB.gap, 'sayburc'); } marker('quarry', QUARRY.x - 8.6, QUARRY.z + 8.6, 2.4, 'quarry_t'); { const H = hs('h2'), m = near(H, H.r + 2.3, 1.9); marker('houses', m[0], m[1], H.gap, 'houses'); }
+  { const m = near(KA, 11.6, 2.2); marker('bedrock', m[0], m[1], KA.gap, 'building_e'); } { const m = near(SB, 6.9, 2.1); marker('sayburc', m[0], m[1], SB.gap, 'trough_rooms'); } marker('quarry', QUARRY.x - 8.6, QUARRY.z + 8.6, 2.4, 'quarry_t'); { const H = hs('h2'), m = near(H, H.r + 2.3, 1.9); marker('houses', m[0], m[1], H.gap, 'houses'); }
   marker('hearth', HEARTH.x - 2.9, HEARTH.z - 7.0, 1.2, 'hearth_life'); marker('trough', STATIONS.trough.x - 2.7, STATIONS.trough.z + 0.4, 2.2, 'trough'); marker('storage', STATIONS.storage.x + 0.5, STATIONS.storage.z - 2.5, 4.4, 'storage'); }
   add(S.mesh(mats.stone, { name: 'village-stones' })); add(K.mesh(mats.stone, { name: 'village-core' })); add(O.mesh(mats.organic, { name: 'village-organic' })); if (home) finish();
   return { marker, finish, fire: { id: 'hearth', x: HEARTH.x, y: hy + 0.06, z: HEARTH.z, size: 1.0, kind: 'hearth' } };

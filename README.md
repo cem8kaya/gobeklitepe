@@ -2,7 +2,11 @@
 
 MÖ 9500 dolaylarında, Göbeklitepe benzeri bir yerleşimde geçen üç boyutlu hayatta kalma ve günlük yaşam oyunu. Tarayıcıda çalışır, Türkçe ve İngilizcedir. Müzik yoktur, yalnızca doğanın ve el işinin sesi duyulur.
 
-Sürüm: **v0.4.1**. [English below](#english).
+Sürüm: **v0.5.1**. [English below](#english).
+
+Bir mevsim seçerek başlarsın; altı günde bir mevsim döner. Yaz, sonbahar, kış ve ilkbahar aynı yaşamda birbirini izler, yıl tamamlanınca yaşam öğrettiğin çocuklardan biriyle sürebilir.
+
+İlk kez oynuyorsan yaşam başlarken **Bana yolu göster** seçeneğine bas: rehber yürümeyi, ateşi, suyu, toplamayı ve alet yapmayı oyunun içinde adım adım gösterir. Yardım sayfasından (H) yeniden açılır.
 
 ## Çalıştırma
 
@@ -34,6 +38,7 @@ npm run play      # kısa deneme: başlat, yürü, topla, avlan, kaydet
 | F | ye, iç |
 | I, U, J, K, M | eşya, yapım, hafıza, topluluk, harita |
 | V, P | kamera, kare hızı |
+| G | rehberde adımı atla |
 | H, Esc | yardım, mola |
 
 Telefonda ekrandaki denetimler kullanılır.
@@ -65,11 +70,11 @@ Sürüm geçmişi, bilinen eksikler ve plan: [GELISTIRME.md](GELISTIRME.md)
 
 ## English
 
-A 3D survival and daily-life game set at a Göbeklitepe-like settlement around 9500 BCE. Runs in the browser, in Turkish and English. No music, only the sounds of nature and handwork.
+A 3D survival and daily-life game set at a Göbeklitepe-like settlement around 9500 BCE. Runs in the browser, in Turkish and English. No music, only the sounds of nature and handwork. You choose the season you begin in; every six days it turns, and once the year is complete the life can go on with one of the children you taught. New here? Choose **Show me the way** when a life begins; the help page (H) opens the guide again.
 
 **Run it.** `dist/index.html` is one self-contained file: open it, or put it on any static host. Needs WebGL 2. To build from source (Node.js 20.11 or later): `npm ci`, `npm test`, `npm run build`. The browser tools also need Playwright: `npm install --no-save playwright && npx playwright install chromium`, then `npm run play`.
 
-**Controls.** WASD walk, Shift run, C sneak, E interact (hold), right mouse aim, left mouse shoot or thrust, 1 bow, 2 spear, 3 torch, 4 empty hand, F eat and drink, I items, U craft, J memory, K community, M map, V camera, P frame rate, H help, Esc pause. On phones, use the controls on the screen.
+**Controls.** WASD walk, Shift run, C sneak, E interact (hold), right mouse aim, left mouse shoot or thrust, 1 bow, 2 spear, 3 torch, 4 empty hand, F eat and drink, I items, U craft, J memory, K community, M map, V camera, P frame rate, G skip a step of the guide, H help, Esc pause. On phones, use the controls on the screen.
 
 **Source.** Rules in `src/game` are plain JavaScript and tested in node; everything you see and hear is made in code. Start with the [module guide](docs/MODULLER.md). History, known gaps and plan: [GELISTIRME.md](GELISTIRME.md#english).
 

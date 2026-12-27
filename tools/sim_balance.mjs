@@ -1,4 +1,5 @@
 // Scripted players for tuning: node tools/sim_balance.mjs [--days 7] [--seeds 12] [--season winter] [--style careful] [--log 1]
+//   node tools/sim_balance.mjs --year 1 [--seeds 8]   four seasons in a row, with the turns between them (v0.5)
 // The bots walk the real map (src/world/layout.js) at the real speeds and call the same game API as main.js.
 import { createGame } from '../src/game/index.js';
 import { mulberry32 } from '../src/core/rng.js';
@@ -183,6 +184,7 @@ export class Bot {
     if (S.shade && this.up && s.hour < 14.5) { this.go(HOME); while (this.up && s.hour < (summer ? 14.6 : 12.5)) { g.rest(0.5); this.sip(); if (summer && s.vitals.water < 30) break; } }
     this.drinkIfNeeded(); this.eatWell();
     if (S.home && s.house?.stage !== 4) this.house();
+    if (this.years && this.season === 'autumn' && S.fire) this.winterStore(); if (this.years && S.plan && (this.season === 'autumn' || this.season === 'winter')) this.winterWear();
     this.breather(35);
     // afternoon: the pillar
     if (this.up && (S.plan || this.r() < 0.75) && s.vitals.energy > 25) {
@@ -196,6 +198,22 @@ export class Bot {
     if (this.up && s.sips >= 3 && S.plan) this.rite('pour', KARAHAN); if (this.up && s.hour < 19.2 && s.hour > 17) { this.go(HEARTH, 3); this.tick((19.1 - s.hour) * HOUR, 'idle'); } this.rite('story', HEARTH, { card: 'c' + day });
     while (this.up && s.hour < S.bedtime && s.hour > 17 && s.vitals.energy > 20 && !S.plan) this.tick(20, 'idle'); if (this.up) this.bed();
   }
+  /** autumn: wood into the store, meat and berries onto the drying frames */
+  winterStore() {
+    const s = this.s, g = this.g, want = this.S.plan ? 24 : 12; if (!this.up) return; if ((s.storage.wood || 0) + (s.inv.wood || 0) < want && s.hour < 15.5) { this.forage('wood', 9, 1.5); this.go(STATIONS.storage); if (s.inv.wood) g.store('wood', s.inv.wood); }
+    if (this.up && this.S.plan && s.inv.meat_raw > 1) while (s.inv.meat_raw > 1) if (!this.make('dried_meat', STATIONS.hides)) break; if (this.up && this.S.plan && s.inv.hawthorn >= 4) this.make('dried_fruit', STATIONS.hides); if (this.up && s.hour > 13) { this.go(STATIONS.storage); for (const id of ['dried_meat', 'dried_fruit', 'almond', 'pistachio']) if (s.inv[id] > 2) g.store(id, s.inv[id] - 2); }
+  }
+  /** a cloak and footwear before the cold: hides from the hunt, or an exchange with the hide worker's work in the store */
+  winterWear() {
+    const s = this.s, g = this.g, get = (id, n) => { const k = Math.min(n - (s.inv[id] || 0), s.storage[id] || 0); if (k > 0) { this.go(STATIONS.storage); g.take(id, k); } return (s.inv[id] || 0) >= n; }; if (!this.up) return;
+    if (!s.inv.cloak && !get('cloak', 1)) {
+      if (!s.inv.awl && get('bone', 1)) this.make('awl'); if (!s.inv.scraper && get('flint', 1)) this.make('scraper', STATIONS.knap); let guard = 0; while (this.up && (s.inv.leather || 0) + (s.storage.leather || 0) < 2 && guard++ < 2 && get('hide_raw', 1) && get('fat', 1)) if (!this.make('leather', STATIONS.hides)) break;
+      if (get('leather', 2) && get('tendon', 2)) this.make('cloak', STATIONS.hides);
+    }
+    if (!s.inv.sandals && get('fiber', 8)) { if (!s.inv.rope) this.make('rope'); this.make('sandals', STATIONS.weave); } for (const id of ['cloak', 'sandals']) if (this.season === 'winter' && s.inv[id] && !s.wear[id]) g.wearToggle(id);
+  }
+  /** the season is over: the rules let the weeks pass */
+  turn() { const r = this.g.turnSeason(); if (!r.ok) return null; this.season = this.s.season; if (this.season === 'winter') for (const id of ['cloak', 'sandals']) if (this.s.inv[id] && !this.s.wear[id]) this.g.wearToggle(id); if (this.season === 'summer' && this.s.wear.cloak) this.g.wearToggle('cloak'); this.say(`--- ${r.from} -> ${r.to}: ready ${r.prep.tier}, short ${JSON.stringify(r.weeks.short)}`); return r; }
   eatWellLazy() { if (this.s.vitals.hunger < this.S.eatAt + 8) { this.eatFrom(50); if (this.s.vitals.hunger < this.S.eatAt) { this.stores(2); this.eatFrom(50); } } }
 }
 
@@ -205,10 +223,25 @@ export function run(season, style, seed, days = 7, log = false) {
   return { season, style, seed, alive: b.up, day: b.s.day, hour: b.s.hour, cause: b.s.over?.cause || null, low: b.low, hot: b.hot, win: b.win, did: b.did, friends: Object.values(b.s.community.rel).filter((x) => x >= 60).length, near: Object.values(b.s.community.rel).filter((x) => x >= 15).length, bond: b.s.vitals.bond, roof: b.roof || null, skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, b.s.skills[k]])), stage: b.s.pillar.stage, progress: b.s.pillar.progress };
 }
 
+/** a whole year from one season to the same again; turns = what every change of season found */
+export function runYear(season, style, seed, seasons = 4, log = false) {
+  const b = new Bot(season, style, seed, log), turns = []; b.years = true; let guard = 0;
+  while (b.up && turns.length < seasons && guard++ < seasons * 60) { if (b.g.seasonStatus().ok) { const r = b.turn(); if (r) { turns.push({ to: r.to, ready: r.prep.tier, k: r.prep.k, short: r.weeks.short, helped: r.weeks.helped, vitals: r.weeks.vitals }); continue; } } const t = b.time(); b.day(); if (b.time() - t < 0.02) b.tick(20, 'idle'); }
+  return { season, style, seed, alive: b.up, in: b.season, cause: b.s.over?.cause || null, turns, win: b.win, bond: b.s.vitals.bond, stage: b.s.pillar.stage, g: b.g };
+}
+
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
 if (import.meta.url === `file://${process.argv[1]}`) {
   const o = { days: 7, seeds: 12 }; for (let i = 2; i < process.argv.length; i += 2) o[process.argv[i].slice(2)] = process.argv[i + 1];
   if (o.log) { const r = run(o.season || 'winter', o.style || 'careful', +(o.seed || 1), +o.days, true); console.log(r); process.exit(0); }
+  if (o.year) {
+    console.log(`one year, ${o.seeds} seeds. ready = median of 0..3, short = mean portions / logs missing\n\n| start | player | alive after a year | died in | ready for winter | short at winter | short at spring | health after winter | won |\n|---|---|---|---|---|---|---|---|---|`);
+    for (const season of o.season ? [o.season] : SEASON_IDS) for (const style of o.style ? [o.style] : ['careless', 'average', 'careful']) {
+      const R = []; for (let i = 1; i <= +o.seeds; i++) R.push(runYear(season, style, i)); const at = (to) => R.map((r) => r.turns.find((t) => t.to === to)).filter(Boolean), mean = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '-'), w = at('winter'), p = at('spring'), dead = {}; for (const r of R) if (!r.alive) dead[r.in] = (dead[r.in] || 0) + 1;
+      console.log(`| ${season} | ${style} | ${Math.round(100 * R.filter((r) => r.alive).length / R.length)}% | ${Object.entries(dead).map(([k, n]) => `${k} ${n}`).join(', ') || '-'} | ${med(w.map((t) => t.ready)) ?? '-'} | ${mean(w.map((t) => t.short.food))} / ${mean(w.map((t) => t.short.wood))} | ${mean(p.map((t) => t.short.food))} / ${mean(p.map((t) => t.short.wood))} | ${med(p.map((t) => t.vitals.health)) ?? '-'} | ${Math.round(100 * R.filter((r) => r.win).length / R.length)}% |`);
+    }
+    process.exit(0);
+  }
   console.log(`${o.days} days, ${o.seeds} seeds. low = median of each run's lowest value\n`);
   console.log('| season | player | alive | median death | causes | low health | low hunger | low water | low energy | low warmth | peak warmth | won | median win day | bond | requests/swaps/jobs/lessons per run | snares set/caught, drives, house sessions | roofed | best skill |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const season of o.season ? [o.season] : SEASON_IDS) for (const style of o.style ? [o.style] : Object.keys(STYLES)) {

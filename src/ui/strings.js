@@ -1,13 +1,16 @@
 // Interface strings, [tr, en]. Texts about the past itself live in src/data/content.js.
 import { FIGURE_NAMES, HANDS, SAY_HANDS } from './strings_hands.js';
 import { JOURNEY_S, SITE_PLACES } from './strings_journey.js';
+import { YEAR_S } from './strings_year.js';
+import { GUIDE_S } from './strings_guide.js';
+import { renameChildren } from '../data/year.js';
 const S = {
   title: ['Gobeklitepe - Anadolu', 'Gobeklitepe - Anadolu'],
   subtitle: ['MÖ 9500 dolaylarında bir taş tepede günlük hayat', 'Daily life on a stone hill, around 9500 BCE'],
   subtitleShort: ['MÖ 9500 dolaylarında günlük hayat', 'Daily life around 9500 BCE'],
   cont: ['Devam et', 'Continue'], newLife: ['Yeni yaşam', 'New life'], how: ['Nasıl oynanır', 'How to play'], credits: ['Kaynaklar', 'Sources'],
   language: ['Dil', 'Language'], graphics: ['Görüntü', 'Graphics'], low: ['Düşük', 'Low'], medium: ['Orta', 'Medium'], high: ['Yüksek', 'High'],
-  chooseSeason: ['Hayatın hangi mevsimde başlasın?', 'In which season does your life begin?'], seasonNote: ['Mevsim, oyunun zorluğunu belirler.', 'The season sets how hard the game is.'],
+  chooseSeason: ['Hayatın hangi mevsimde başlasın?', 'In which season does your life begin?'], seasonNote: ['Başladığın mevsim zorluğu belirler. Sonra mevsimler birbirini izler.', 'The season you begin in sets how hard it is. After that, the seasons follow one another.'],
   difficulty: ['Zorluk', 'Difficulty'], back: ['Geri', 'Back'], close: ['Kapat', 'Close'], ok: ['Tamam', 'All right'], cancel: ['Vazgeç', 'Cancel'],
   overwrite: ['Yeni bir yaşama başlarsan kayıtlı yaşamın silinir.', 'Starting a new life erases the one you have saved.'], overwriteYes: ['Yeniden başla', 'Start again'],
   // vitals
@@ -70,18 +73,18 @@ const S = {
   jobsLead: ['Hangi iş için yardım istersin?', 'What would you like help with?'], returns: ['{w} döner', 'back {w}'], skilled: ['eli yatkın', 'good at this'], slots: ['Senin için çalışan: {a} / {b}', 'Working for you: {a} / {b}'], atWork: ['Senin için çalışıyor: {j}, {w} döner.', 'Working for you: {j}, back {w}.'], atWorkS: ['{w} döner', 'back {w}'],
   lessonsLead: ['Ne öğretmek istersin?', 'What would you like to teach?'], begin: ['Başla', 'Begin'], youSay: ['Sen: ', 'You: '], brings: ['Öğrenince: ', 'Once learned: '], notch: ['{n}. çentik', 'notch {n}'], levelOf: ['{a} / 3 çentik', '{a} of 3 notches'], lessonUp: ['Bir çentik daha kazandı.', 'One more notch earned.'], lessonDone: ['Bugünlük bu kadar yeter.', 'That is enough for today.'], canTeach: ['Bugün ders almaya hazır', 'Ready for a lesson today'], taughtToday: ['Bugün dersini aldı', 'Had a lesson today'],
   seldom: ['Onu genellikle nerede bulursun', 'Where you usually find them'], notMet: ['Henüz tanışmadınız', 'You have not met yet'], pickPerson: ['Ayrıntı için birini seç.', 'Choose someone to see more.'], asksFor: ['İsteği var: {i}', 'Asks for: {i}'], waiting: ['{w} {i} bekliyor', '{w} needs {i}'], jobBack: ['{w} döndü: {g}', '{w} is back: {g}'], jobBack0: ['{w} döndü, {j} işi tamam.', '{w} is back; the work is done: {j}.'],
-  noTalk: ['Şu an konuşacak hâli yok.', 'Not up for talking right now.'], cannotNow: ['Şimdi olmaz.', 'Not now.'], herds: ["Lilu ve Beno'nun gördüğü sürüler", 'Herds seen by Lilu and Beno'],
+  noTalk: ['Şu an konuşacak hâli yok.', 'Not up for talking right now.'], cannotNow: ['Şimdi olmaz.', 'Not now.'], herds: ['Çocukların gördüğü sürüler', 'Herds seen by the children'],
   // the two looking games
   m_tracks: ['İz sürme', 'Reading tracks'], m_tracks_h: ['Çamurdaki izi yanındaki el iziyle karşılaştır, sahibini seç.', 'Compare the track with the hand print beside it and choose who left it.'], askTrack: ['Bu kimin izi?', 'Whose track is this?'], askTrail: ['{a} su içmiş. Hangi yöne gitmiş?', '{a} came to drink. Which way did it leave?'], trailYes: ['Evet, parmak uçları sudan uzağa bakıyor.', 'Yes, the toes point away from the water.'], trailNo: ['Bu iz suya geliyor; ucu suya bakıyor.', 'This trail comes to the water; its toes point there.'],
   m_plants: ['Bitkileri tanıma', 'Knowing plants'], m_plants_h: ['Söylenen bitkiyi biçiminden bul, zararlı olana dokunma.', 'Find the named plant by its shape and leave the harmful one alone.'], askPlant: ['{p} hangisi?', 'Which one is {p}?'], askHarm: ['Hangisine hiç dokunmamalı?', 'Which one must we never touch?'], stop: ['Dur!', 'Stop!'], tapPick: ['Seçmek için dokun', 'Tap to choose'], keyPick: ['Tıkla ya da sayı tuşuna bas', 'Click, or press its number'],
   t_community: ['Topluluk: kim nerede, kim ne istiyor', 'Community: who is where, who needs what'], lookHint: ['Bakmak için sürükle', 'Drag to look'], moveHint: ['Yürümek için sürükle', 'Drag to walk'],
   pickMotif: ['Hangi hayvanı işleyeceksin?', 'Which animal will you carve?'], heavy: ['Yükün ağır', 'Heavy load'],
 };
-Object.assign(S, HANDS, JOURNEY_S);
+Object.assign(S, HANDS, JOURNEY_S, YEAR_S, GUIDE_S);
 export const FIRST = [['Önce ortak ocağın közünü canlandır, sonra dereye inip su iç.', 'First rekindle the communal hearth, then go down to the stream and drink.'], ['Dal, ot ve başak topla; yontma yerinde kendine bir bıçak yap.', 'Gather branches, herbs and ears of grain; make yourself a blade at the knapping place.'], ['Öğle sıcağında gölgede dinlen, öğleden sonra taş ocağında çalış.', 'Rest in the shade at noon and work at the quarry in the afternoon.'], ['Akşam yemeğini paylaş, öyküyü dinle, hava kararınca evinde uyu.', 'Share your food in the evening, hear the story, and sleep at home once it is dark.']];
 export const STATS = { day: ['Yaşadığın gün', 'Days lived'], gathered: ['Topladıkların', 'Things gathered'], hunted: ['Av', 'Animals hunted'], crafted: ['Yaptıkların', 'Things made'], eaten: ['Yediğin öğün', 'Meals eaten'], shared: ['Paylaştığın öğün', 'Portions shared'], fires: ['Canlandırdığın ateş', 'Fires rekindled'], work: ['Taş ocağında çalışma', 'Sessions at the quarry'], rituals: ['Katıldığın tören', 'Ceremonies joined'], tasks: ['Bitirdiğin iş', 'Tasks finished'] };
 export const PLACES = { // names on the map and the compass
-  hearth: ['Ortak ocak', 'Communal hearth'], home: ['Evin', 'Your house'], enclosure: ['Büyük yapı', 'Great building'], karahan: ['Ana kaya odası', 'Bedrock room'], sayburc: ['Kabartmalı oda', 'Relief room'], quarry: ['Taş ocağı', 'Quarry'], storage: ['Depo', 'Store'], grind: ['Öğütme taşı', 'Grinding stone'], knap: ['Yontma yeri', 'Knapping place'], hides: ['Deri yeri', 'Hide frames'], weave: ['Örme yeri', 'Weaving mat'], trough: ['Taş tekne', 'Stone trough'],
+  hearth: ['Ortak ocak', 'Communal hearth'], home: ['Evin', 'Your house'], enclosure: ['Büyük yapı', 'Great building'], karahan: ['Kaya tabanlı yapı', 'Building on the rock'], sayburc: ['Tekneli oda', 'Room of troughs'], trial: ['Deneme yeri', 'Trial plot'], quarry: ['Taş ocağı', 'Quarry'], storage: ['Depo', 'Store'], grind: ['Öğütme taşı', 'Grinding stone'], knap: ['Yontma yeri', 'Knapping place'], hides: ['Deri yeri', 'Hide frames'], weave: ['Örme yeri', 'Weaving mat'], trough: ['Taş tekne', 'Stone trough'],
   spring: ['Pınar', 'Spring'], lake: ['Göl', 'Lake'], kite: ['Taş tuzak', 'Stone trap'], ownHouse: ['Yeni evin', 'Your new house'], road: ['Yol taşları', 'Road cairn'], stream: ['Dere', 'Stream'], flint: ['Çakmak taşı', 'Flint'], basalt: ['Bazalt', 'Basalt'], ochre: ['Aşı boyası', 'Red ochre'], einkorn: ['Yabani siyez', 'Wild einkorn'], barley: ['Yabani arpa', 'Wild barley'], almond: ['Bademlik', 'Almond grove'], oak: ['Meşelik', 'Oak wood'], pistachio: ['Menengiçlik', 'Pistachio trees'], crags: ['Leopar kayalıkları', 'Leopard crags'],
 };
 export const SEASON_LINES = {
@@ -122,14 +125,16 @@ export const SAY = { // spoken when content.js has no line of its own yet
 };
 export const MOTIF_NAMES = { fox: ['Tilki', 'Fox'], snake: ['Yılan', 'Snake'], crane: ['Turna', 'Crane'], boar: ['Yaban domuzu', 'Boar'], aurochs: ['Yaban öküzü', 'Aurochs'], vulture: ['Akbaba', 'Vulture'], scorpion: ['Akrep', 'Scorpion'], leopard: ['Leopar', 'Leopard'], bull: ['Yaban öküzü', 'Aurochs'], man: ['İnsan', 'Human'], human: ['İnsan', 'Human'], gazelle: ['Ceylan', 'Gazelle'], own: ['Kendi çizimin', 'Your own drawing'], pface: ['İnsan yüzü', 'Human face'] };
 export { FIGURE_NAMES, SAY_HANDS };
-export const lang = { v: 'tr' };
+/** v = language, gen = which generation of children the texts name (data/year.js) */
+export const lang = { v: 'tr', gen: 1 };
 export const pick = (a) => a[lang.v === 'en' ? 1 : 0];
 export const t = (k, o) => { let s = S[k] ? pick(S[k]) : k; if (o) for (const n in o) s = s.replace(`{${n}}`, o[n]); return s; };
 export const tp = (table, k) => (table[k] ? pick(table[k]) : k);
 /** name of a spot on map and compass; the three buildings are called differently in every place */
 export const placeName = (k, site = 'home') => tp(SITE_PLACES[site]?.[k] ? SITE_PLACES[site] : PLACES, k);
 /** any {tr,en} object, string or null -> text */
-export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o[lang.v] ?? o.tr ?? o.en ?? '');
+export const Lraw = (o) => (o == null ? '' : typeof o === 'string' ? o : o[lang.v] ?? o.tr ?? o.en ?? '');
+export const L = (o) => (lang.gen > 1 ? renameChildren(Lraw(o), lang.gen) : Lraw(o));
 export const num = (n, d = 1) => Number(n || 0).toLocaleString(lang.v === 'en' ? 'en-GB' : 'tr-TR', { maximumFractionDigits: d });
 export const low = (s) => (lang.v === 'en' ? s.toLowerCase() : s.toLocaleLowerCase('tr'));
 export { S };

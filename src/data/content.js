@@ -19,6 +19,8 @@ export { LESSON_TEXT, COMMUNITY_TIPS } from './villager_texts.js';
 import { RESIDENT_TEXT } from './network_texts.js';
 export { PLACE_TEXT, JOURNEY_TEXT, RESIDENT_TEXT, AWAY_TEXT, VISITOR_TEXT, RITE_TEXT, STORY_LEOPARD_MAN } from './network_texts.js';
 export { SKILL_TEXT, HOUSE_TEXT, ROLE_HOUSE, DRIVE_TEXT, SNARE_TEXT, DESIGN_TEXT } from './craft_texts.js';
+import { YEAR_KNOWLEDGE, YEAR_TASKS, YEAR_SOURCES } from './year_texts.js';
+export { TURN_TEXT, HEIR_TEXT, LATER_ABOUT } from './year_texts.js';
 const T = (tr, en) => ({ tr, en });
 
 const LINK = {
@@ -443,6 +445,7 @@ export const KNOWLEDGE = {
       'In 2012 the team excavating Göbeklitepe proposed that scattered groups of hunter-gatherers came together for great tasks, and that feasting both drew them there and bound them to each other. Masses of animal bone and large stone vessels fit the idea. How many groups came, how often and at whose call, nobody knows. That some people lived there all the time is discussed more and more. The guests who take hold of the rope are this proposal turned into play.'),
     evidence: 'debated', site: GT, source: 'Dietrich et al. 2012, Antiquity', sourceUrl: LINK.feasting,
   },
+  ...YEAR_KNOWLEDGE,
 };
 
 /* ------------------------------------------------------------------ campfire tales (original, written for this game) */
@@ -923,6 +926,7 @@ export const TASK_TEXT = {
   obsidian_blade: { title: T('Kara taştan bıçak', 'A blade of black stone'), hint: T('Yontma yerinde bir obsidyen parçasından bıçak çıkar. Çakmaktaşından keskindir, ama çabuk kırılır.', 'At the knapping place, strike a blade from a piece of obsidian. It is sharper than flint and breaks sooner.') },
   guests: { title: T('Konuğu karşıla', 'Receive a guest'), hint: T('Komşu tepelerden biri geldiğinde yanına git, konuş, ateşin başında yer göster.', 'When somebody comes from a neighbouring hill, go to them, talk and show them to a place by the fire.') },
   drive_hunt: { title: T('Sürek avına katıl', 'Join the drive hunt'), hint: T('Sabah kuzeydeki taş duvarların kapısına git. Seni iyi tanıyan iki kişi varsa sürüyü birlikte sürersiniz.', 'In the morning go to the gate of the stone walls in the north. Two people who know you well will help.') },
+  ...YEAR_TASKS,
 };
 
 /* ------------------------------------------------------------------ rites */
@@ -957,17 +961,17 @@ export const RITUAL_TEXT = {
   },
   pour: {
     title: T('Su dökme töreni', 'Rite of pouring'),
-    intro: T('Kayaya oyulmuş oda serin ve loş. Dikmeler tabandan sessizce yükseliyor, karşı duvardaki baş sana bakıyor. Uzaktan taşıdığın suyu kanalın ağzına getirdin. Su aşağı inip son dikmeye ulaşana kadar burada kimse nefes almaz.',
-      'The room cut into the bedrock is cool and dim. Pillars rise silently from the floor, and the head on the opposite wall watches you. You have carried water a long way to the mouth of the channel. Until it reaches the last pillar, nobody here breathes.'),
+    intro: T('Taban ana kayadan, deri gibi düz ve serin. İki büyük taş kaidelerinin üstünde susuyor, yüzleri girişe dönük. Uzaktan taşıdığın suyu kayadaki oluğun ağzına getirdin. Su aşağı inip çanağa ulaşana kadar burada kimse nefes almaz.',
+      'The floor is living rock, smooth as skin and cool. Two great stones stand silent on their pedestals, facing the way in. You have carried water a long way to the mouth of the groove. Until it has run down and reached the basin, nobody here breathes.'),
     how: T('Suyu taşırmadan, kesmeden dök ve akış bitene kadar nefesini tut.', 'Pour without spilling or stopping, and hold your breath until the water has run through.'),
     done: [
-      T('Su son dikmeye ulaştı. Nefesini bıraktığında oda da bıraktı.', 'The water reached the last pillar. When you let out your breath, so did the room.'),
+      T('Su çanağa ulaştı. Nefesini bıraktığında taşlar da bıraktı.', 'The water reached the basin. When you let out your breath, so did the stones.'),
       T('Kanal ıslak kaldı, bir yılan gibi parlıyor.', 'The channel is still wet and gleams like a snake.'),
       T('Yukarı çıktığında ışık başka bir renkteydi.', 'When you climbed out, the light had changed colour.'),
     ],
     evidence: 'debated',
-    note: T('Karahantepe\'de böyle bir oda, bir kanal ve sıvının geçebileceği bir açıklık gerçekten var. Kazı ekibi sıvıyla yapılan bir tören, belki bir geçiş töreni düşünüyor. Ne döküldüğü, nefes tutmak ve görülen düşler bizim eklememiz.',
-      'Karahantepe really has such a room, a channel and an opening through which liquid could pass. The excavators suggest a rite with liquid, perhaps a rite of passage. What was poured, the held breath and the visions are our addition.'),
+    note: T('Sıvıyla yapılan tören fikri Karahantepe\'den geliyor: orada kayaya oyulmuş bir odaya kıvrımlı bir kanal iniyor. Göbeklitepe\'nin kaya tabanlı yapısında böyle bir iz bilinmiyor. Çanak, oluk, nefes tutmak ve görülen düşler bizim eklememiz.',
+      'The idea of a rite with liquid comes from Karahantepe, where a winding channel runs down into a room cut from the rock. No such trace is known from the building on the bedrock floor at Göbekli Tepe. The basin, the groove, the held breath and the visions are our addition.'),
   },
   feast: {
     title: T('Şölen', 'The feast'),
@@ -1107,4 +1111,5 @@ export const SOURCES = [
   { label: 'Şahin, F., Miyake, Y. (2025). Çakmaktepe\'den Avcı-Toplayıcı Yerleşiklere Dair Yeni Veriler. ADerg XXXIV, 1-28', url: LINK.miyake },
   { label: 'Hürriyet Daily News (2025). Sayburç\'ta elliden fazla Neolitik yapı', url: LINK.fifty },
   { label: 'DAI, The Tepe Telegrams: Building big. Incentives for cooperative action of hunter-gatherers at early Neolithic Göbekli Tepe', url: LINK.labour },
+  ...YEAR_SOURCES,
 ];

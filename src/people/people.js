@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { HEARTH, HOUSES, ENCLOSURE, QUARRY, PLOTS, PATHS, SITE, ringSocket } from '../world/layout.js';
 import { RESIDENTS, residentsOf } from '../data/network.js';
 import { VILLAGER_DEFS } from './villagers.js';
-import { PLAYER_LOOK, LOOKS } from './looks.js';
+import { PLAYER_LOOK, HEIR_LOOKS, LOOKS } from './looks.js';
 import { Human, grow } from './human.js';
 import { simplifierReady } from './builder.js';
 import { plan, guestPlan, TICK, spot, seat } from './schedule.js';
@@ -28,7 +28,7 @@ class Villager {
 }
 export async function createPeople(ctx) {
   await simplifierReady; const scene = ctx.scene, rng = mulberry32(ctx.seed + 71), yieldNow = () => new Promise((r) => setTimeout(r)); let q = ctx.quality === 'low' ? 0.72 : 1;
-  const player = new Human({ ...PLAYER_LOOK, detail: q }); scene.add(player.root); player.root.position.copy(ctx.playerPos); const villagers = [];
+  const player = new Human({ ...(HEIR_LOOKS[ctx.heir] || PLAYER_LOOK), detail: q }); scene.add(player.root); player.root.position.copy(ctx.playerPos); const villagers = [];
   const abroad = SITE.id !== 'home', cast = abroad ? residentsOf(SITE.id) : VILLAGER_DEFS, lookOf = (d) => ({ id: d.id, sex: d.sex, age: d.age, ...LOOKS[d.id], detail: (d.age === 'child' ? 0.8 : 0.9) * q });
   for (let i = 0; i < cast.length; i++) { const d = cast[i]; await yieldNow(); const h = new Human(lookOf(d)); scene.add(h.root); villagers.push(new Villager(d, h, i, ctx)); }
   const nav = new Nav(ctx), P = { x: 0, z: 0 }; let seq = cast.length, W = null, wn = -1, settled = 0, waited = !abroad; const queue = [];

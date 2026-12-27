@@ -18,6 +18,7 @@ import * as Ho from './house.js';
 import * as Hu from './hunt.js';
 import * as Ne from './network.js';
 import * as Jo from './journey.js';
+import * as Ye from './year.js';
 import { isAway, awayReason, fireState } from './place.js';
 import { newDayTasks, noteAction, offerTask } from './tasks.js';
 import { freshState, freshPriv, serialize, restore } from './save.js';
@@ -92,7 +93,8 @@ export function createGame({ season = 'spring', seed = 1, save = null, hourSecon
   /** a new day begins at 05:00: tasks, the neighbours' small gifts, a little fading of what is not tended */
   function dawn() {
     const v = state.vitals, bond = v.bond, away = isAway(g), worn = state.wear.shell_necklace ? 0.6 : state.wear.necklace ? 0.7 : 1; g.far = away;
-    v.bond = clamp(bond - Co.holdFade(g, (1.2 + bond * 0.02) * worn) * (away ? 0.6 : 1), 0, 100); Co.dawnCommunity(g); Hu.dawnSnares(g); if (!away) Ho.dawnHouse(g); Ne.dawnNetwork(g); g.far = false;   // whoever is on a journey is missed at home
+    const bad = Ye.dawnStore(g);                                       // what the night spoiled, before anybody brings something fresh
+    v.bond = clamp(bond - Co.holdFade(g, (1.2 + bond * 0.02) * worn) * (away ? 0.6 : 1), 0, 100); Co.dawnCommunity(g); Hu.dawnSnares(g); if (!away) Ho.dawnHouse(g); Ne.dawnNetwork(g); Ye.dawnYear(g, bad); g.far = false;   // whoever is on a journey is missed at home
     newDayTasks(g); state.trough = Math.max(state.season === 'summer' ? 2 : 4, state.trough * 0.6);
     if (bond >= 30 && !away) { const id = GIFTS[state.season]; g.inv.storeAdd(id, (id === 'almond' ? 3 : 1) * (bond >= 55 ? 2 : 1)); if (state.season === 'winter') g.inv.storeAdd('wood', 2); priv.flags.gift = 1; }
     if (state.day >= 3 && bond >= 35 && !priv.flags.traveller) { priv.flags.traveller = 1; g.inv.storeAdd('obsidian', 1); }
@@ -149,8 +151,8 @@ export function createGame({ season = 'spring', seed = 1, save = null, hourSecon
     },
     /** the same object every call: copy it if you need to keep it */
     env() {
-      const w = state.weather; env.day = state.day; env.hour = state.hour; env.cloud = w.cloud; env.rain = w.rain; env.snowfall = w.snowfall; env.mist = w.mist; env.storm = w.storm; env.snow = w.snow; env.wet = w.wet; env.dry = w.dry; env.temp = w.temp; env.windX = w.windX; env.windZ = w.windZ;
-      env.abundance.game = SEASONS[state.season].game * (1 - 0.4 * w.storm); return env;
+      const w = state.weather; env.season = state.season; env.day = state.day; env.hour = state.hour; env.cloud = w.cloud; env.rain = w.rain; env.snowfall = w.snowfall; env.mist = w.mist; env.storm = w.storm; env.snow = w.snow; env.wet = w.wet; env.dry = w.dry; env.temp = w.temp; env.windX = w.windX; env.windZ = w.windZ;
+      env.abundance.plants = SEASONS[state.season].plants; env.abundance.game = SEASONS[state.season].game * (1 - 0.4 * w.storm); return env;
     },
     on(type, fn) { if (!handlers.has(type)) handlers.set(type, new Set()); handlers.get(type).add(fn); return () => handlers.get(type).delete(fn); },
 
@@ -188,6 +190,9 @@ export function createGame({ season = 'spring', seed = 1, save = null, hourSecon
     places: () => Ne.places(g), tie: (site) => Ne.tie(g, site), fireState: (where) => fireState(g, where), guests: () => Ne.guests(g), present: (npc) => Ne.present(g, npc),
     hostMeal: () => Ne.hostMeal(g), mealStatus: () => Ne.mealStatus(g), siteRite: (id) => Ne.siteRite(g, id), siteRiteDone: (id, score) => Ne.siteRiteDone(g, id, score),
     journeyStatus: (to, opt) => Jo.journeyStatus(g, to, opt), journeyStart: (to, opt) => Jo.journeyStart(g, to, opt), journeyStep: () => Jo.journeyStep(g), journeyChoose: (choice, score) => Jo.journeyChoose(g, choice, score), journeyArrive: () => Jo.journeyArrive(g),
+    // v0.5, docs/MODULLER.md
+    seasonStatus: () => Ye.seasonView(g), turnSeason: () => Ye.turnSeason(g), prep: () => Ye.prepView(g), heirs: () => Ye.heirs(g), passOn: (child) => Ye.passOn(g, child), deeds: () => Ye.deeds(g),
+    trial: () => Ye.trialView(g), trialWork: (score) => Ye.trialWork(g, score),
     learn: (cardId) => g.learn(cardId),
     serialize: () => serialize(g),
   };
