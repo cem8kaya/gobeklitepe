@@ -200,10 +200,35 @@ Interaction spots: `{kind:'siterite', data:{id}}` (procession at the first stair
 ### Texts
 `network_texts.js` exports: `PLACE_TEXT[site] {line, arrive:[..], welcome, long, back}`; `JOURNEY_TEXT[eventId] {title, text, choices:{[choiceId]:{label, good, bad}}}` for every event/choice in EVENTS (+ `leg` lines per season/time, `horizon` clue lines for the bearing game: see UI, ids `ridge, twin, flat, notch, lonetree, sun_left, sun_right, sun_back`); `RESIDENT_TEXT[id] {greet:[4 tiers], about:[{tier,text}..3], season/hour lines, site talk, away: what the companion role says}` in the shape of VILLAGERS so that `chat()` works (merge them into `VILLAGERS` export); `VISITOR_TEXT[site] {come, gift, go, lines}`; `RITE_TEXT.procession/relief/burial` (steps with ids from the arch api, intro, done), a story `leopard_man` for the story mini-game in the format of the existing stories; TASK_TEXT for the new ids; KNOWLEDGE cards named above + `journeys, old_camp, obsidian_road, shells, ties, feast_guests`, each with source and an honest evidence note (what is known, what the game invents: real distances, that Sayburç and parts of Karahantepe are younger than the game's date, Çakmaktepe older, that nobody knows what the rites were).
 
+## v0.5 Yılın çarkı / The wheel of the year
+
+Shared data: `src/data/year.js` (`YEAR`, `SEASON_DAYS`, `HARD`, `KEEP`, `WEEKS`, `PREP`, `TRIAL`, `HEIR`, `CHILD_NAMES`), `TRIAL_PLOT` in `src/world/layout.js`. Texts: `src/data/year_texts.js`.
+
+**Two steps.** A season is over after `SEASON_DAYS` days, but the rules never turn it by themselves: `seasonStatus().ok` says that it could turn now (at home, from 05:00 on), `turnSeason()` does it. In between the old season simply goes on. `main.js` (`G.nextSeason`) asks twice a second, shows `ui.season(r)`, then builds the world for the new season and starts the session again from the serialized state, as after a journey. Always read the season from `game.state.season`, never from a closure.
+
+### Rules (`src/game/year.js`)
+```
+state.year {start, turns, from: first day of this season, gen, name, who: 'v11'|'v12'|null, handover, log:[], line:[{gen, name, years, day, pillar, house, best, heir, wed}]}
+state.trial null | {stage:'empty'|'sown'|'sprout'|'green'|'ripe', sown: season, seeds, care 0..1, tended: day, kept: %, crops}
+game.seasonStatus() -> {season, next, day, length, left, due, ok, reason, year, turns, gen, wheel, full, handover}
+game.turnSeason() -> {ok, reason, from, to, days, full, deeds, prep, weeks:{eaten, spoiled, burned, need, short:{food, wood, warm}, helped, vitals}, trial:{stage, from, lost}|null, carry, heirs}
+game.prep() -> {food, wood, wear, roof: {have, k}, k, tier 0..3, name}      game.deeds() -> counts of this season
+game.heirs() -> [{id, name, lessons, skills}]      game.passOn(child) -> {ok, reason, gen, heir, other:{.., site}, years}      // on the first day of a new year only
+game.trial() -> {stage, action:'open'|'sow'|'tend'|'wait'|'harvest', ok, reason, seeds, care, kept, crops, have}      game.trialWork(score) -> {ok, action, stage, got, line}
+events: 'season' {from, to}, 'generation' {gen, who}, 'trial' {stage, action}
+```
+The first season of a life is untouched by `HARD`; it is what the old balance tests measure. At dawn fresh food spoils first (`dawnStore`), then neighbours and children bring their gifts. The weeks eat what spoils soonest, never kill, and neighbours close half of a gap from bond 35. A save older than v0.5 starts its season again from day one (`adoptYear`). SAVE_VERSION 5.
+
+### UI
+`ui.season(r) -> {pass: null|child}`, `ui.heirs(list)`, `ui.generation(p)` (`src/ui/year.js`); journal tab `year`; mini-game `sort` (picking seed). `lang.gen` is the generation whose children the texts name: `L()` puts the present names in place of Lilu and Beno (endings stay -u and -o, so Turkish case endings fit), `Lraw()` leaves them alone.
+
+### Buildings
+`src/arch/rooms.js`: `buildRockFloor` in the KARAHAN slot of home (rite `pour` at its basin), `buildTroughRoom` in the SAYBURC slot (`depth: 0`, level ground). `src/arch/trial.js`: `arch.trial.sync(state.trial)`, interact kind `'trial'`. `ctx.heir` picks the player's look (`HEIR_LOOKS`).
+
 ## Tools
 
 - `node tools/build.mjs [--dev]` bundles everything into `dist/index.html`.
 - `node tools/play.mjs tools/plays/<script>.mjs [--w 960 --h 540] [--q low|medium|high] [--touch 1]` plays the built game in headless Chromium; pictures go to `shots/play`. Build first.
 - `node tools/shot.mjs tools/demos/<module>.demo.js --views '[{"name":"a","cam":[x,yAboveGround,z,tx,tyAboveGround,tz],"hour":17,"season":"winter","env":{"rain":1}}]' [--with src/sky/sky.js:createSky]` shows one module alone and prints draw calls, triangles and console errors.
-- `node tools/ui_shot.mjs [name,name]` draws the interface without the 3D world. `node tools/audio_render.mjs` renders and measures the sounds. `node tools/sim_balance.mjs` plays seven days with bots.
+- `node tools/ui_shot.mjs [name,name]` draws the interface without the 3D world. `node tools/audio_render.mjs` renders and measures the sounds. `node tools/sim_balance.mjs` plays seven days with bots, `--year 1` four seasons in a row. `PART=1|2|3 node tools/play.mjs tools/plays/year.mjs --q low` plays the turn of a season, the change of generation, and a season that runs out on a journey.
 - The browser tools need Playwright, see `tools/browser.mjs`. `python3 tools/sheet.py out.jpg cols images...` puts pictures side by side (needs Pillow).

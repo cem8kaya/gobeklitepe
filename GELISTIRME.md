@@ -1,6 +1,6 @@
 # Gobeklitepe - Anadolu: sürüm geçmişi ve geliştirme planı
 
-Şu anki sürüm: **v0.4.1 Açık lisans** (27 Aralık 2026). Sıradaki: **v0.5 Yılın çarkı**.
+Şu anki sürüm: **v0.5 Yılın çarkı** (27 Aralık 2026). Sıradaki: **v1.0 Cila**.
 
 Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde güncellenir: biten iş plandan geçmişe taşınır. Kurulum ve tuşlar için [README.md](README.md), arkeolojik kaynaklar için [docs/ARASTIRMA.md](docs/ARASTIRMA.md). An English version follows [below](#english).
 
@@ -11,7 +11,7 @@ Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde gü
 | v0.3 | 26.12.2026 | Usta eller | bitti |
 | v0.4 | 27.12.2026 | Taş Tepeler ağı | bitti |
 | v0.4.1 | 27.12.2026 | Açık lisans | bitti |
-| v0.5 | | Yılın çarkı | planlandı |
+| v0.5 | 27.12.2026 | Yılın çarkı | bitti |
 | v1.0 | | Cila | planlandı |
 
 ## Değişmeyen ilkeler
@@ -65,32 +65,38 @@ Oyunun kuralları ve dengesi değişmedi, kayıtlar olduğu gibi açılır. Bu s
 
 242 otomatik testin hepsi geçti. v0.4 ve öncesinin kodu bu değişiklikleri içermez, yayımlarken bu sürümü kullan.
 
+### v0.5 Yılın çarkı (27.12.2026)
+
+Şimdiye kadar her yaşam tek bir mevsimde geçiyordu. Artık mevsimler birbirini izliyor ve hayat bir kuşaktan ötekine sürüyor.
+
+- **Mevsimler döner.** Bir mevsim altı gün yaşanır, sonra dünya yeni mevsimiyle yeniden kurulur. Başlangıçta seçilen mevsim, sonrakilerin ne kadar zor olacağını da belirler. Mevsim yalnızca evdeyken döner; yolculuktaysan dönüşünü bekler.
+- **Geçiş ekranı.** Aradaki haftalarda ne yendiğini, ne yakıldığını, ne bozulduğunu, yeni mevsime nasıl girdiğini ve seninle neyin geldiğini anlatır. Ev, beceriler, dostluklar, bağlar ve dikilitaş taşınır.
+- **Kışa hazırlık.** Taze yiyecek her gece biraz bozulur, sıcakta daha çabuk. Kurutulan et, kurutulan alıç, yemiş ve tahıl dayanır. Yiyecek, odun, giysi ve dam birlikte kışa nasıl girileceğini belirler. Eksiğin yarısını komşular kapatır, kimse bu haftalarda ölmez.
+- **Yıl sayfası.** Hafıza'da yılın çarkı, kışa hazırlık ölçüsü, deneme yeri ve bu ocakta yaşayanlar.
+- **Kuşak geçişi.** Yıl tamamlandığı gün yaşam Lilu ya da Beno ile sürebilir. Elleri, onlara öğrettiklerin kadarından başlar. Ötekisi komşu tepelerden birine gider, köyde yeni iki çocuk büyür.
+- **İlk ekim denemesi.** Öğütme taşında tohum ayrılır (yeni bir mini oyun), köyün güneydoğusundaki küçük yere sonbaharda serpilir, yazın toplanır. Yabani başak olgunlaşınca her gece biraz dağılır. Verim yamaçtakinden pek fazla değildir ve hiçbir yaşam bu değişimin sonunu görmez.
+- **İki yeni yapı.** Karahantepe odasının ve Sayburç kabartmasının köydeki benzerleri kalktı. Yerlerinde Göbeklitepe'nin E Yapısı'ndan esinlenen, ana kaya tabanlı ve iki kaideli bir yapı ile taş tekneli, öğütme taşlı, duvarında oyma direk duran dörtgen bir oda var.
+- Yedi yeni bilgi taşı, dört yeni günlük iş, iki yeni eşya (ayrılmış tohum, kuru alıç).
+
+**Düzeltilen hata:** v0.4'ten beri bir açıklama satırı iki dinleyiciyi yutuyordu. Kurallardan gelen tuzak değişiklikleri anında çizilmiyor, bir beceride basamak atlayınca köylünün sözü ve "Usta eller" bilgi taşı gelmiyordu.
+
+278 otomatik testin hepsi geçti. v0.1 ile v0.4 arasındaki kayıtlar açılır ve kaldıkları mevsimi baştan, altı gün olarak yaşar.
+
 ## Bilinen eksikler
 
 - [ ] Oyun gerçek bir ekran kartında ve gerçek bir telefonda denenmedi. Bugüne kadarki denemeler ekran kartı olmayan bir makinede yapıldı.
 - [ ] Sesler kodla üretildi ve ölçüldü, ama kimse kulakla dinleyip dengelemedi.
 - [ ] Mini oyunların, sürek avının ve yolculuğun zorluğu yalnızca otomatik denemelerle ayarlandı.
 - [ ] Sayburç'ta bazı duvar uçlarında ince koyu çizgiler görünebiliyor.
-- [ ] Köyde, Karahantepe odasının ve Sayburç kabartmasının birer benzeri hâlâ duruyor. v0.4'te bu yerler asıl hâliyle geldiği için ikisi tekrar gibi kalıyor.
+- [ ] Kuşak geçince köyün yetişkinleri ve yaşlıları aynı kalıyor, sekiz kış onlara işlemiyor. Dikilen taş da yerinde durduğu için yeni kuşağın yeni bir dikilitaşı yok.
+- [ ] Bir yılın dengesi yalnızca botlarla ölçüldü: dikkatli bot çoğunlukla bir sonraki yılı görüyor, dikkatsiz olan çoğunlukla kışı çıkaramıyor. Altı günlük mevsimin gerçek oyuncuya uzun mu kısa mı geldiği bilinmiyor.
+- [ ] v0.5'in bilgi taşlarındaki kaynak sayfaları açılamadı, arama sonuçlarındaki özetlerden yazıldı (bkz. araştırma notu, 10).
 - [ ] Öğle vakti suya tepeden dik bakınca güneşin yansıması düz beyaz bir leke gibi görünüyor.
 - [ ] Yıldız tablosunun ticari kullanımı kesin değil (bkz. README, Lisans).
 
 ## Geliştirme planı
 
 Aşağıdaki maddeler taslaktır. Bir sürüme başlarken kapsam kesinleşir, oynarken çıkan geri bildirim öne alınır.
-
-### v0.5 Yılın çarkı
-
-Şimdiye kadar her yaşam tek bir mevsimde geçiyor. Bu sürümde mevsimler birbirine bağlanacak ve hayat bir kuşaktan ötekine sürecek.
-
-- [ ] Mevsimler aynı yaşamda birbirini izler. Seçilen mevsim başlangıcı ve zorluğu belirler.
-- [ ] Ev, depo, beceriler ve kurulan bağlar bir sonraki mevsime taşınır.
-- [ ] Mevsim geçişlerinde geride kalanı ve yaklaşan zorluğu gösteren bir özet ekranı.
-- [ ] Kışa hazırlık: kurutma, saklama, yakacak ve giysi gerçekten önem kazanır.
-- [ ] Kuşak geçişi: çocuklar büyür, oyuncu bildiğini aktarır ve yaşam bir gençle sürer.
-- [ ] Yabani tahıldan ekime giden ilk denemeler: tohum ayırma, küçük bir deneme yeri. Gerçekte bu değişim çok uzun sürdü, oyun bunu tek kuşakta olmuş gibi göstermeyecek.
-- [ ] Köydeki iki tekrar odanın yerine Göbeklitepe'ye özgü yapılar.
-- [ ] v0.1 ile v0.4 arasındaki kayıtlar açılmaya devam eder.
 
 ### v1.0 Cila
 
@@ -100,12 +106,13 @@ Aşağıdaki maddeler taslaktır. Bir sürüme başlarken kapsam kesinleşir, oy
 - [ ] Erişilebilirlik: yazı boyutu, karşıtlık, tuş değiştirme, zamanlama yardımı.
 - [ ] Kişisel site için açılış sayfası.
 - [ ] Projenin kendi kodu için lisans seçimi ve `LICENSE` dosyası.
+- [ ] Yeni kuşağa yeni bir dikilitaş; köylülerin de yaş alması.
 
 ---
 
 ## English
 
-Current version: **v0.4.1 Open licences** (27 December 2026). Next: **v0.5 The wheel of the year**. Progress is tracked with the check boxes in the Turkish part above.
+Current version: **v0.5 The wheel of the year** (27 December 2026). Next: **v1.0 Polish**. Progress is tracked with the check boxes in the Turkish part above.
 
 **Principles.** The game grew out of an article on daily life in Taş Tepeler and is set around 9500 BCE: no pottery, metal, wheel, writing, money, kings or priestly class. There is no music, only the sounds of nature, stone, wood, fire and bodies. All images and sounds are made in code, and the result is one HTML file that needs no network. Knowledge cards say what is certain, what is debated and what is reconstruction. The game is non-commercial, but only openly licensed code goes in.
 
@@ -121,14 +128,14 @@ Current version: **v0.4.1 Open licences** (27 December 2026). Next: **v0.5 The w
 
 **v0.4.1 Open licences (27.12.2026).** Rules and balance are unchanged and saves load as before. No code under a licence that forbids commercial use is left. Rewritten: the web of light under water (now light refracted through the waves), the rain rings on water and puddles, and the cell search of the leopard's spots. The frost pattern and the ground cracks stay; their source turned out to be MIT and the notes were wrong. Licence texts are gathered in `THIRD_PARTY_NOTICES.md` and shown on the Sources page, and new tests check the records. The module contracts became one [module guide](docs/MODULLER.md), one-off scripts are gone, and the browser tools run on any machine. All 242 automated tests pass. Code of v0.4 and earlier does not have these changes, so publish this version.
 
+**v0.5 The wheel of the year (27.12.2026).** Seasons follow one another within one life: six days each, then the land is built anew. The season you begin in also sets how hard the later ones are, and a season turns only while you are at home. A screen tells what the weeks between cost and what comes with you: house, skills, friendships, ties and the pillar. Fresh food spoils, dried food keeps; food, wood, clothing and roof decide how winter begins, and neighbours close half of any gap. Once the year is complete the life can go on with Lilu or Beno, whose hands begin with what you taught them. A small trial plot: picked seed goes in during autumn and is reaped in summer, before the wild ears fall apart; it yields hardly more than the hillside, and no life sees the end of that change. In place of the two lookalike rooms stand a building on a bedrock floor after Building E and a rectangular room of troughs with the carved pole in its wall. Fixed: since v0.4 a comment had swallowed two listeners, so that snares set by the rules were not drawn at once and new tiers of skill went unannounced. All 278 automated tests pass; older saves load and live their season from its first day.
+
 ### Known gaps
 
-Not yet tried on a real graphics card or phone; sounds never balanced by ear; difficulty tuned by automated runs only; thin dark lines at some wall ends in Sayburç; the home village still holds lookalikes of the Karahantepe room and the Sayburç relief; looking straight down at water at noon, the sun's reflection is a flat white patch; commercial use of the star table is not certain.
+Not yet tried on a real graphics card or phone; sounds never balanced by ear; difficulty tuned by automated runs only; thin dark lines at some wall ends in Sayburç; after a change of generation the adults and elders of the village have not aged, and the new generation has no new pillar to raise; the balance of a whole year was measured with bots only; the source pages behind the new knowledge stones could not be opened and were read through search summaries; looking straight down at water at noon, the sun's reflection is a flat white patch; commercial use of the star table is not certain.
 
 ### Plan
 
 Drafts; the scope is settled when work on a version begins.
 
-**v0.5 The wheel of the year.** Seasons follow one another within one life, and house, stores, skills and ties carry over. A summary between seasons, real preparation for winter, children who grow up and carry on, first trials with sowing wild grain (in reality a very long process, and the game will not pretend otherwise), and buildings of Göbeklitepe's own in place of the two lookalike rooms. Older saves keep loading.
-
-**v1.0 Polish.** Performance on real devices, sound balanced by ear, difficulty tuned with real players, accessibility, a landing page for the personal site, and a licence for the project's own code.
+**v1.0 Polish.** Performance on real devices, sound balanced by ear, difficulty tuned with real players, accessibility, a landing page for the personal site, a licence for the project's own code, a new pillar for a new generation, and villagers who grow older.

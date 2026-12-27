@@ -43,7 +43,7 @@ export function yearBody({ ui }) {
   const line = v.line.length ? h('div.yline', h('h3', t('y_line')), h('ol', v.line.map((x, i) => h('li', h('b', i ? Lraw(x.name) : t('y_first')), h('span.soft', [x.years && t('y_years', { n: x.years }), x.best && t('y_bestAt', { s: low(L(SKILLS[x.best])) }), x.house && t('y_house'), x.pillar && t('y_stone')].filter(Boolean).join(', ')))), h('li', h('b', t('y_nowYou', { n: Lraw(v.me) }))))) : null;
   return h('div.pbody', h('div.side.ycol', wheel(v), h('div.yday', h('h3', t('y_day', { s: L(S), a: Math.min(v.day, v.length), b: v.length })), h('p', when), h('p.soft', `${t('y_year', { n: v.year })}. ${t('y_next', { s: low(L(SEASONS[v.next])) })}.`))),
     h('div.scroll.main', { style: { flex: 1 }, 'data-sc': 'yr', tabindex: 0 }, v.handover ? h('p.yhand', sign('hand', 28, PIG.ochre), h('span', t('y_handover')), h('button.btn.sm', { 'data-fk': 'handover', onclick: () => { ui.panels.close(); ui.actions.handover?.(); } }, t('y_choose'))) : null,
-      v.prep ? [h('h3', t('y_prep'), h('span.soft', ` ${low(L(v.prep.name))}`)), prepRows(v.prep), h('p.soft', t('y_foodTip'))] : null,
+      v.prep ? [h('h3', t('y_prep'), h('span.soft', low(L(v.prep.name)))), prepRows(v.prep), h('p.soft', t('y_foodTip'))] : null,
       T ? h('div.ytrial', h('h3', t('y_trial')), h('p', t('y_t_' + T.stage)), T.reason && !T.ok && T.stage !== 'wild' ? h('p.soft', L(T.reason)) : null, h('p.soft', [t('y_seeds', { n: v.seeds }), T.crops ? t('y_crops', { n: T.crops }) : null, T.stage !== 'wild' ? t('y_kept', { n: num(T.kept) }) : null].filter(Boolean).join(' ').replace(/(\d) (?=[A-ZÇĞİÖŞÜ])/g, '$1. '))) : null,
       line, h('p.soft', t('y_note'))));
 }
@@ -54,7 +54,7 @@ const things = (label, m) => { const ids = Object.keys(m || {}).filter((i) => m[
 function overlay(ui, cls, label, seed, build) {
   return new Promise((res) => {
     const back = document.activeElement, box = h('section.turn', { cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': label }), layer = h('div.layer', { style: { background: 'rgba(20,12,6,.62)', zIndex: 41 } }, box), was = ui.trap;
-    const done = (v) => { layer.remove(); ui.endOpen = false; ui.trap = was; ui.closedAt = performance.now(); if (back?.isConnected) back.focus?.({ preventScroll: true }); ui.sync?.(); res(v); }, show = (kids) => { box.replaceChildren(...[].concat(kids).filter(Boolean)); ground(box, 'slab', seed); (box.querySelector('.btn.main') || box.querySelector('button'))?.focus({ preventScroll: true }); };
+    const done = (v) => { layer.remove(); ui.endOpen = false; ui.trap = was; ui.closedAt = performance.now(); if (back?.isConnected) back.focus?.({ preventScroll: true }); ui.sync?.(); res(v); }, show = (kids, one) => { if (one) box.classList.add('one'); box.replaceChildren(...[].concat(kids).filter(Boolean)); ground(box, 'slab', seed); (box.querySelector('.btn.main') || box.querySelector('button'))?.focus({ preventScroll: true }); };
     ui.endOpen = true; ui.trap = layer; ui.el.append(layer); show(build(done, show)); ui.sync?.();
   });
 }
@@ -76,7 +76,7 @@ export function seasonScreen(ui, r) {
         h('h3', t('y_state')), h('div.yvit', V.map(([k, g]) => h('div', sign(g, 24, W.vitals[k] < 45 ? PIG.ochre : GROOVE, { dry: .2 }), bar(W.vitals[k] / 100, t(k))))),
         h('h3', t('y_carry')), h('ul.ycarry', carryLine(r.carry).map((x) => h('li', sign('check', 17, GROOVE, { dry: .1 }), h('span', x)))),
         deeds.length ? [h('h3', t('y_behind')), h('dl.stats', deeds.map((k) => h('div', h('dt', pick(STATS[k])), h('dd.num', num(r.deeds[k], 0)))))] : null),
-      h('div.acts', h('button.btn.main', { onclick: () => (r.full ? show(heirPage(r.heirs, done)) : done({ pass: null })) }, t(r.full ? 'next' : 'y_go'))))]; return first();
+      h('div.acts', h('button.btn.main', { onclick: () => (r.full ? show(heirPage(r.heirs, done), true) : done({ pass: null })) }, t(r.full ? 'next' : 'y_go'))))]; return first();
   });
 }
 /** stay, or go on as one of the two children */

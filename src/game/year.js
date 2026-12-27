@@ -101,6 +101,7 @@ export function turnSeason(g) {
 function startSeason(g) {
   const s = g.state, P = g.priv, winter = s.season === 'winter', base = (s.day - 1) * 24; initWeather(g, base); s.feels = s.weather.temp; P.bodyWet = 0; P.dmg = {}; P.warned = {}; P.day.n = 0; Object.assign(P.community, { asked: {} }); Object.assign(P.year, { base: { ...s.stats }, told: 0 });
   Object.assign(s.hearth, { fuel: 0.15, lit: false, ember: 0.5 }); Object.assign(s.home, { fuel: winter ? 0.25 : 0, lit: false, ember: winter ? 0.4 : 0 }); s.trough = s.season === 'summer' ? 3 : 6; s.buffs = { calm: 0, vision: 0 }; s.vision = s.winded = false; s.wear.ochre = false; s.site.rites = Object.fromEntries(Object.entries(s.site.rites).map(([id, r]) => [id, { ...r, day: 0 }]));
+  for (const id of ['cloak', 'sandals']) if (s.inv[id]) s.wear[id] = winter || (s.wear[id] && !(id === 'cloak' && s.season === 'summer'));   // whoever has a cloak at hand has long put it on, and taken it off again
   seasonCommunity(g); newDayTasks(g);
 }
 /** mornings: the player hears of spoiled food, and once that the season is ending */

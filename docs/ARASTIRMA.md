@@ -48,7 +48,7 @@ Bunların çoğu bakanlık ya da kazı ekibi açıklaması; ayrıntılı bilimse
 
 - Adlar, konuşmalar, beş hikâye, saatlere bölünmüş gün, tek ortak ocak ve köz nöbeti.
 - Dere ve göl. Göbeklitepe kuru bir sırtta.
-- D Yapısı, Karahantepe odası ve Sayburç kabartmasının yan yana durması. Gerçekte üç ayrı tepe; Sayburç oyunun tarihinden (MÖ 9500 dolayı) birkaç yüzyıl genç.
+- D Yapısı ile kaya tabanlı E Yapısı'nın aynı anda kullanılması ve dörtgen tekneli odanın onlarla yan yana durması. (v0.4'e kadar bu iki yerde Karahantepe odasının ve Sayburç kabartmasının benzerleri vardı.)
 - Dörtgen evler ve büyük taş tekneler. İkisi de Göbeklitepe'de sonraki evrede yaygın.
 - Depo çukurları, mercimekli lapa, yufka tarifi, çatı ve giysi ayrıntıları.
 - Törenlerin akışı: ışıldayan taşlar, dokunma sırası, nefes tutma, düşler, halka dansının adımları, dikme töreni.
@@ -112,3 +112,25 @@ On sekiz kişinin adları, huyları ve anlattıkları, ziyaretler, armağanlar v
 - **Dietrich 2012:** makaleyi açmadım, özetini genel bilgi olarak biliyorum.
 - **Konik çukurlar:** proje sayfası bunları konutların tabanındaki havanlar olarak anlatıyor; ortak yapının tabanındakiler direk çukuru.
 - Sayfaları tarama aracının özetlerinden okudum (on iki arama ve açma, üçü sonuçsuz).
+
+## 10. v0.5 "Yılın çarkı" için eklenenler
+
+| Konu | Bilinen | Kaynak | Oyunda hayal edilen |
+|---|---|---|---|
+| Yılın ritmi | Hayvan kemikleri, ceylanın en çok yaz ortası ile sonbahar arasında toplu avlandığını düşündürüyor. | [Dietrich ve diğerleri 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6493732/) | Altı günlük mevsimler, aradaki haftalar, kışlık depo ölçüsü. |
+| Saklama | Dhra' yerleşiminde, evcilleştirmeden önce, yaklaşık 11.300 yıl öncesine ait yuvarlak ambarlar; yükseltilmiş tabanları nemden ve kemirgenlerden koruyor, birinde arpa kavuzu izi var. | [Kuijt ve Finlayson 2009](https://doi.org/10.1073/pnas.0812764106) | Kurutma çatkıları, kuru alıç, bozulma oranları. Göbeklitepe'de böyle bir ambar bilinmiyor. |
+| Ekim denemesi | Ohalo II'de 23.000 yıl önce yabani tahılın yanında 13 tarla otu; kazıyı yayımlayanlar küçük bir deneme sayıyor, sürdüğüne dair kanıt olmadığını da söylüyor. | [Snir ve diğerleri 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4511808) | Deneme yerinin kendisi, dikenle örtme, kuş kovma, verim. |
+| Dağılmayan başak | Evcilleşme özellikleri yüzyıllar ile binyıllar arasında, yavaş yavaş yerleşiyor. | [Fuller ve diğerleri 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4035951) | Oyundaki yüzde (2'den en çok 12'ye) bir gösterge, ölçüm değil. Gerçekte bir ömürde görülecek bir şey değil. |
+| E Yapısı | Üst yapısı yok; düzleştirilmiş kaya taban ve kayadan bırakılmış iki kaide var, kuzeyinde belki sarnıç olan iki büyük çukur. | [Wikimedia Commons açıklaması](https://www.wikipedia.org/wiki/File:Urfa_G%C3%B6beklitepe_Building_E_sept_2019_5284.jpg) | Duvar, seki, kabartmasız iki dikilitaş, çanak ve su töreni. Çukurdaki basamaklar da bizim. |
+| Öğüten odalar | Öğütme aletlerinin dağılımı, yemek hazırlığını dörtgen yapılara bağlıyor. | [Dietrich ve diğerleri 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6493732/) | Odanın ölçüsü, teknelerin yeri. Dörtgen odalar oyunun tarihinden genç. |
+| Duvardaki direk | 1,92 m, dörtgen bir odanın kuzeydoğu duvarına örülü bulunmuş, odadan görünmüyormuş. | [DAI 2017](https://www.dainst.blog/the-tepe-telegrams/2017/03/01/the-gobekli-tepe-totem-pole/) | Bir yüzünün açıkta durması ve oymanın ayrıntıları. |
+
+Kuşak geçişi, sekiz kış, çocukların becerileri devralması ve komşu tepeye gidip ocak kurma bütünüyle canlandırmadır.
+
+**Emin olmadıklarım**
+
+- **Bu bölümdeki sayfaların hiçbirini açamadım.** Çalıştığım ortamın ağ ayarları bu adreslere izin vermiyordu. Yazdıklarım arama aracının sonuç özetlerine dayanıyor; yayımlamadan önce sayfalarla karşılaştırılmalı.
+- **E Yapısı:** arama sonuçları tabanı, iki kaideyi ve kuzeydeki iki çukuru doğruluyor. Seki ve basamak için doğrulama bulamadım, bu yüzden kart bunları canlandırma sayıyor. Yerini bir kaynak höyüğün güneybatı kenarı, öteki batı düzlüğü diye veriyor.
+- **Direkteki figürler:** "biri insan başını tutuyor gibi" ifadesi genel bilgimden; sayfayı açıp denetleyemedim.
+- **Tekne sayısı ve hacmi:** eski notta altı tekne ve en çok 160 litre yazıyor, bir DAI sayfasının özeti 200 litreye kadar diyor. Karta sayı yazmadım.
+- **Ceylan avının mevsimi:** asıl çalışma Lang ve diğerleri 2013; yalnızca künyesine ulaştım, bilgiyi 2019 yazısının özetinden aldım.

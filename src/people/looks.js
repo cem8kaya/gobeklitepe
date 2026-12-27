@@ -1,5 +1,10 @@
 // How each person looks. Skin/hair tones: varied warm browns and olives of south-west Asia; clothes are hide, fur and fibre. Keys: v = home, k = Karahantepe, s = Sayburc, c = Cakmaktepe.
 export const PLAYER_LOOK = { id: 'player', sex: 'm', age: 'adult', scale: 1.0, seed: 3, girth: 1.0, muscle: 1.02, skin: '#9c7356', cloth: '#85643f', skirtCol: '#7c5b3a', top: 'tunic', hair: 'short', hairCol: '#2a1d15', beard: 0.25, stubble: 0.5, skirt: 0.51, beltCol: '#4d3323', pelt: true, pattern: 0, necklace: false, fur: '#5e4a37', face: { nose: 1.0, jaw: 1.02 } };
+/** v0.5: the child who has grown up and is now the player. Keys: which of the two children */
+export const HEIR_LOOKS = {
+  v11: { ...PLAYER_LOOK, sex: 'f', scale: 0.96, seed: 24, girth: 0.97, muscle: 1.0, skin: '#a77c5c', cloth: '#94754c', skirtCol: '#7c5b3a', top: 'tunic', hair: 'braids', hairCol: '#2f1e15', beard: 0, stubble: 0, skirt: 0.47, beltCol: '#7b4a30', fur: '#8b7556', face: { nose: 0.92, lips: 1.08 } },
+  v12: { ...PLAYER_LOOK, scale: 0.99, seed: 27, skin: '#8f6549', cloth: '#7f6241', hair: 'long', hairCol: '#22170f', beard: 0.12, stubble: 0.4, beltCol: '#4f3525', fur: '#6a5642', face: { nose: 1.04, jaw: 0.98, len: 0.5 } },
+};
 export const LOOKS = {
   v1: { mood: [-0.25, -0.2, 0.45], scale: 1.02, seed: 11, skin: '#8d6449', cloth: '#6f5237', top: 'wrap', hair: 'short', hairCol: '#1f1611', beard: 0.55, skirt: 0.53, pelt: true, beltCol: '#3f2a1d', muscle: 1.08, paint: 'cheeks', tools: ['spear', 'bow', 'food', 'core', 'hammer', 'scraper', 'pick', 'chisel'], fur: '#6a5a48', face: { nose: 1.15, jaw: 1.05, brow: 1.15 } },
   v2: { mood: [0.15, 0.25, 0.1], scale: 0.96, seed: 12, skin: '#a27a5c', cloth: '#7f6142', top: 'vneck', hair: 'braid', hairCol: '#2b1b13', skirt: 0.50, pelt: false, beltCol: '#5a3a26', muscle: 1.05, necklace: true, tools: ['spear', 'bow', 'scraper', 'food'], fur: '#7a6248', face: { nose: 0.9, len: 0.4 } },
