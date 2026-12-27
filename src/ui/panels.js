@@ -1,7 +1,7 @@
 // Stone slabs that open over the game: belongings, making, store, memory (journal), map, help, pause.
 import { PIG } from './stone.js';
 import { arrowFocus, clamp, ground, h, sign } from './dom.js';
-import { FIRST, L, lang, low, MOTIF_NAMES, num, PHASE_LINES, pick, PLACES, t, tp, WHERE } from './strings.js';
+import { FIRST, S, L, lang, low, MOTIF_NAMES, num, PHASE_LINES, pick, PLACES, t, tp, WHERE } from './strings.js';
 import { icon, taskText, VITALS } from './hud.js';
 import { langSeg, qualitySeg } from './title.js';
 import { mapPanel } from './map.js';
@@ -11,6 +11,7 @@ import { gradeOf, skillOf, stepsFor } from './hands.js';
 import { houseBody, skillsBody } from './house.js';
 import { roadBody } from './road.js';
 import { yearBody } from './year.js';
+import { WORKS } from './guide_data.js';
 import { designTile } from './relief_draw.js';
 import { carveTile } from './mini_carve.js';
 import { ITEMS } from '../data/items.js';
@@ -108,11 +109,13 @@ export function createPanels(ui) {
     const lay = () => { const w = wrap.clientWidth, hh = wrap.clientHeight; if (w < 40) return; const m = mapPanel(ui, mem.view, Math.floor(Math.min(w, hh, 760))); mapUp = m.update; wrap.replaceChildren(m.box); }; requestAnimationFrame(lay); wrap.onwheel = (e) => { const v = e.deltaY > 0 ? 'far' : 'near'; if (v !== mem.view) { mem.view = v; render(); } }; return [wrap, side];
   }
   // ------------------------------------------------------------- help
+  /** the guide for the first steps can be opened again at any time */
+  function guideToggle() { const on = ui.guide.toggle(); close(); if (on) ui.toast({ tr: S.gd_on[0], en: S.gd_on[1], kind: 'info' }); }
   function helpBody() {
     const k = (...a) => h('dt', a.map((x) => h('span.k', { cls: x.length > 2 ? 'w' : '' }, x))), d = (x) => h('dd', t(x)), touch = ui.touch, dl = touch ? h('dl.keys', h('dt', h('span.k.w', t('t_move'))), d('k_move'), h('dt', h('span.k.w', t('t_look'))), d('k_look'), h('dt', sign('hand', 28)), d('k_act'), h('dt', sign('bow', 28)), d('k_aim'), h('dt', sign('strike', 28)), d('k_fire'), h('dt', sign('run', 28)), d('k_run'), h('dt', sign('sneak', 28)), d('k_sneak'), h('dt', sign('eat', 28)), d('k_eat'), h('dt', sign('eye', 28)), d('k_view'), h('dt', sign('bond', 28)), d('t_community'))
       : h('dl.keys', k('W', 'A', 'S', 'D'), d('k_move'), k('Shift'), d('k_run'), k('C'), d('k_sneak'), k('E'), d('k_act'), k(t('rightMouse')), d('k_aim'), k(t('leftMouse')), d('k_fire'), k('1', '2', '3', '4'), d('k_quick'), k('F'), d('k_eat'), k('I', 'U', 'J', 'K', 'M'), d('k_panels'), k('V'), d('k_view'), k('P'), d('k_fps'), k('Esc'), d('k_pause'));
     const signs = h('ul.signs', [...VITALS.slice(0, 5), ['warmth', 'flame'], VITALS[5]].map(([v, g]) => h('li', sign(g, 32), h('div', h('b', t(v)), h('p', t('d_' + v))))));
-    return h('div.pbody.helpb', h('div.scroll.main', { style: { flex: '1 1 50%' }, tabindex: 0 }, h('h3', { style: { marginBottom: '8px' } }, t('firstDay')), h('div', { style: { display: 'grid', gap: '6px', marginBottom: '18px' } }, FIRST.map((x) => h('p', pick(x)))), h('h3', { style: { marginBottom: '8px' } }, t('keysTitle')), dl), h('div.scroll', { style: { flex: '1 1 46%' }, tabindex: 0 }, h('h3', { style: { marginBottom: '10px' } }, t('signsTitle')), signs));
+    return h('div.pbody.helpb', h('div.scroll.main', { style: { flex: '1 1 50%' }, tabindex: 0 }, h('h3', { style: { marginBottom: '8px' } }, t('firstDay')), h('div', { style: { display: 'grid', gap: '6px', marginBottom: '18px' } }, FIRST.map((x) => h('p', pick(x)))), ui.game && (st().site?.id ?? 'home') === 'home' ? h('div.gbtn', h('button.btn.sm', { 'data-fk': 'guide', onclick: () => guideToggle() }, t(ui.guide?.on ? 'gd_stop' : 'gd_start')), h('p.soft', t('gd_note'))) : null, h('h3', { style: { marginBottom: '8px' } }, t('keysTitle')), dl), h('div.scroll', { style: { flex: '1 1 46%' }, tabindex: 0 }, ui.game ? null : h('p.soft', { style: { marginBottom: '14px' } }, t('gd_noteTitle')), h('h3', { style: { marginBottom: '10px' } }, t('worksTitle')), h('ul.signs.works', { style: { marginBottom: '20px' } }, WORKS.map(([g, id]) => h('li', sign(g, 30), h('div', h('b', t('w_' + id)), h('p', t('w_' + id + (touch && S['w_' + id + '_t'] ? '_t' : '_x'))))))), h('h3', { style: { marginBottom: '10px' } }, t('signsTitle')), signs));
   }
   // ------------------------------------------------------------- pause
   function pause() {

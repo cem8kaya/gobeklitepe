@@ -1,6 +1,6 @@
 # Gobeklitepe - Anadolu: sürüm geçmişi ve geliştirme planı
 
-Şu anki sürüm: **v0.5 Yılın çarkı** (27 Aralık 2026). Sıradaki: **v1.0 Cila**.
+Şu anki sürüm: **v0.5.1 İlk adımlar** (27 Aralık 2026). Sıradaki: **v1.0 Cila**.
 
 Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde güncellenir: biten iş plandan geçmişe taşınır. Kurulum ve tuşlar için [README.md](README.md), arkeolojik kaynaklar için [docs/ARASTIRMA.md](docs/ARASTIRMA.md). An English version follows [below](#english).
 
@@ -12,6 +12,7 @@ Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde gü
 | v0.4 | 27.12.2026 | Taş Tepeler ağı | bitti |
 | v0.4.1 | 27.12.2026 | Açık lisans | bitti |
 | v0.5 | 27.12.2026 | Yılın çarkı | bitti |
+| v0.5.1 | 27.12.2026 | İlk adımlar | bitti |
 | v1.0 | | Cila | planlandı |
 
 ## Değişmeyen ilkeler
@@ -82,6 +83,19 @@ Oyunun kuralları ve dengesi değişmedi, kayıtlar olduğu gibi açılır. Bu s
 
 278 otomatik testin hepsi geçti. v0.1 ile v0.4 arasındaki kayıtlar açılır ve kaldıkları mevsimi baştan, altı gün olarak yaşar.
 
+### v0.5.1 İlk adımlar (27.12.2026)
+
+Yeni oyuncu artık ne yapacağını oynayarak öğreniyor. Kurallar ve denge değişmedi, kayıtlar olduğu gibi açılır.
+
+- **Rehber.** Yeni bir yaşam başlarken oyun yol göstermeyi teklif eder. On dört kısa adım bakmayı, yürümeyi, koşmayı, sessizce sokulmayı, yiyip içmeyi, közü canlandırmayı, depodan almayı, bıçak yontmayı, bir köylüyle tanışmayı, toplamayı, su doldurmayı ve günün işlerini sırayla gösterir. Kart gidilecek yeri okla gösterir ve iş gerçekten yapılınca kendiliğinden ilerler.
+- Her adım atlanabilir (G), rehber Yardım sayfasından yeniden açılabilir ya da kapatılabilir. Kaldığı adım kayda girer. Telefonda tuşlar yerine ekrandaki işaretleri anlatır.
+- **Yardım sayfası** "İşler nasıl yapılır" bölümünü kazandı: ateş, su, toplama, av, yemek, taş, deri, dikilitaş, köylüler, ev, kışa hazırlık ve uyku.
+- **Genel hata taraması.** İki yeni deneme aracı var: `tools/fuzz_rules.mjs` kuralları rastgele yaşamlarla, `tools/plays/monkey.mjs` derlenmiş oyunu rastgele tuş ve tıklamalarla zorlar.
+
+**Düzeltilen hatalar:** bir köylü öğütme, örme ya da yontma yerinde çalışırken E tuşu çoğu açıdan işliği değil köylüyü seçiyordu, artık hangisine bakıyorsan onu seçer. Mevsim kararırken gelen bir ölüm ya da dikilitaşın dikilişinden hemen sonra dönen mevsim iki ekranı üst üste getirebilirdi, ikisi de önlendi.
+
+287 otomatik testin hepsi geçti.
+
 ## Bilinen eksikler
 
 - [ ] Oyun gerçek bir ekran kartında ve gerçek bir telefonda denenmedi. Bugüne kadarki denemeler ekran kartı olmayan bir makinede yapıldı.
@@ -112,7 +126,7 @@ Aşağıdaki maddeler taslaktır. Bir sürüme başlarken kapsam kesinleşir, oy
 
 ## English
 
-Current version: **v0.5 The wheel of the year** (27 December 2026). Next: **v1.0 Polish**. Progress is tracked with the check boxes in the Turkish part above.
+Current version: **v0.5.1 First steps** (27 December 2026). Next: **v1.0 Polish**. Progress is tracked with the check boxes in the Turkish part above.
 
 **Principles.** The game grew out of an article on daily life in Taş Tepeler and is set around 9500 BCE: no pottery, metal, wheel, writing, money, kings or priestly class. There is no music, only the sounds of nature, stone, wood, fire and bodies. All images and sounds are made in code, and the result is one HTML file that needs no network. Knowledge cards say what is certain, what is debated and what is reconstruction. The game is non-commercial, but only openly licensed code goes in.
 
@@ -129,6 +143,8 @@ Current version: **v0.5 The wheel of the year** (27 December 2026). Next: **v1.0
 **v0.4.1 Open licences (27.12.2026).** Rules and balance are unchanged and saves load as before. No code under a licence that forbids commercial use is left. Rewritten: the web of light under water (now light refracted through the waves), the rain rings on water and puddles, and the cell search of the leopard's spots. The frost pattern and the ground cracks stay; their source turned out to be MIT and the notes were wrong. Licence texts are gathered in `THIRD_PARTY_NOTICES.md` and shown on the Sources page, and new tests check the records. The module contracts became one [module guide](docs/MODULLER.md), one-off scripts are gone, and the browser tools run on any machine. All 242 automated tests pass. Code of v0.4 and earlier does not have these changes, so publish this version.
 
 **v0.5 The wheel of the year (27.12.2026).** Seasons follow one another within one life: six days each, then the land is built anew. The season you begin in also sets how hard the later ones are, and a season turns only while you are at home. A screen tells what the weeks between cost and what comes with you: house, skills, friendships, ties and the pillar. Fresh food spoils, dried food keeps; food, wood, clothing and roof decide how winter begins, and neighbours close half of any gap. Once the year is complete the life can go on with Lilu or Beno, whose hands begin with what you taught them. A small trial plot: picked seed goes in during autumn and is reaped in summer, before the wild ears fall apart; it yields hardly more than the hillside, and no life sees the end of that change. In place of the two lookalike rooms stand a building on a bedrock floor after Building E and a rectangular room of troughs with the carved pole in its wall. Fixed: since v0.4 a comment had swallowed two listeners, so that snares set by the rules were not drawn at once and new tiers of skill went unannounced. All 278 automated tests pass; older saves load and live their season from its first day.
+
+**v0.5.1 First steps (27.12.2026).** Rules and balance are unchanged and saves load as before. When a new life begins the game offers to show the way: fourteen short steps, from looking around and walking to fire, the store, knapping, meeting somebody, gathering, water and the day's work. A card points to the place with an arrow and moves on by itself once the thing has really been done; every step can be skipped (G), the help page starts or closes the guide, and a save remembers the step. On phones it speaks of the signs on the screen instead of keys. The help page now also tells how each kind of work is done. Two new tools look for errors at random: `tools/fuzz_rules.mjs` for the rules and `tools/plays/monkey.mjs` for the built game. Fixed: with a villager at work at the grinding, weaving or knapping place the key mostly chose the villager, now it chooses what you face; a death while the season fades, or a season turning right after the pillar was raised, could lay two screens over each other. All 287 automated tests pass.
 
 ### Known gaps
 
