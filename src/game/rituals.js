@@ -22,7 +22,7 @@ const RITES = {
   raising:   { windows: [[8, 21]], when: R.raisingTime, hours: 1.6, bond: [12, 8], health: [4, 6], energy: [-8, 4], portions: PILLAR.raiseFood, warmth: 8, hunger: 30 },
 };
 /** knowledge cards (src/data/content.js) taught when main passes none in extra.card */
-export const RITUAL_CARDS = { ancestors: 'skulls', pour: 'bedrock_room', feast: 'feast', raising: 'raising' };
+export const RITUAL_CARDS = { ancestors: 'skulls', pour: 'building_e', feast: 'feast', raising: 'raising' };
 
 function status(g, id, slack = 0) {
   const s = g.state, D = RITES[id], needs = []; if (!D) return { ok: false, reason: R.unknownRite, needs };

@@ -22,7 +22,7 @@ const ALL = pairs({ ...C });
 const within = (name, t, lo, hi) => { for (const l of ['tr', 'en']) { const n = words(t[l]); assert.ok(n >= lo && n <= hi, `${name} [${l}] has ${n} words, wanted ${lo}-${hi}`); } };
 
 const CARD_IDS = ['building_d', 't_pillars', 'central_pillars', 'bedrock_room', 'sayburc', 'quarry_t', 'houses', 'hearth_life', 'trough', 'storage', 'bread', 'brew', 'grinding', 'gazelle', 'flint', 'obsidian', 'clothing', 'beads', 'skulls', 'cranes', 'leopard', 'vulture', 'night_sky', 'network', 'settled_hunters', 'face_pillar', 'new_finds', 'evidence_note', 'aurochs', 'boar', 'einkorn', 'lentil', 'almond', 'pistachio', 'raising', 'kite', 'knapping_steps', 'house_building', 'snares', 'skilled_hands',
-  'karahan_hall', 'karahan_pillars', 'karahan_head', 'karahan_statue', 'saybuc_relief', 'sayburc_ring', 'sayburc_bench', 'cakmak_building', 'cakmak_skulls', 'cakmak_burial', 'cakmak_older', 'journeys', 'old_camp', 'obsidian_road', 'shells', 'ties', 'feast_guests'];
+  'karahan_hall', 'karahan_pillars', 'karahan_head', 'karahan_statue', 'saybuc_relief', 'sayburc_ring', 'sayburc_bench', 'cakmak_building', 'cakmak_skulls', 'cakmak_burial', 'cakmak_older', 'journeys', 'old_camp', 'obsidian_road', 'shells', 'ties', 'feast_guests', 'seasons_round', 'granaries', 'first_sowing', 'shattering', 'building_e', 'trough_rooms', 'totem_pole'];
 const EVIDENCE = ['strong', 'debated', 'reconstruction'];
 const PHASES = ['dawn', 'morning', 'noon', 'afternoon', 'evening', 'night'];
 const SCENES = ['leopard', 'bull', 'crane', 'fox', 'snake', 'stars', 'fire', 'river', 'pillar', 'vulture'];
@@ -110,6 +110,12 @@ test('phases, seasons, tips, endings, intro', () => {
   for (const s of SEASON_IDS) assert.ok(isText(C.SEASON_TEXT[s]?.intro) && isText(C.SEASON_TEXT[s]?.hard), s);
   assert.equal(C.TIPS.length, 22); assert.equal(C.INTRO.length, 4);
   for (const e of ['won', 'hunger', 'thirst', 'cold', 'heat', 'animal', 'exhaustion', 'injury']) assert.ok(isText(C.ENDINGS[e]?.title) && isText(C.ENDINGS[e]?.text), e);
+});
+
+test('v0.5: the turn of every season, the next generation, what later children tell', () => {
+  for (const s of SEASON_IDS) { const t = C.TURN_TEXT[s]; within(s, t.title, 2, 4); within(s, t.weeks, 15, 45); within(s, t.ahead, 12, 40); }
+  for (const k of ['lead', 'keeps', 'passed', 'wed', 'small', 'morning']) assert.ok(isText(C.HEIR_TEXT[k]), k); for (const [k, n] of [['passed', ['{n}']], ['wed', ['{n}', '{p}']], ['small', ['{a}', '{b}']]]) for (const l of ['tr', 'en']) for (const x of n) assert.ok(C.HEIR_TEXT[k][l].includes(x), k + l + x);
+  for (const id of ['v11', 'v12']) for (const a of C.LATER_ABOUT[id]) { within(id, a.text, 20, 60); assert.ok(a.tier > 0); }
 });
 
 test('v0.3 skills: an intro and one named line per tier reached', () => {

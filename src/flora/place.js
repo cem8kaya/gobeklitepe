@@ -12,6 +12,7 @@ export function builtDistance(x, z) {
   let d = Math.hypot(x - L.HEARTH.x, z - L.HEARTH.z) - 6;
   for (const H of L.HOUSES) d = Math.min(d, Math.hypot(x - H.x, z - H.z) - H.r);
   for (const P of L.PLOTS) d = Math.min(d, Math.hypot(x - P.x, z - P.z) - 4.2);
+  if (L.SITE.id === 'home') d = Math.min(d, Math.hypot(x - L.TRIAL_PLOT.x, z - L.TRIAL_PLOT.z) - L.TRIAL_PLOT.r - 0.3);
   { const k = L.kiteInfo(x, z); d = Math.min(d, k.pen ? 0 : k.d - 0.4); }
   for (const S of [L.ENCLOSURE, L.KARAHAN, L.SAYBURC]) {
     const dx = x - S.x, dz = z - S.z; d = Math.min(d, Math.hypot(dx, dz) - S.rOuter);

@@ -28,8 +28,8 @@ export function ringSocket(i) {
   const a = E.gap + gapA + (span * i) / (E.pillars - 1);
   return { a, x: E.x + Math.cos(a) * E.pillarR, z: E.z + Math.sin(a) * E.pillarR };
 }
-export const KARAHAN = { x: -32, z: -38, rInner: 4.6, rOuter: 6.0, depth: 2.3, gap: Math.PI * 0.25, gapHalfWidth: 1.2, rampEnd: 11 }; // bedrock-carved pillar room
-export const SAYBURC = { x: -46, z: -6, rInner: 4.4, rOuter: 5.6, depth: 0.7, gap: 0, gapHalfWidth: 1.3, rampEnd: 8 };                // room with the narrative relief bench
+export const KARAHAN = { x: -32, z: -38, rInner: 4.6, rOuter: 6.0, depth: 2.3, gap: Math.PI * 0.25, gapHalfWidth: 1.2, rampEnd: 11 }; // v0.5: the building on the bedrock floor (after Building E); at Karahantepe the pillar room
+export const SAYBURC = { x: -46, z: -6, rInner: 4.4, rOuter: 5.6, depth: 0, gap: 0, gapHalfWidth: 1.3, rampEnd: 8 };                  // v0.5: the rectangular room of troughs, on level ground; at Sayburc the relief room
 export const HEARTH = { x: -4, z: 14 };          // communal hearth + gathering ground (r ~7 kept free)
 export const HOUSES = [                          // shape: 'round' | 'oval' | 'rect'; gap = doorway direction
   { id: 'home', x: -12, z: 34, r: 3.2, shape: 'round', gap: -Math.PI * 0.4 },
@@ -48,6 +48,8 @@ export const PLOTS = [
   { id: 'west', x: -48, z: -34, tr: 'Batı ucu', en: 'West end' },
   { id: 'quarry', x: 57, z: -13, tr: 'Taş ocağı yolu', en: 'Quarry path' },
 ];
+/** v0.5: a few steps of ground past Sela's doorstep where picked seed is put into the earth */
+export const TRIAL_PLOT = { x: 29, z: 43, r: 2.3 };
 /** v0.3: drive-hunt trap after the stone-walled "desert kites" around the Harran plain. Two low walls lead from the open mouth
  *  (facing `dir`, angle = atan2(dz,dx)) to the gate; behind it lies a walled enclosure. */
 export const KITE = { x: -20, z: -160, dir: 0.05, half: 0.34, arm: 82, gateHalf: 2.6, r: 10.5, cx: -20 - Math.cos(0.05) * 11.5, cz: -160 - Math.sin(0.05) * 11.5 };
@@ -96,8 +98,8 @@ export const PATHS = [
   [[-4, 14], [6, 40], [10, 78], [10, 112]],                    // hearth -> stream (water route)
   [[-4, 14], [12, 6], [20, 0], [20, -6]],                      // hearth -> enclosure entrance
   [[32, 2], [48, -14], [60, -28]],                             // to the quarry
-  [[-4, 14], [-22, 2], [-26, -26], [-28, -34]],                // to the bedrock room
-  [[-22, 2], [-40, -6]],                                       // to the relief room
+  [[-4, 14], [-22, 2], [-26, -26], [-28, -34]],                // to the building on the rock
+  [[-22, 2], [-40, -6]],                                       // to the room of troughs
   [[-4, 14], [-34, 40], [-60, 74]],                            // to the western wild wheat
   [[60, -28], [80, -60], [96, -88]],                           // to the eastern wild wheat
 ];

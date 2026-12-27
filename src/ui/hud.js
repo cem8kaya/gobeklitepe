@@ -3,10 +3,11 @@ import { FIG } from './figures.js';
 import { PIG, pigment, url } from './stone.js';
 import { clamp, h, sign } from './dom.js';
 import { L, lang, low, num, pick, placeName, t } from './strings.js';
-import { ENCLOSURE, HEARTH, HOUSES, KARAHAN, KITE, PLOTS, LAKE, QUARRY, SAYBURC, SPRING, STATIONS, FLINT, OCHRE, STREAM_PTS, ROAD, SITE, onLayout } from '../world/layout.js';
+import { ENCLOSURE, HEARTH, HOUSES, KARAHAN, KITE, PLOTS, LAKE, QUARRY, SAYBURC, SPRING, STATIONS, FLINT, OCHRE, STREAM_PTS, ROAD, SITE, TRIAL_PLOT, onLayout } from '../world/layout.js';
 import { sunTimes } from '../core/astro.js';
 import { ITEMS } from '../data/items.js';
 import { SEASONS } from '../data/seasons.js';
+import { SEASON_DAYS } from '../data/year.js';
 import { itemIconURL } from '../props/icons.js';
 import { FAMILY } from './style.js';
 import * as Q from './social.js';
@@ -22,8 +23,8 @@ export const icon = (id, s) => h('img', { src: itemIconURL(id, s * 2), alt: '', 
 const STREAM_MID = [], COMPASS = [];
 onLayout(() => { STREAM_MID.splice(0, 9, ...STREAM_PTS.slice(1, 7)); COMPASS.length = 0; COMPASS.push(
   [HEARTH.x, HEARTH.z, 'hearth', 'hearth', 260], [HOUSES[0].x, HOUSES[0].z, 'home', 'house', 260], [ENCLOSURE.x, ENCLOSURE.z, 'enclosure', 'tpillar', 200], [QUARRY.x, QUARRY.z, 'quarry', 'stone', 150],
-  [KARAHAN.x, KARAHAN.z, 'karahan', SITE.id === 'cakmaktepe' ? 'skullSign' : SITE.id === 'karahantepe' ? 'faceSign' : 'man', 60], [SAYBURC.x, SAYBURC.z, 'sayburc', { karahantepe: 'faceSign', cakmaktepe: 'basket' }[SITE.id] || 'leopard', 60], ...(SITE.id === 'home' ? [[STATIONS.storage.x, STATIONS.storage.z, 'storage', 'bag', 45]] : []), [STATIONS.grind.x, STATIONS.grind.z, 'grind', 'ear', 32], [STATIONS.knap.x, STATIONS.knap.z, 'knap', 'flintSign', 32],
-  ...(SITE.id === 'home' ? [[KITE.x, KITE.z, 'kite', 'gazelle', 150]] : []), [ROAD.x, ROAD.z, 'road', 'cairn', 190], [LAKE.x, LAKE.z, 'lake', 'waves', 130], [SPRING.x, SPRING.z, 'spring', 'waves', 90], ...FLINT.map((f) => [f.x, f.z, 'flint', 'flintSign', 90]), ...OCHRE.map((f) => [f.x, f.z, 'ochre', 'stone', 80]),
+  [KARAHAN.x, KARAHAN.z, 'karahan', SITE.id === 'cakmaktepe' ? 'skullSign' : SITE.id === 'karahantepe' ? 'faceSign' : 'tpillar', 60], [SAYBURC.x, SAYBURC.z, 'sayburc', { karahantepe: 'faceSign', cakmaktepe: 'basket', sayburc: 'leopard' }[SITE.id] || 'quern', 60], ...(SITE.id === 'home' ? [[STATIONS.storage.x, STATIONS.storage.z, 'storage', 'bag', 45]] : []), [STATIONS.grind.x, STATIONS.grind.z, 'grind', 'ear', 32], [STATIONS.knap.x, STATIONS.knap.z, 'knap', 'flintSign', 32],
+  ...(SITE.id === 'home' ? [[KITE.x, KITE.z, 'kite', 'gazelle', 150], [TRIAL_PLOT.x, TRIAL_PLOT.z, 'trial', 'ear', 55]] : []), [ROAD.x, ROAD.z, 'road', 'cairn', 190], [LAKE.x, LAKE.z, 'lake', 'waves', 130], [SPRING.x, SPRING.z, 'spring', 'waves', 90], ...FLINT.map((f) => [f.x, f.z, 'flint', 'flintSign', 90]), ...OCHRE.map((f) => [f.x, f.z, 'ochre', 'stone', 80]),
 ); });
 export function weatherOf(e) { return !e ? 'clear' : e.storm > .4 ? 'storm' : e.snowfall > .15 ? 'snow' : e.rain > .15 ? 'rain' : e.mist > .4 ? 'mist' : e.cloud > .55 ? 'cloudy' : 'clear'; }
 export const taskText = (id, f = 'title') => { const o = Content.TASK_TEXT?.[id]; return o ? L(o[f] ?? (f === 'title' ? o : '')) : f === 'title' ? id : ''; };
@@ -90,7 +91,7 @@ export function createHud(ui) {
     update(dt, force) {
       const G = S.game; if (!G) return; S.t += dt; S.slow -= dt; drawCompass(ui.getCtx?.()); if (S.slow > 0 && !force) return; S.slow = .12; const s = G.state, e = ui.getCtx?.()?.env || s.weather || {};
       for (const k in V) vital(k, s.vitals[k] ?? 100); V.breath.e.classList.toggle('on', (s.vitals.breath ?? 100) < 97); if (S.t > 26) vit.classList.remove('intro');
-      const w = weatherOf(e), ck = Math.floor(s.hour * 12) + w; if (ck !== S.sig.clock) { S.sig.clock = ck; drawClock(s.hour, s.season, w); clock.setAttribute('aria-label', `${t('dayN', { n: s.day })}, ${low(t(s.phase))}, ${t(w)}`); } const a = t(s.phase), b = `${t('dayN', { n: s.day })}, ${low(L(SEASONS[s.season]))}, ${Math.round(e.temp ?? 15)}°`; if (c1.textContent !== a) c1.textContent = a; if (c2.textContent !== b) c2.textContent = b;
+      const w = weatherOf(e), ck = Math.floor(s.hour * 12) + w; if (ck !== S.sig.clock) { S.sig.clock = ck; drawClock(s.hour, s.season, w); clock.setAttribute('aria-label', `${t('dayN', { n: s.day })}, ${low(t(s.phase))}, ${t(w)}`); } const a = t(s.phase), b = `${low(L(SEASONS[s.season]))}, ${s.year ? `${Math.min(SEASON_DAYS, s.day - s.year.from + 1)}/${SEASON_DAYS}` : t('dayN', { n: s.day })}, ${Math.round(e.temp ?? 15)}°`; if (c1.textContent !== a) c1.textContent = a; if (c2.textContent !== b) c2.textContent = b;
       const n = clamp(1 - (e.night || 0) * .3 - (e.storm || 0) * .08, .66, 1); if (Math.abs(n - lum) > .015) { lum = n; el.style.setProperty('--lum', n.toFixed(2)); }
       drawTodo(s); drawGear(s); const hv = s.load > s.cap * .85; if (heavy.hidden === hv) heavy.hidden = !hv; if (hv) { const q = `${t('heavy')}: ${num(s.load)} / ${num(s.cap, 0)} kg`; if (heavy.textContent !== q) heavy.textContent = q; }
       for (const x of [...toasts.children]) { x._t -= .12; if (x._t < .5) x.classList.add('out'); if (x._t <= 0) x.remove(); }

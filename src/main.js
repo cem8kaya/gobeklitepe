@@ -48,15 +48,15 @@ function setSize() { const w = innerWidth, h = innerHeight, r = Math.min(deviceP
 
 // ---------------------------------------------------------------- world
 const tick = () => new Promise((r) => setTimeout(r, 0));
-async function buildWorld(season, quality, progress = () => {}, site = 'home') {
+async function buildWorld(season, quality, progress = () => {}, site = 'home', heir = null) {
   if (world) disposeWorld(); setLayout(site);
   dprCap = quality === 'high' ? 1.5 : quality === 'medium' ? 1.25 : 1; scale = 1;
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xffffff, 0.001);
   const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 1600);
   renderer.shadowMap.enabled = quality !== 'low'; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const ctx = createCtx({ renderer, scene, camera, quality, season, lang: settings.lang }); ctx.interact = new Interactions(); ctx.playerState = { moving: 'idle', crouch: false, threat: 0, torch: false, nearFire: false }; ctx.fires = []; ctx.site = site;
+  const ctx = createCtx({ renderer, scene, camera, quality, season, lang: settings.lang }); ctx.interact = new Interactions(); ctx.playerState = { moving: 'idle', crouch: false, threat: 0, torch: false, nearFire: false }; ctx.fires = []; ctx.site = site; ctx.heir = heir;
   const S = SEASONS[season]; Object.assign(ctx.env, { snow: S.snow, dry: S.dry, temp: S.dayTemp }); syncEnv(ctx, 0);
-  const w = { ctx, scene, camera, season, quality, site }; const steps = [
+  const w = { ctx, scene, camera, season, quality, site, heir }; const steps = [
     ['atmos', () => setupAtmosphere(ctx)], ['sky', () => createSky(ctx)], ['terrain', () => createTerrain(ctx)], ['water', () => createWater(ctx)], ['arch', () => createArch(ctx)], ['fires', () => createFires(ctx)], ['dressing', () => createDressing(ctx)], ['flora', () => createFlora(ctx)], ['people', () => createPeople(ctx)], ['fauna', () => createFauna(ctx)], ['precip', () => createPrecipitation(ctx)], ['post', () => createPost(ctx)],
   ];
   for (let i = 0; i < steps.length; i++) { progress(i / steps.length); await tick(); const t0 = performance.now(); w[steps[i][0]] = await steps[i][1](); (w.times ||= {})[steps[i][0]] = Math.round(performance.now() - t0); }
@@ -98,19 +98,33 @@ function startGame({ season, save }) {
   g.on('day', () => { w.flora.regrow(); w.dressing.regrow?.(); }); g.on('phase', (e) => { G.ui.phaseBanner(e.phase, st.day); });
   g.on('collapse', async () => { w.ctx.env._jump = true; w.player.setBusy('sleep'); await G.ui.fade(1, 0.15); await new Promise((r) => setTimeout(r, 900)); w.player.setBusy(null); G.ui.fade(0, 2); });
   g.on('toast', (e) => G.ui.toast(e));
-  g.on('house', () => G.syncHouse()); g.on('visitor', () => G.syncNetwork()); w.ctx.on?.('people:join', (e) => { syncTiers(); const q = e?.as === 'company' && w.ctx.interact.get('npc-' + e.npc); if (q) { q.pri = -1.1; q.r = 1.5; } }); // the companion is always near: everything else comes first g.on('snare', () => away || w.fauna.setSnares?.(st.snares)); g.on('skill', (e) => { const l = SKILL_TEXT?.[e.id]?.up?.[e.tier - 1]; if (l) G.ui.toast({ tr: l.tr, en: l.en, kind: 'work', npc: l.by }); G.actions.learn('skilled_hands'); });
+  g.on('house', () => G.syncHouse()); g.on('visitor', () => G.syncNetwork()); w.ctx.on?.('people:join', (e) => { syncTiers(); const q = e?.as === 'company' && w.ctx.interact.get('npc-' + e.npc); if (q) { q.pri = -1.1; q.r = 1.5; } }); /* the companion is always near: everything else comes first */
+  g.on('snare', () => away || w.fauna.setSnares?.(st.snares)); g.on('trial', () => G.syncTrial()); g.on('skill', (e) => { const l = SKILL_TEXT?.[e.id]?.up?.[e.tier - 1]; if (l) G.ui.toast({ tr: l.tr, en: l.en, kind: 'work', npc: l.by }); G.actions.learn('skilled_hands'); });
   g.on('job', (e) => { if (away) return; if (e.phase === 'done' && e.job === 'build') G.syncHouse(); if (e.phase === 'done') { w.people.setJob?.(e.npc, null); if (e.job === 'quarry') w.arch.playerPillar.setStage(st.pillar.stage, st.pillar.progress); } }); g.on('relation', () => syncTiers()); G.follower = null;
   for (const h of away ? [] : st.community?.helpers || []) w.people.setJob?.(h.npc, h.job, { ...jobOpts(h.job), hoursLeft: Math.max(0.1, (h.until.day - st.day) * 24 + h.until.hour - st.hour) }); syncTiers(); g.on('card', () => {}); g.on('over', (e) => over(e.cause)); g.on('won', () => won());
-  G.saveNow = (checkpoint) => { const s = { v: 1, season, site: G.site, homeNodes: G.homeNodes || undefined, quality: w.quality, game: g.serialize(), pos: [w.ctx.playerPos.x, w.ctx.playerPos.z, w.player.yaw], cut: [...(w.flora.nodes?.values?.() || w.flora.nodes || [])].filter((n) => n.cut).map((n) => n.id), mined: w.dressing.usedNodes?.() || [] }; s.game.seed ??= seed; if (st.over) return; store.set('save', s); if (checkpoint || !store.get('checkpoint')) store.set('checkpoint', s); };
+  G.saveNow = (checkpoint) => { const s = { v: 1, season: st.season, site: G.site, homeNodes: G.homeNodes || undefined, quality: w.quality, game: g.serialize(), pos: [w.ctx.playerPos.x, w.ctx.playerPos.z, w.player.yaw], cut: [...(w.flora.nodes?.values?.() || w.flora.nodes || [])].filter((n) => n.cut).map((n) => n.id), mined: w.dressing.usedNodes?.() || [] }; s.game.seed ??= seed; if (st.over) return; store.set('save', s); if (checkpoint || !store.get('checkpoint')) store.set('checkpoint', s); };
   if (save) { for (const id of save.cut || []) w.flora.harvest(id); w.dressing.setUsedNodes?.(save.mined || []); }
-  if (st.design) w.arch.playerPillar.setDesign?.(st.design); if (st.pillar.motif === 'own') w.arch.playerPillar.setMotif('own'); G.syncHouse(); if (!away) w.fauna.setSnares?.(st.snares || []); G.syncNetwork();
+  if (st.design) w.arch.playerPillar.setDesign?.(st.design); if (st.pillar.motif === 'own') w.arch.playerPillar.setMotif('own'); G.syncHouse(); if (!away) w.fauna.setSnares?.(st.snares || []); G.syncNetwork(); G.syncTrial();
   if (!save) store.del('checkpoint'); G.saveNow(true); G.ui.startHud(g); G.mode = 'play'; input.setEnabled(true); canvas.focus({ preventScroll: true });
 }
 async function over(cause) { if (G.mode !== 'play') return; G.mode = 'over'; input.setEnabled(false); input.unlock(); G.ui.close(); G.rites.active = null; world.player.setBusy('die'); world.cam.cine = { x: world.ctx.playerPos.x, z: world.ctx.playerPos.z, r: 4.6, h: 2.6, look: 0.3, speed: 0.12 }; await new Promise((r) => setTimeout(r, 2600)); const a = await G.ui.showEnd({ won: false, cause, stats: { ...G.game.state.stats, day: G.game.state.day } }); if (a === 'title') return toTitle(); const cp = a === 'continue' ? store.get('checkpoint') : null; await begin({ season: G.game.state.season, save: cp, intro: !cp }); }
 async function won() { await new Promise((r) => setTimeout(r, 5200)); G.pausedBy = 'end'; input.setEnabled(false); input.unlock(); G.saveNow(true); const a = await G.ui.showEnd({ won: true, stats: { ...G.game.state.stats, day: G.game.state.day } }); G.pausedBy = null; if (a === 'title') toTitle(); else if (a === 'again') begin({ season: G.game.state.season }); else input.setEnabled(true); }
 async function begin({ season, save = null, intro = true, quality = settings.quality }) {
-  G.mode = 'load'; await G.ui.fade(1, 0.5); const site = save?.site || 'home'; if (world && world.season === season && world.quality === quality && world.site === site) resetWorld(); else { G.ui.loading(0, T('Taşlar yerini buluyor…', 'The stones find their places…')); await buildWorld(season, quality, (p) => G.ui.loading(p, T('Taşlar yerini buluyor…', 'The stones find their places…')), site); G.ui.loading(1); }
+  G.mode = 'load'; await G.ui.fade(1, 0.5); const site = save?.site || 'home', heir = heirIn(save); if (world && world.season === season && world.quality === quality && world.site === site && world.heir === heir) resetWorld(); else { G.ui.loading(0, T('Taşlar yerini buluyor…', 'The stones find their places…')); await buildWorld(season, quality, (p) => G.ui.loading(p, T('Taşlar yerini buluyor…', 'The stones find their places…')), site, heir); G.ui.loading(1); }
   startGame({ season, save }); await G.ui.fade(0, 1.8); if (intro && !save) { const lines = [].concat(INTRO).map((l) => l), t = SEASON_TEXT[season].intro; G.acting = true; await G.ui.dialog({ name: T(SEASONS[season].tr, SEASONS[season].en), text: { tr: lines.map((l) => l.tr).join(' ') + '\n\n' + t.tr, en: lines.map((l) => l.en).join(' ') + '\n\n' + t.en }, choices: [T('Güne başla', 'Begin the day')] }); G.acting = false; G.ui.phaseBanner(G.game.state.phase, G.game.state.day); }
+}
+/** who the player is after the first generation: which of the two children (decides the look), or null */
+const heirIn = (save) => { const y = save?.game?.state?.year; return y?.gen > 1 ? y.who : null; };
+/** v0.5: the season is over. The rules let the weeks pass, a stone tells what they cost, then the land is built anew in its new dress */
+G.nextSeason = async () => {
+  const g = G.game; if (G.acting || !g?.seasonStatus?.().ok) return; G.acting = true;
+  try { G.saveNow(true); input.setEnabled(false); input.unlock(); await G.ui.fade(1, 1.4); const r = g.turnSeason(); if (!r?.ok) { await G.ui.fade(0, 0.8); input.setEnabled(true); return; } G.mode = 'load'; G.audio.play('fireWhoosh', G.player.pos); await G.ui.fade(0, 0.8); const c = await G.ui.season(r); await goOn(c?.pass, r.to === 'autumn' ? 'seasons_round' : null); } catch (e) { console.error('season', e); } finally { G.acting = false; }
+};
+/** from the memory panel, on the first day of a new year only */
+async function handover() { const g = G.game; if (G.acting || !g?.seasonStatus?.().handover) return; G.acting = true; try { const c = await G.ui.heirs(g.heirs()); if (c?.pass) { input.setEnabled(false); input.unlock(); G.mode = 'load'; await goOn(c.pass); } } finally { G.acting = false; } }
+async function goOn(pass, card) {
+  const g = G.game, quality = world.quality; if (pass) { const p = g.passOn(pass); if (p?.ok) await G.ui.generation(p); } const snap = { game: g.serialize(), site: 'home', homeNodes: null, pos: null, cut: [], mined: [] }, season = g.state.season, say = T('Mevsim dönüyor…', 'The season turns…');
+  await G.ui.fade(1, 0.6); G.ui.loading(0, say); await buildWorld(season, quality, (p) => G.ui.loading(p, say), 'home', heirIn(snap)); G.ui.loading(1); startGame({ season, save: snap }); await G.ui.fade(0, 1.8); G.ui.phaseBanner(G.game.state.phase, G.game.state.day); if (card) G.actions.learn(card);
 }
 /** companion beside the player, guests from other places in the village (rules -> people) */
 G.syncNetwork = () => { const w = world, s = G.game?.state; if (!s) return; w.people.setCompany?.(G.site === 'home' ? null : s.site?.companion || null); w.people.setVisitors?.(G.site === 'home' ? (s.network?.visitors || []).map((v) => v.npc) : []); };
@@ -121,7 +135,7 @@ G.travel = async (to, companion) => {
   const homeNodes = G.homeNodes, left = g.state.day; G.saveNow(true); G.ui.close(); G.mode = 'travel'; input.setEnabled(false); input.unlock(); const J = G.ui.journey(r); await J.open();
   try { for (let i = 0; i < 40; i++) { const s = g.journeyStep(); await J.leg(s); if (s.arrived) break; if (s.event) { const c = await J.event(s.event); const q = g.journeyChoose(c.id, c.score); if (q?.ok !== false && s.event.choices?.find((x) => x.id === c.id)?.sound) G.audio.play(s.event.choices.find((x) => x.id === c.id).sound, G.player.pos); await J.result(q); } } } catch (e) { console.error('journey', e); }
   const done = g.journeyArrive(); if (homeNodes) { homeNodes.day ??= left; if (to === 'home' && g.state.day > homeNodes.day) homeNodes.cut = []; } const snap = { game: g.serialize(), site: to, homeNodes, pos: null, cut: to === 'home' ? homeNodes?.cut : [], mined: to === 'home' ? homeNodes?.mined : [] }; await J.approach();
-  await buildWorld(season, quality, (p) => J.progress(p), to); snap.pos = [SITE.arrive.x, SITE.arrive.z, SITE.arrive.yaw]; startGame({ season, save: snap }); G.saveNow(true); await J.close(); G.ui.arrival?.(to, done); G.actions.arrived?.(to, done); return { ok: true };
+  await buildWorld(season, quality, (p) => J.progress(p), to, heirIn(snap)); snap.pos = [SITE.arrive.x, SITE.arrive.z, SITE.arrive.yaw]; startGame({ season, save: snap }); G.saveNow(true); await J.close(); G.ui.arrival?.(to, done); G.actions.arrived?.(to, done); return { ok: true };
 };
 function toTitle() { G.mode = 'title'; G.game = null; input.setEnabled(false); input.unlock(); G.ui.close?.(); world.people.setGathering(null); titleCam(); G.ui.showTitle({ canContinue: !!store.get('save') }); }
 function titleCam() { const e = world.ctx.env, s = SEASONS[world.season]; e.hour = world.season === 'winter' ? 16.1 : 18; e.cloud = 0.35; e.rain = e.snowfall = e.storm = 0; e.mist = 0.25; e.temp = s.dayTemp; e.snow = s.snow; e.dry = s.dry; e.wet = 0; world.player.teleport(ENCLOSURE.x + 1, ENCLOSURE.z + 19.5, Math.PI); world.cam.cine = { x: ENCLOSURE.x, z: ENCLOSURE.z, r: 19, h: 6.4, look: 1.6, speed: 0.022, a: 1.05, fov: 46 }; world.cam.init = true; }
@@ -129,11 +143,13 @@ function titleCam() { const e = world.ctx.env, s = SEASONS[world.season]; e.hour
 // ---------------------------------------------------------------- per-frame helpers
 /** the player's own house and its hearth follow the rules */
 G.syncHouse = () => { const w = world, s = G.game?.state; if (!w?.arch.playerHouse) return; w.arch.playerHouse.sync(s?.house || null, s?.design || null); const f = w.arch.playerHouse.firePlace; if (f && !w.fireMap.has('own')) { const x = w.fires.add(f); w.fireMap.set('own', { f, x }); w.ctx.fires.push({ x: f.x, z: f.z, size: f.size, lit: false, ref: x }); } if (f) { const c = w.ctx.fires[[...w.fireMap.keys()].indexOf('own')]; if (c) { c.x = f.x; c.z = f.z; } } };
+G.syncTrial = () => world?.arch.trial?.sync(G.game?.state?.trial || null);
 /** builders need to know where and what */
 function jobOpts(job) { const h = job === 'build' && G.game.state.house, P = h && PLOTS.find((p) => p.id === h.plot); return P ? { plot: { x: P.x, z: P.z }, stage: h.stage } : {}; }
 function syncTiers() { const g = G.game; if (g?.relation) for (const v of world.people.villagers) v.tier = g.relation(v.id).tier; }
 /** twice a second: herds the children have seen, sharper senses after the pouring rite, a child tagging along */
 function communityTick() { const w = world, g = G.game; if (!g.perks) return; const p = g.perks(); w.ctx.herdMarks = p.herdMarks && w.fauna.herds ? w.fauna.herds() : null; const v = !!g.state.vision; if (v !== w.sense) { w.sense = v; w.fauna.setSense?.(v); }
+  if (!G.acting && G.site === 'home' && !G.rites?.active && !G.ui.blocking && g.seasonStatus?.().ok) G.nextSeason();
   if (G.follower && (g.state.hour > G.follower.until || g.state.day !== G.follower.day || w.ctx.env.night > 0.4)) { w.people.follow?.(G.follower.npc, false); G.follower = null; } }
 let gear = ''; const held = {};
 function syncGear(force) { const s = G.game.state, sig = s.hand + JSON.stringify(s.wear); if (sig === gear && !force) return; gear = sig; const h = world.people.player; h.setWear({ ...s.wear, necklace: !!(s.wear.necklace || s.wear.shell_necklace) }); h.setHeld(s.hand ? (held[s.hand] ||= itemMesh(s.hand)) : null); if (world.torch) { const on = s.hand === 'torch'; world.torch.visible = on; if (on && world.torch.parent !== held.torch) { held.torch.add(world.torch); world.torch.position.set(0, held.torch.userData.flameY ?? 0.5, 0); world.torch.rotation.set(0, 0, 0); } } }
@@ -238,7 +254,7 @@ async function main() {
     assignJob(npc, job) { const r = G.game.assignJob(npc, job); if (r?.ok) { react(npc, 'nod'); world.people.setJob?.(npc, job, jobOpts(job)); if (G.follower?.npc === npc) G.follower = null; G.saveNow(); } else react(npc, 'refuse'); return r; },
     houseStart(plot, shape) { const r = R(G.game.houseStart(plot, shape)); if (r?.ok) { G.audio.play('stone', G.player.pos); G.syncHouse(); G.saveNow(); } return r; },
     houseDeliver(id, n) { const r = R(G.game.houseDeliver(id, n)); if (r?.ok) { G.audio.play(id === 'limestone' ? 'stone' : 'branch', G.player.pos); G.syncHouse(); } return r; },
-    houseWork: () => G.actions.houseWork(), houseFurnish(id) { const r = R(G.game.houseFurnish(id)); if (r?.ok) { G.audio.play('cloth', G.player.pos); G.syncHouse(); G.saveNow(); } return r; }, setSnare: () => G.actions.setSnare(), editDesign: () => G.actions.editDesign(),
+    handover, houseWork: () => G.actions.houseWork(), houseFurnish(id) { const r = R(G.game.houseFurnish(id)); if (r?.ok) { G.audio.play('cloth', G.player.pos); G.syncHouse(); G.saveNow(); } return r; }, setSnare: () => G.actions.setSnare(), editDesign: () => G.actions.editDesign(),
     teach: (npc, lesson) => G.actions.teach(npc, lesson),
     async craft(id, q) { const spot = G.stationSpot, r = G.game.craft(id, q); if (r?.ok) { G.ctx.env._jump = true; G.ui.toast({ ...G.actions.gotText(r.got), kind: 'item' }); if (id === 'flatbread' || id === 'porridge') G.actions.learn('bread'); if (id === 'brew') G.actions.learn('brew'); if (id === 'beads') G.actions.learn('beads'); } else R(r); return r; },
     eat: (id) => { const r = R(G.game.eat(id)); if (r?.ok !== false) G.audio.play(id === 'waterskin' ? 'drink' : 'eat', G.player.pos); return r; }, equip: (id) => R(G.game.equip(G.game.state.hand === id ? null : id)), wear: (id) => { const r = R(G.game.wearToggle(id)); G.audio.play('cloth', G.player.pos); return r; }, drop: (id, n) => R(G.game.drop(id, n || 1)), store: (id, n) => R(G.game.store(id, n || 1)), take: (id, n) => R(G.game.take(id, n || 1)),
@@ -247,7 +263,7 @@ async function main() {
   };
   addEventListener('resize', () => world && setSize()); document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.rites?.active) G.saveNow(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('Grafik bağlantısı koptu. Sayfayı yenile.<br>Graphics context lost. Please reload.'); });
-  boot.style.opacity = 0; setTimeout(() => (boot.style.display = 'none'), 700); ui.loading(0, T('Taşlar uyanıyor…', 'The stones awaken…')); const sv = store.get('save'); await buildWorld(sv?.season || 'spring', settings.quality, (p) => ui.loading(p, T('Taşlar uyanıyor…', 'The stones awaken…'))); ui.loading(1); G.mode = 'title'; titleCam(); ui.showTitle({ canContinue: !!sv }); last = performance.now(); requestAnimationFrame(frame);
+  boot.style.opacity = 0; setTimeout(() => (boot.style.display = 'none'), 700); ui.loading(0, T('Taşlar uyanıyor…', 'The stones awaken…')); const sv = store.get('save'); await buildWorld(sv?.season || 'spring', settings.quality, (p) => ui.loading(p, T('Taşlar uyanıyor…', 'The stones awaken…')), 'home', heirIn(sv)); ui.loading(1); G.mode = 'title'; titleCam(); ui.showTitle({ canContinue: !!sv }); last = performance.now(); requestAnimationFrame(frame);
 }
 window.GT = { LAYOUT, G, step, sim(sec, dt = 0.05) { for (let t = 0; t < sec; t += dt) step(dt, false); }, begin, settings, get world() { return world; }, store };
 main().catch((e) => { console.error(e); fail('Oyun açılamadı: ' + String(e.message || e)); });

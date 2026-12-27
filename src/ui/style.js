@@ -6,6 +6,7 @@ const FONT = `@font-face{font-family:"Faculty Glyphic";font-display:block;src:ur
 import { COMMUNITY_CSS } from './style_community.js';
 import { HANDS_CSS } from './style_hands.js';
 import { JOURNEY_CSS } from './style_journey.js';
+import { YEAR_CSS } from './style_year.js';
 export const FAMILY = '"Faculty Glyphic",Optima,Candara,"Segoe UI",sans-serif';
 export const CSS = FONT + `
 .gt{--ink:#2a2019;--ink2:#54432f;--red:#7f2613;--bone:#f2e9d6;--bone2:#d9ccb2;--pad:clamp(10px,2vmin,24px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
@@ -229,6 +230,7 @@ export const CSS = FONT + `
 ${COMMUNITY_CSS}
 ${HANDS_CSS}
 ${JOURNEY_CSS}
+${YEAR_CSS}
 @media (max-width:1000px){.tabs button span.lb{display:none}.tabs button[aria-current=page] span.lb{display:inline}.sub-tabs button span.lb{display:inline!important}}
 @media (min-width:2200px){.hud{left:calc(50vw - 1100px);right:calc(50vw - 1100px)}}
 @media (prefers-reduced-motion:reduce){.gt *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
