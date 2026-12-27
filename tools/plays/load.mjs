@@ -1,0 +1,4 @@
+// How long the start takes: boot, world, first frame.
+export default async ({ page, ev, sleep }) => { const t0 = Date.now(); await page.waitForFunction(() => window.GT?.world && GT.G.mode === 'title', null, { timeout: 180000 }); console.log('boot s', (Date.now() - t0) / 1000, JSON.stringify(await ev(() => GT.world.times))); await sleep(2500);
+  console.log('programs', await ev(() => { const a = GT.world.ctx.renderer.info.programs.length; for (let i = 0; i < 4; i++) GT.step(0.03); return [a, GT.world.ctx.renderer.info.programs.length]; }));
+  console.log('js ms per module', await ev(() => { const w = GT.world, o = {}; for (const k of ['atmos', 'sky', 'terrain', 'water', 'flora', 'arch', 'fires', 'dressing', 'people', 'fauna', 'precip']) { const t = performance.now(); for (let i = 0; i < 60; i++) { w.ctx.env.time += 0.016; w[k].update?.(0.016, w.ctx); } o[k] = +((performance.now() - t) / 60).toFixed(2); } return JSON.stringify(o); })); };

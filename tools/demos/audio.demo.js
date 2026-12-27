@@ -1,0 +1,18 @@
+// Sound board. In the harness it only proves that the module loads, updates and stays silent without a gesture;
+// `node tools/audio_render.mjs --board shots/audio/board.html` turns it into a page to listen to.
+import { createAudio } from '../../src/audio/audio.js';
+import { SEASONS } from '../../src/data/seasons.js';
+import { sunDirection, sunTimes } from '../../src/core/astro.js';
+import { smoothstep } from '../../src/core/rng.js';
+export function setup(ctx) { ctx.fires = [{ x: -4, z: 14, lit: true, size: 1.3 }]; const audio = createAudio(ctx); audio.play('stone'); audio.start(); return { update: (dt) => audio.update(dt), pre: (name) => audio.play(name) }; }
+const PLACES = { 'ocak / hearth': [-4, 17], 'dere / brook': [10, 113], 'göl / lake': [-150, 100], 'ağaçlık / trees': [120, 110], 'yamaç / slope': [60, -120], 'büyük yapı / enclosure': [20, -18], 'ev içi / indoors': [-12, 34] };
+export function mountBoard(ctx) {
+  const audio = createAudio(ctx), e = ctx.env, el = (t, p, o = {}) => { const n = Object.assign(document.createElement(t), o); p.append(n); return n; }, box = el('main', document.body); document.body.style.cssText = 'margin:0;background:#1d1a16;color:#e8dcc4;font:15px/1.5 system-ui'; box.style.cssText = 'max-width:900px;margin:auto;padding:20px';
+  el('h1', box, { textContent: 'Göbeklitepe: doğal sesler' }); const go = el('button', box, { textContent: 'Başlat / Start', onclick: () => audio.start() }); go.style.fontSize = '18px'; const row = () => { const d = el('div', box); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:12px 0'; return d; };
+  const sel = (p, list, fn) => { const s = el('select', p); for (const k of list) el('option', s, { textContent: k, value: k }); s.onchange = () => fn(s.value); return s; }, sld = (p, name, lo, hi, v, fn) => { const l = el('label', p, { textContent: name + ' ' }), i = el('input', l, { type: 'range', min: lo, max: hi, step: (hi - lo) / 100, value: v }); i.oninput = () => fn(+i.value); };
+  const season = (k) => { const S = SEASONS[k], t = sunTimes(k); Object.assign(e, { season: k, snow: S.snow, dry: S.dry, rise: t.rise, set: t.set }); hour(e.hour); }, hour = (h) => { const S = SEASONS[e.season]; e.hour = h; e.night = smoothstep(0.02, -0.2, sunDirection(h, e.season)[1]); e.temp = h > 8 && h < 19 ? S.dayTemp : S.nightTemp; };
+  let r = row(); sel(r, ['spring', 'summer', 'autumn', 'winter'], season); sel(r, Object.keys(PLACES), (k) => { [ctx.playerPos.x, ctx.playerPos.z] = PLACES[k]; }); [ctx.playerPos.x, ctx.playerPos.z] = PLACES['ocak / hearth'];
+  r = row(); sld(r, 'saat / hour', 0, 24, e.hour, hour); sld(r, 'rüzgâr / wind', 0, 14, 2, (v) => { e.wind.x = v * 0.9; e.wind.y = v * 0.4; }); for (const k of ['rain', 'storm', 'snowfall']) sld(r, k, 0, 1, 0, (v) => { e[k] = v; }); sld(r, 'ses / volume', 0, 1, 0.8, (v) => audio.setVolume(v));
+  r = row(); for (const n of audio.names) el('button', r, { textContent: n, onclick: () => audio.play(n) }); r = row(); for (const sp of ['gazelle', 'aurochs', 'boar', 'sheep', 'onager', 'fox', 'wolf', 'leopard', 'crane']) for (const k of ['call', 'attack', 'died']) el('button', r, { textContent: `${sp} ${k}`, onclick: () => ctx.emit('fauna:' + k, { species: sp, x: ctx.playerPos.x + 9, z: ctx.playerPos.z - 7 }) }); el('button', r, { textContent: 'şimşek / lightning', onclick: () => ctx.emit('lightning', { dist: 700 }) });
+  const info = el('pre', box); let last = performance.now(); const f = (t) => { audio.update(Math.min(0.1, (t - last) / 1000)); last = t; const s = audio.stats; info.textContent = s ? `ses kanalı ${s.active}, hazırlanan ${s.pending}, ${s.state}` : ''; requestAnimationFrame(f); }; requestAnimationFrame(f); return audio;
+}

@@ -1,0 +1,3 @@
+import { STREAM } from '../../src/world/height.js'; import * as L from '../../src/world/layout.js';
+export function setup(ctx, { THREE, scene }) { const m = new THREE.Mesh(new THREE.CircleGeometry(70, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x336688 })); m.position.set(L.LAKE.x, 0, L.LAKE.z); scene.add(m);
+  const b = new THREE.BoxGeometry(1, 3, 1), mm = new THREE.MeshStandardMaterial({ color: 0xaa5533 }); for (let i = 0; i < 11; i++) { const s = L.ringSocket(i), q = new THREE.Mesh(b, mm); q.position.set(s.x, ctx.heightAt(s.x, s.z) + 1.5, s.z); q.castShadow = true; scene.add(q); } }

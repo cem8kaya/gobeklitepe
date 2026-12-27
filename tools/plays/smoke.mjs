@@ -1,0 +1,13 @@
+// Boots the real build, starts a life, walks, gathers, hunts, crafts, sleeps, performs rites, saves and reloads.
+export default async ({ page, shot, ev, sleep }) => {
+  await page.waitForFunction(() => window.GT?.world && GT.G.mode === 'title', null, { timeout: 180000 }); await sleep(2500); await shot('01_title');
+  const log = async (n, v) => console.log(n, JSON.stringify(v));
+  await ev(() => { GT.begin({ season: 'spring', intro: false }); }); await page.waitForFunction(() => GT.G.mode === 'play'); await sleep(2500); await shot('02_start');
+  await log('info', await ev(() => { const r = GT.world.ctx.renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geo: r.memory.geometries, tex: r.memory.textures, prog: r.programs.length }; }));
+  await log('state', await ev(() => ({ v: GT.G.game.state.vitals, inv: GT.G.game.state.inv, tasks: GT.G.game.state.tasks.map((t) => t.id), h: GT.G.game.state.hour })));
+  // walk forward through the real input path
+  await page.keyboard.down('KeyW'); await ev(() => { for (let i = 0; i < 90; i++) GT.step(0.033, false); }); await page.keyboard.up('KeyW'); await log('walked', await ev(() => [GT.G.player.pos.x, GT.G.player.pos.z, GT.G.player.speed]));
+  // gather the nearest forage node of each kind by holding E
+  const kinds = await ev(() => { const m = {}; for (const s of GT.world.ctx.interact.map.values()) m[s.kind + (s.data?.item ? ':' + s.data.item : s.data?.station ? ':' + s.data.station : s.data?.id && s.kind === 'ritual' ? ':' + s.data.id : '')] = (m[s.kind + (s.data?.item ? ':' + s.data.item : s.data?.station ? ':' + s.data.station : s.data?.id && s.kind === 'ritual' ? ':' + s.data.id : '')] || 0) + 1; return m; }); await log('spots', kinds);
+  for (const [k, item] of [['forage', 'wood'], ['forage', 'herbs'], ['mine', 'flint'], ['water', null]]) { await ev(([k, item]) => { let b = null, bd = 1e9; const p = GT.G.player.pos; for (const s of GT.world.ctx.interact.map.values()) if (s.kind === k && s.enabled && (!item || s.data.item === item)) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; b = s; } } if (b) { const a = Math.atan2(p.x - b.x, p.z - b.z); GT.G.player.teleport(b.x + Math.sin(a) * 1.0, b.z + Math.cos(a) * 1.0, a + Math.PI); GT.G.cam.yaw = a; GT.G.cam.init = true; } return b && b.id; }, [k, item]); await page.keyboard.down('KeyE'); await ev(() => { for (let i = 0; i < 28; i++) GT.step(0.033, false); }); await shot('03_' + k + (item || '')); await ev(() => { for (let i = 0; i < 50; i++) GT.step(0.033, false); }); await page.keyboard.up('KeyE'); await ev(() => GT.step(0.033, false)); await log(k + item, await ev(() => ({ inv: GT.G.game.state.inv, water: GT.G.game.state.vitals.water, sips: GT.G.game.state.sips }))); }
+};

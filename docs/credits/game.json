@@ -1,0 +1,3 @@
+[
+  {"title": "Game systems (clock, weather, body model, crafting, pillar, rites)", "author": "Gobeklitepe - Anadolu project", "url": "", "licence": "own work", "used": "All rules and numbers in src/game are written for this game; day phases, tasks and foods follow the article the game grew out of (not part of this repository). The saveable random generator is a mulberry32 written from general knowledge, no source was opened."}
+]

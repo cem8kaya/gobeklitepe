@@ -1,0 +1,601 @@
+// v0.2 community texts: the twelve people in their own words, the children's lessons, tips. Pure data, merged into content.js.
+//
+// VILLAGER_TEXTS[id]  {greet:[[2 lines] x5 tiers], about:[{tier, text} x2], barter:{open, little, fair, generous, refuse},
+//                      job:{accept, refuse, done} (adults only), ask:{<item>: text} for the items of the role in REQUESTS, thanks:[2]}
+// LESSON_TEXT[id]     {by:'child'|'player' (who speaks the intro), intro, done:[2], up}   done and up are spoken by the child
+// COMMUNITY_TIPS[6]   Text
+//
+// Who is who (keep this straight when adding lines):
+//   h2 Aru + Mirru, a couple. Aru is deaf in the left ear; Mirru knows. They lost a newborn.
+//   h3 Sela + Huna, sisters, and Lilu, Sela's daughter. Lilu's father lives two hills away and comes with the gazelles.
+//   h4 Neshi, came from another hill, has a sister there.     h7 Teshu, was taught by Daro, is fond of Neshi.     h8 Daro, is losing his sight.
+//   h5 Tamu + Beno, his dead brother's son. A bull with a broken horn killed the brother; Aru was beside him and did not hear the shout.
+//   h6 Oma + Koru, sister and younger brother. Oma has lost one name; Lilu knows it. Koru once let the ember die; Huna saw.
+const T = (tr, en) => ({ tr, en });
+
+export const VILLAGER_TEXTS = {
+  /* ---------------------------------------------------------------- Aru: few words, one ear, the ones that got away */
+  v1: {
+    greet: [
+      [T('Yolcu. Ayağın ses yapıyor.', 'Traveller. Your feet make noise.'),
+        T('Seni yokuşta gördüm. Sen beni görmedin.', 'I saw you on the slope. You did not see me.')],
+      [T('Geldin. Sağıma geç, öyle konuşalım.', 'You came. Stand on my right and we can talk.'),
+        T('Bugün bir ceylan kaçırdım. İyi koştu.', 'I lost a gazelle today. It ran well.')],
+      [T('Otur. Konuşmasak da olur.', 'Sit. We need not talk.'),
+        T('Adımın hafiflemiş. Az daha duymuyordum.', 'Your step has grown lighter. I almost missed it.')],
+      [T('Toprağa baktım, gelen sensin. Mirru sana yemek ayırdı.', 'I looked at the ground and knew it was you. Mirru has kept you some food.'),
+        T('Kuzeye bakmaya gideceğim. Gel, susacak biri olur yanımda.', 'I am going to look north. Come. I would have someone to be silent with.')],
+      [T('Sol yanımda dur. Orayı herkese bırakmam.', 'Stand on my left. I do not leave that side to just anyone.'),
+        T('Rüyamda öküzü gördüm. Sen de vardın. Kaçmadın.', 'I dreamed of the bull. You were there. You did not run.')],
+    ],
+    about: [
+      { tier: 2, text: T('Herkes vurduğunu anlatır. Ben kaçanı anlatırım; kaçan, benim bilmediğim bir şey biliyordur. Geçen kış bir ceylan üç kez karşıma çıktı. Üçünde de rüzgârı benden önce okudu. Dördüncüde yayı indirdim. Mirru hâlâ o gece neden mercimek yediğimizi sorar.',
+        'Others tell you what they hit. I tell you what got away, because it knew something I did not. Last winter one gazelle crossed my path three times, and three times it read the wind before me. The fourth time I lowered the bow. Mirru still asks why we ate lentils that night.') },
+      { tier: 3, text: T('Bir boynuzu kırık, koca bir öküz vardı. Beno\'nun babası solumdaydı, bağırmış. Duymadım. O kulağım çoktandır duymuyor. Bir Mirru biliyordu, şimdi sen de biliyorsun. Tamu bana hiçbir şey sormadı. Her sonbahar eşiğime yeni bir ip bırakır. Bir gün ona söyleyeceğim. Ağzımı alıştırıyorum.',
+        'There was a bull, one horn broken. Beno\'s father was on my left, and he shouted. I did not hear. That ear has long been dead. Mirru knew. Now you do. Tamu never asked me anything. Every autumn he leaves a new rope on my doorstep. One day I will tell him. I am teaching my mouth the words.') },
+    ],
+    barter: {
+      open: T('Göster. Ben de göstereyim.', 'Show me. Then I will show you.'),
+      little: T('Hafif kaldı. Bir şey daha koy.', 'That is light. Add something.'),
+      fair: T('Olur. Uzat elini.', 'Good. Hold out your hand.'),
+      generous: T('Fazlası var burada. Aklımda.', 'There is more here than there should be. I will remember.'),
+      refuse: T('Hayır. Uzun söylemeyeyim.', 'No. I will not make it longer than that.'),
+    },
+    job: {
+      accept: T('Giderim. Arkamdan bakma, sıkılırsın.', 'I will go. Do not stand and watch. You would only be bored.'),
+      refuse: T('Bugün olmaz. Kulağım yorgun.', 'Not today. My ear is tired.'),
+      done: T('Bitti. Bir de iz gördüm. Onu akşam konuşuruz.', 'Done. I saw a track, too. We will talk about that this evening.'),
+    },
+    ask: {
+      arrow: T('Dört ok lazım. Benimkilerin ucu köreldi. Sonuncusu bir ceylanın kalçasında, kuzeyde geziyor.',
+        'I need four arrows. Mine have gone blunt. The last one is out walking in the north, in a gazelle\'s haunch.'),
+      flint: T('İki çakmaktaşı getir. Eldekiler vurunca ufalanıyor, uç vermiyor. İyisi batıda.',
+        'Bring me two flints. The ones I have crumble under the blow and give no points. The good ones lie to the west.'),
+      rope: T('Bir ip. Avı omzumda taşırdım, omuz eski omuz değil. Bağlayıp çekeceğim.',
+        'One cord. I used to carry the catch on my shoulder. The shoulder is not what it was, so I will tie it and drag.'),
+      tendon: T('İki tendon. Yayın sargısı açıldı, gerince gıcırdıyor. Ben duymasam da sürü duyar.',
+        'Two tendons. The binding on my bow has come open and creaks when I draw. I may not hear it, but the herd will.'),
+    },
+    thanks: [T('Eksikti. Artık değil.', 'It was missing. Now it is not.'),
+      T('Sağ ol. Çok konuştum, farkındayım.', 'Thank you. Yes, I know, I am talking too much.')],
+  },
+
+  /* ---------------------------------------------------------------- Neshi: quick, teasing, always half on the path */
+  v2: {
+    greet: [
+      [T('Hangi tepeden geldin? Dur, söyleme, ayağındaki çamurdan bulacağım.', 'Which hill are you from? Do not say. I will tell from the mud on your feet.'),
+        T('Yeni gelen sensin demek. Ben de bir zamanlar yeniydim, üç gün sürdü.', 'So you are the new one. I was the new one once. It lasted three days.')],
+      [T('Yine mi sen? Güzel. Buradakiler hep aynı yerlere yürüyor, sıkıldım.', 'You again? Good. The others only ever walk to the same places.'),
+        T('Şu sırta kadar yarışalım mı? Şaka şaka, nefesin daha çıkmamış.', 'Race you to that ridge? I am joking. You have not got your breath back yet.')],
+      [T('Sana bir tüy saklamıştım, Beno gördü. Artık Beno\'nun.', 'I was saving a feather for you, and then Beno saw it. Now it is Beno\'s.'),
+        T('Anlat bakalım, bugün nereleri gördün? Taşına kadar isterim.', 'Come on, where did you get to today? I want it down to the last stone.')],
+      [T('İçeride dam var, dışarıda sen. Dışarısı kazandı.', 'Indoors there is a roof. Out here there is you. Out here wins.'),
+        T('Teshu yine bana bakarken taşa mı vurdu? Bir gün parmağına vuracak.', 'Was Teshu looking at me and hammering again? One day it will be his thumb.')],
+      [T('Bir gün denize gideceğim, sen de geliyorsun. Sormuyorum, haber veriyorum.', 'One day I am going to the sea, and you are coming. That was not a question.'),
+        T('Birine kardeşimi anlatıyordum, seni anlatmış oldum. İkiniz de laf dinlemezsiniz.', 'I was describing my sister and it came out as you. Neither of you ever listens.')],
+    ],
+    about: [
+      { tier: 2, text: T('Boynumdaki kabuğu gördün mü? Taş değil bu. Güneyden gelen biri getirmiş, ona da başkası vermiş, ondan öncesini bilen yok. Kulağına tut. İçinde su var, ama bizim derenin sesi değil. Deniz diyorlar, karşı kıyısı görünmeyen bir suymuş. Böyle bir şeyi duyup da insan nasıl oturur?',
+        'Have you seen the shell at my neck? It is not stone. A man from the south brought it, somebody gave it to him, and before that nobody knows. Hold it to your ear. That is not our stream you hear. They call it the sea, a water with no far bank. Who could hear that and stay sitting down?') },
+      { tier: 3, text: T('Bu tepeye ceylan peşinde geldim, üç gün kalacaktım. Kız kardeşim öbür tepede. Bir çift çarık yüzünden kavga ettik. Çarık çoktan eskidi, ben hâlâ haber göndermedim. Damın altında uyuyamam, bilirsin; gözümü kapatınca onun horultusunu arıyorum. Koru\'nunkini denedim, aynısı değil.',
+        'I followed gazelle to this hill and meant to stay three days. My sister is still on the other one. We quarrelled over a pair of sandals. They wore out long ago. I still send no word. When I shut my eyes under a roof, I listen for her snoring. I have tried Koru\'s. Not the same.') },
+    ],
+    barter: {
+      open: T('Dök bakalım sepeti! Beğenirsem yüzümden anlarsın, saklamayı beceremem.', 'Tip out the basket! If I like something it will show. I cannot hide a thing.'),
+      little: T('Bununla ancak yarı yola kadar gelirim.', 'That gets me halfway up the path.'),
+      fair: T('Tamam! Vazgeçmeden kap.', 'Done! Grab it before I change my mind.'),
+      generous: T('Dur, dur. Sen bir daha dönmemek üzere mi gidiyorsun?', 'Wait, wait. Are you leaving for good and giving everything away?'),
+      refuse: T('Bunu alırsam taşımam gerekir. Yükü hiç sevmem.', 'If I took that I would have to carry it. I cannot stand carrying things.'),
+    },
+    job: {
+      accept: T('Giderim tabii, ayağım kaşınıyordu zaten.', 'Of course I will go. My feet were itching anyway.'),
+      refuse: T('Bugün başka yol seçtim kendime. Somurtma, yarın yine sor.', 'I have picked another path today. Do not sulk. Ask again tomorrow.'),
+      done: T('Döndüm! Dönüşü biraz uzattım, aramızda kalsın.', 'I am back! I took the long way home. Keep that between us.'),
+    },
+    ask: {
+      arrow: T('Dört okun var mı? Sürü uzaktan geçiyor, ben de inat edip uzaktan atıyorum. Benimkiler otların arasında bir yerde.',
+        'Can you spare four arrows? The herd passes far off, and I am stubborn enough to shoot from there. Mine are all somewhere in the grass.'),
+      flint: T('Bana iki çakmaktaşı bul. Kazıyıcımı yolda bir yabancıya verdim, karşılığında çok güzel bir şaka aldım.',
+        'Find me two flints. I gave my scraper to a stranger on the path, and what I got for it was a very good joke.'),
+      rope: T('Sağlam bir ip lazım. Kayalıkta bir yuva gördüm, altı tüy dolu, iniş dik. Çocuklara söz verdim bir kere.',
+        'I need a sound cord. There is a nest in the rocks with feathers all around it, and the way down is steep. I went and promised the children.'),
+      tendon: T('İki tendon versen çarığımı kendim dikeceğim. Kardeşiminkinin aynısı olsun istiyorum, gülme.',
+        'Give me two tendons and I will sew my own sandals. I want them to be just like my sister\'s. Do not laugh.'),
+    },
+    thanks: [T('İşte bu! Dönüşte sana bir şey getiririm, ne olduğunu ben de bilmiyorum.', 'That is the one! I will bring you something back. I do not know what yet.'),
+      T('Senden iyi yol arkadaşı olur. Daha hiç yola çıkmadık ama belli.', 'You would make good company on a journey. We have not been on one yet, but it shows.')],
+  },
+
+  /* ---------------------------------------------------------------- Sela: everything through the nose; one secret at the doorstep */
+  v3: {
+    greet: [
+      [T('Üstünde duman var, bir de bizim buralarda bitmeyen bir ot.', 'You smell of smoke, and of some herb that does not grow around here.'),
+        T('Biraz orada dur. Rüzgâr senden bana essin, tanışalım.', 'Stay there a moment. Let the wind blow from you to me, and we will have met.')],
+      [T('Gelirken kekiğe basmışsın. Sol ayağınla.', 'You trod on thyme on your way here. With your left foot.'),
+        T('Elini ver. Dün yabani soğan sökmüşsün, sonra da yıkamamışsın.', 'Give me your hand. You pulled up wild onions yesterday and never washed.')],
+      [T('Karnın aç. Bu sefer burnumla değil kulağımla buldum.', 'You are hungry. This time it was my ears that told me.'),
+        T('Batı yamacı bu yıl geç kalacak. Kimseye demedim daha.', 'The western slope will be late this year. I have not told anyone yet.')],
+      [T('Lilu durmadan seni soruyor. Cevap vermekten dilim kurudu, gel.', 'Lilu keeps asking about you. My tongue is dry from answering. Come in.'),
+        T('Sen gelip gittikçe evin kokusu değişti. Kötü olmadı.', 'The house smells different since you started coming by. I do not mind it.')],
+      [T('Kokunu yokuşun altından aldım, içim rahat etti.', 'I caught your scent from the foot of the slope and stopped fretting.'),
+        T('Eşiğe basmadan gir. Nedenini biliyorsun.', 'Mind the doorstep as you come in. You know why.')],
+    ],
+    about: [
+      { tier: 2, text: T('Anamız ölünce el taşı Huna\'ya kaldı, burun bana. Haksız bir bölüşme sayılmaz. Bir kış ateşlendim, burnum günlerce hiçbir koku almadı; dünya duvar gibiydi. İlk geri gelen, Lilu\'nun saçının kokusu oldu. O gün bugündür her sabah önce onu koklarım, sonra rüzgârı. Huna gülüyor. Gülsün.',
+        'When our mother died, Huna got the handstone and I got the nose. Fair enough. One winter I had a fever and smelled nothing for days. The world was a wall. Lilu\'s hair was the first thing to come back. Every morning since, I have smelled her first and the wind second. Huna laughs. Let her.') },
+      { tier: 3, text: T('Gel, sana bir şey göstereceğim. İki yıl önce şurada sepeti devirdim, tanelerin hepsini toplayamadım. Baharda eşiğin dibinden siyez çıktı. Çağıran olmadı, kendi geldi. O zamandan beri her yıl bir avuç daha düşürüyorum, kazara. Lilu basmasın diye önüne taş dizdim. Ne yaptığımı sorma, ben de bilmiyorum.',
+        'Come, I will show you something. Two years ago I tipped my basket over here and missed some of the grain. In spring einkorn came up by the doorstep, uninvited. Every year since, I drop another handful, by accident. The stones keep Lilu\'s feet off it. Do not ask what I am doing. I do not know either.') },
+    ],
+    barter: {
+      open: T('Önce koklarım, alınma. Sonra konuşuruz.', 'I smell things first, do not take offence. Then we talk.'),
+      little: T('Kokusu güzel de kendisi az.', 'It smells good. There is just not much of it.'),
+      fair: T('Denk geldi. Sepetine ben yerleştireyim, sen ezersin.', 'That balances. Let me pack your basket. You would squash it all.'),
+      generous: T('Bu kadarını bir yamaç bir günde vermez.', 'A whole hillside does not give that much in a day.'),
+      refuse: T('Bunu içeri alırsam üç gün evi havalandırırım. Kalsın.', 'If I let that in, I would be airing the house for three days. Keep it.'),
+    },
+    job: {
+      accept: T('Olur. Rüzgâr dönmeden çıkayım.', 'All right. I will set out before the wind turns.'),
+      refuse: T('Kuruyan otlarım var, sırtımı dönsem küflenir. Bugün olmaz.', 'I have herbs drying, and they go mouldy the moment I turn my back. Not today.'),
+      done: T('Tamam o iş. Yolda üç yerde durup kokladım, ondan geciktim.', 'That is seen to. I stopped to smell three places on the way, so I am late.'),
+    },
+    ask: {
+      fiber: T('Beş demet lif bulur musun? Otları baş aşağı asıp kurutuyorum, bağlayacak bir şeyim kalmadı. Yere sersem karıncalar taşıyor.',
+        'Could you find five bunches of fibre? I hang my herbs head down to dry and have run out of ties. Left on the ground, they walk off with the ants.'),
+      herbs: T('Dört tutam ot getir, yenenlerden. Daro öksürüyor, kaynatıp içireceğim. Ona sorarsan öksüren taşmış.',
+        'Bring me four sprigs of good herbs. Daro has a cough and I mean to boil them for him. According to him it was the stone that coughed.'),
+      basket: T('Bana bir sepet örer misin? Eskisine acı badem kokusu sindi, içine ne koysam yemeye çekiniyorum.',
+        'Would you weave me a basket? The smell of bitter almond has soaked into the old one, and I am afraid to eat anything I carry in it.'),
+      blade: T('Bıçağım başağı kesmiyor, çekiştiriyor. Çekince taneler dökülüyor, kuşlar bayram ediyor. Keskin bir tane lazım.',
+        'My blade no longer cuts the ears, it tugs at them. The grain falls out and the birds have a feast. I need a sharp one.'),
+    },
+    thanks: [T('Kokusundan belli, özenerek getirmişsin.', 'I can smell the care you took over it.'),
+      T('Eline sağlık. Akşam yanıma otur, rüzgâr üstü benim yerim.', 'Well done. Sit by me this evening. I always have the side without smoke.')],
+  },
+
+  /* ---------------------------------------------------------------- Tamu: answers late, thinks in cord */
+  v4: {
+    greet: [
+      [T('Hım. Merhaba demek istemiştim.', 'Hm. That was meant to be hello.'),
+        T('Dün sana adını sormuştum. İçimden sormuşum.', 'I asked your name yesterday. It turns out I asked it in my head.')],
+      [T('Geçen gün bir şey sormuştun ya. Cevabı evet.', 'You asked me something the other day. The answer is yes.'),
+        T('Şu ucu tutar mısın? İp gergin dursun, yeter.', 'Would you hold this end? Just keep the cord tight, that is all.')],
+      [T('Gece düşündüm, haklıymışsın. Hangi konuda, onu unuttum.', 'I thought it over in the night, and you were right. I forget what about.'),
+        T('Beno seni sorup duruyor. Ben de sormuş sayılırım.', 'Beno keeps asking after you. You may count me in with him.')],
+      [T('Sana bir ip ayırdım. Neye yarar bilmem. Sağlam ama.', 'I have put a cord aside for you. I do not know what for. It is strong, though.'),
+        T('Bugün dört laf ettim. Üçü sana.', 'I have said four things today. Three of them were to you.')],
+      [T('İyi ki geldin. Bunu hiç düşünmeden söyledim, fark ettin mi?', 'I am glad you came. Did you notice? I said that without thinking it over.'),
+        T('Beno artık elleri açık uyuyor. Birine söylemek istedim.', 'Beno sleeps with his hands open now. I wanted to tell someone.')],
+    ],
+    about: [
+      { tier: 2, text: T('İki teli birbirine ters bükersin, o yüzden açılmaz. İnsanlar da belki. Neyse, onu demeyecektim. Uzun bir ip yapıyorum. Herkesten bir tutam lif aldım, ne için olduğunu söylemedim. Taş yerine çekilirken onu kullansınlar istiyorum. Huna\'nınki hemen belli oluyor, içinde un var.',
+        'Two strands twisted against each other will hold. People too, maybe. Well, that is not what I meant to say. I am making a long cord. I took a pinch of fibre from everyone and did not say why. It is for hauling the stone. You can tell which part is Huna\'s. It has flour in it.') },
+      { tier: 3, text: T('Beno kardeşimin oğlu. Kardeşim avcıydı, önden yürürdü, çok gülerdi. Sonra bir öküz... O gece Beno baş parmağımı tuttu, sabaha kadar bırakmadı. Şimdi avcı olacakmış. Evet demedim, hayır da demedim. Aru yıllardır yüzüme bir şey söyleyecek gibi bakıyor. Acelesi yok, de ona. Ya da deme.',
+        'Beno is my brother\'s son. My brother hunted. He walked in front and laughed a lot. Then there was a bull... That night Beno held my thumb until morning. Now he wants to hunt. I have not said yes or no. For years Aru has seemed about to speak. Tell him there is no hurry. Or do not.') },
+    ],
+    barter: {
+      open: T('Bakalım. Benim acelem yok, senin de olmasın.', 'Let us have a look. I am in no hurry. Try not to be either.'),
+      little: T('Şey... biraz eksik gibi. Kusura bakma.', 'Well... it seems a little short. Forgive me.'),
+      fair: T('Oldu bu. Düğümü atıyorum.', 'That will do. I am tying the knot.'),
+      generous: T('Geri versem alınırsın, alsam yüzüm kızarır. Eh. Kızarsın.', 'If I return it, you will be hurt. If I keep it, I will blush. Blush, then.'),
+      refuse: T('Yok. Bir daha düşündüm, yine yok.', 'No. I have thought about it again. Still no.'),
+    },
+    job: {
+      accept: T('Olur. Ben dönene kadar Beno\'ya bir göz at.', 'Yes. Keep half an eye on Beno until I am back.'),
+      refuse: T('Elimde yarım iş var. Yarım bırakınca uyuyamıyorum.', 'I have something half finished. I cannot sleep when a thing is half finished.'),
+      done: T('Yerine bıraktım. Yolda ne düşündüğümü sorma, uzun.', 'I left it where it belongs. Do not ask what I was thinking. It is long.'),
+    },
+    ask: {
+      fiber: T('Beş demet lif gerek. Uzun bir ip yapıyorum. Ne için, onu sorma; daha kendime de söylemedim.',
+        'I need five bunches of fibre. I am making a long cord. Do not ask what for. I have not told myself yet.'),
+      herbs: T('Beno ot yemiyor. Dört tutam bulursan ezip etin altına saklayacağım. Senden gelirse şüphelenmez.',
+        'Beno will not eat greens. If you find me four sprigs, I will mash them and hide them under the meat. He will not suspect you.'),
+      basket: T('Sepetim hep taşıyor, hep sağa çekiyor. İkincisi olsa iki yana asardım. Düz yürürdüm belki.',
+        'My basket is always too full and always pulls to the right. With a second one I could hang them on both sides. I might walk straight.'),
+      blade: T('Söğüt keserken bıçağın ucu dalda kaldı. Dal hâlâ orada, bıçak da. Çekmeye utandım. Yenisi lazım.',
+        'I was cutting willow and my blade stuck in the branch. The branch is still there, and so is the blade. I felt silly pulling. I need another.'),
+    },
+    thanks: [T('Şimdi bir şey demem gerek. Geliyor... Sağ ol.', 'I ought to say something now. It is coming... Thank you.'),
+      T('İyi oldu bu. Daha güzel bir söz bulursam akşam getiririm.', 'This is good. If I find a better word for it, I will bring it to you tonight.')],
+  },
+
+  /* ---------------------------------------------------------------- Teshu: loud, stubborn, at war with a fox's foot */
+  v5: {
+    greet: [
+      [T('Işığımı kesiyorsun. Evet, sen! Bir adım sola.', 'You are in my light. Yes, you! One step to the left.'),
+        T('Taşa dokunma! Daha bana bile alışamadı.', 'Do not touch the stone! It is not even used to me yet.')],
+      [T('Bak şuna: Ayak mı bu, kök mü? Çabuk, düşünmeden!', 'Look at this. Is it a foot or a root? Quick, do not think!'),
+        T('Ha, geldin. İyi, taşa kızmaktan yorulmuştum, biraz da sana kızayım.', 'Ah, there you are. Good. I was tired of shouting at the stone.')],
+      [T('Bugün üç kazma kırdım, bir kez bile küfretmedim. Daro duymuş mudur?', 'Three picks broken today, and I did not swear once. Do you think Daro noticed?'),
+        T('Gözün taze, otur şuraya. Bu kuyruk mu yamuk, ben mi?', 'You have fresh eyes, sit here. Is it the tail that is crooked, or me?')],
+      [T('Neshi geçti mi buradan? Hiç, öylesine. Rüzgârı soruyordum ben.', 'Has Neshi been by? No reason. I was asking about the wind.'),
+        T('Sen gelince daha az kazma kırıyorum! Sebebini kurcalama, gel yeter.', 'I break fewer picks when you are here! Do not dig into it, just come.')],
+      [T('Al kazmayı, şuraya bir iz de sen vur. Hadi, elim titriyor bakarken!', 'Take the pick and put your own mark here. Go on, I can hardly watch!'),
+        T('Dört ayak da bitti! İlk sen gör. Dördüncüye uzun bakma ama.', 'All four feet are done! You see them first. Only do not look long at the fourth.')],
+    ],
+    about: [
+      { tier: 2, text: T('Tilkinin ön ayağını yedi kez kazıdım, yedi kez yeniden oydum. Taş bitecek, ayak bitmeyecek! Daro geldi, baktı, "Hım," dedi, gitti. Ne demek "hım"? Günlerdir onu yontuyorum. On altı kıştır yanındayım, bir kere güzel olmuş demedi. Kötü olmuş da demedi. Asıl o fena!',
+        'Seven times I have ground that fox\'s front foot away and carved it again. The stone will run out before the foot does! Daro came, looked, said "Hm" and left. What is "Hm"? I have been chipping at it for days. In sixteen winters he has never said it was good. Or that it was bad. That is worse!') },
+      { tier: 3, text: T('Bunu kimseye gösterme! Yeşil taştan, tırnak kadar bir tilki. Dört ayağı da kusursuz, çünkü oturuyor, ayakları altında kaldı. Neshi için. Üç mevsimdir Neshi için! Kadın yerinde durmuyor ki; ben ağzımı açana kadar sırtı aşıyor. Koca dikilitaşı yerinden oynatırım, şu ufacık şeyi uzatamıyorum.',
+        'Do not show this to anyone! A fox, green stone, small as a fingernail. All four feet are perfect, because it is sitting on them. It is for Neshi. It has been for Neshi for three seasons! Before I open my mouth she is over the ridge. I can shift a pillar, and I cannot hold out one little fox.') },
+    ],
+    barter: {
+      open: T('Taş mı getirdin? Değilse de göster, belki taş kadar iyidir!', 'Did you bring stone? If not, show me anyway. It may be nearly as good!'),
+      little: T('Şaka mı bu? Ben her gün bundan çok toz yutuyorum!', 'Is this a joke? I swallow more dust than that every day!'),
+      fair: T('Oh be! Tam yuvasına oturdu.', 'Ha! That dropped right into its socket.'),
+      generous: T('Ne yapıyorsun, delirdin mi? Bırak onu! Yok, bana bırak!', 'What are you doing, have you gone mad? Put that down! No, down here, by me!'),
+      refuse: T('Olmaz! Bak, tilki bile başını çevirdi.', 'Never! Look, even the fox has turned its head away.'),
+    },
+    job: {
+      accept: T('Tamam, gidiyorum, itme! Kazmam nerede? Ha, elimde.', 'All right, I am going, no need to push! Where is my pick? Ah. In my hand.'),
+      refuse: T('Şimdi mi? Taş tam yumuşamışken mi? Bugün sorma bana!', 'Now? Just when the stone was coming round? Do not ask me today!'),
+      done: T('Bitti! Kusur ararsan bulursun, o yüzden arama.', 'Finished! If you look for a flaw you will find one, so do not look.'),
+    },
+    ask: {
+      basalt: T('Bir bazalt lazım bana! Vurgu taşım ortadan ayrıldı, iki yarısı birbirine küstü. Güneybatıda, dereye varmadan bulursun.',
+        'I need a lump of basalt! My hammerstone split down the middle, and the halves are not speaking. Look southwest, before you reach the stream.'),
+      hammerstone: T('Hazır bir vurgu taşı bul bana! Kendim yaparsam beğenmem, baştan yaparım, onu da beğenmem. Üç gün gider.',
+        'Find me a finished hammerstone! If I make it myself I will not like it, so I will make another and not like that. There go three days.'),
+      ochre: T('İki parça aşı boyası! Bu sefer önce çizip sonra oyacağım, söz verdim. Kömürle çizince terim siliyor.',
+        'Two lumps of ochre! I have sworn to draw first and carve second for once. When I draw in charcoal, my own sweat wipes it out.'),
+      roast_meat: T('İki parça közde et getirsene. Biri Daro\'ya, ben pişirdim diyeceğim. Ağzından kaçırırsan seninle konuşmam!',
+        'Bring two pieces of roast meat, will you? One is for Daro, and I shall say I cooked it. Let that slip and I am not speaking to you!'),
+    },
+    thanks: [T('Yaşa! Artık çalışmamak için bahanem de kalmadı, fena oldu.', 'You are a wonder! Now I have no excuse not to work. What a disaster.'),
+      T('İşimi görür. Bunu benden duyduysan git herkese anlat!', 'It will do. You heard that from me, so go and tell everyone!')],
+  },
+
+  /* ---------------------------------------------------------------- Daro: asks questions, sees with his hands */
+  v6: {
+    greet: [
+      [T('Göster bakayım ellerini. Nasır yok. Olsun, vaktin var.', 'Let me feel those hands. No calluses. Never mind, you have time.'),
+        T('Taşa mı bakıyorsun, bana mı? İkimiz de eskiyiz, karıştıran çok.', 'Is it the stone you are looking at, or me? We are both old. People mix us up.')],
+      [T('Yürüyüşünden tanıdım, evlat. Sağ topuğunun ne acelesi var?', 'I knew you by your walk, child. What is your right heel in such a hurry for?'),
+        T('Gel bakalım. Bugün neyi kırdın?', 'Come along, then. What have you broken today?')],
+      [T('Teshu beni sordu mu? Sormadıysa da söyle, taş değilim ama dayanırım.', 'Did Teshu ask about me? If he did not, you may say so. I can bear it.'),
+        T('Yaslan şu taşa. Dinlenmek için dikmedik ama kim bilecek?', 'Lean on that stone. It was not raised for resting, but who would know?')],
+      [T('Biraz daha yaklaş. Tamam, sensin. Bugün ışık mı kötü?', 'A little closer. Ah, it is you. Is the light bad today?'),
+        T('Şu boncuğu ipe geçiriver, evlat. Deliği ben açtım, şimdi benden kaçıyor.', 'Thread this bead for me, child. I drilled the hole myself, and now it runs from me.')],
+      [T('Gir koluma, evlat. Ben yolu bilirim de yol beni unutuyor arada.', 'Take my arm, child. I know the path. Now and then it forgets me.'),
+        T('Vurduğun izi parmağımla ayırıyorum artık. Kiminkine benziyor, biliyor musun? Benimkine.', 'My finger can pick out your marks now. Do you know whose they resemble? Mine.')],
+    ],
+    about: [
+      { tier: 2, text: T('Üç taşta izim var, hangileri diye sorarlar, gülerim. Birini anlatayım. Gençtim, kazma yan indi, taş boydan boya çatladı. Ustam uzaktaydı. Gece hiç yatmadım, sabaha çatlak yılan olmuştu. Geldi, baktı, "Yılan güzel," dedi. Anladı mı, anlamadı mı? Kaç kıştır kendime sorarım. Sen olsan anlar mıydın, evlat?',
+        'My marks are on three stones. People ask which, and I laugh. Let me tell you one. I was young, the pick slipped, and the stone cracked from end to end. My teacher was away. By morning the crack was a snake. He came, he looked, he said, "A fine snake." Did he know? Would you have known, child?') },
+      { tier: 3, text: T('Gözlerim gidiyor, evlat. Önce ince çizgiler gitti, şimdi yüzler. Taşı parmağımla görüyorum. Bir tek Lilu fark etti, elimi neden öyle yavaş gezdirdiğimi sordu. Teshu\'nun tilkisine de böyle baktım. O ayak güzel, çok güzel. Söylersem çalışmayı bırakır diye korktum. Sence fazla mı sustum?',
+        'My eyes are leaving me, child. First the fine lines went, now faces. I see the stone with my fingers. Only Lilu has noticed. That is how I looked at Teshu\'s fox, too. The foot is good. It is very good. I was afraid he would stop trying if I said so. Have I been silent too long?') },
+    ],
+    barter: {
+      open: T('Avcuma koy. Avuç gözden az yanılır, bilir miydin?', 'Put it in my palm. A palm is fooled less often than an eye, did you know?'),
+      little: T('Tartıyorum, tartıyorum... Elim neden hâlâ havada?', 'I am weighing it, I am weighing it... Why is my hand still up in the air?'),
+      fair: T('Ağırlığı yerinde. Benden de bu, tuttun mu?', 'The weight is right. And here is mine. Have you got hold of it?'),
+      generous: T('Evlat, bunun altından nasıl kalkayım ben bu belle?', 'Child, how am I to get up from under all this, with my back?'),
+      refuse: T('Sen bunu ister miydin? Ben neden isteyeyim?', 'Would you want it? Then why would I?'),
+    },
+    job: {
+      accept: T('Yaparım. Yavaş yaparım, ama iki kez yaptırmam.', 'I will do it. Slowly, but you will not need it done twice.'),
+      refuse: T('Bugün belim benden yaşlı. Bir gence sorsan olmaz mı?', 'Today my back is older than I am. Could you not ask somebody young?'),
+      done: T('Tamam evlat. Gözünle değil parmağınla yokla, nasıl?', 'There, child. Try it with your finger and not your eye. Well?'),
+    },
+    ask: {
+      basalt: T('Bir bazalt getirir misin? Yumruktan büyük, ekmekten küçük. Son vurgu taşımı yapacağım. Beş yıldır hep son.',
+        'Would you bring me some basalt? Bigger than a fist, smaller than a flatbread. I am going to make my last hammerstone. It has been my last for five years.'),
+      hammerstone: T('Hafif bir vurgu taşı arıyorum. Eskisini hâlâ kaldırıyorum, ama nereye ineceğine o karar veriyor. Olur mu öyle şey?',
+        'I am looking for a hammerstone on the light side. I can still lift the old one, but it decides for itself where to land. What sort of behaviour is that?'),
+      ochre: T('İki parça aşı boyası, evlat. Oyduğum çizginin içine sürüyorum; kırmızıyı hâlâ seçiyorum. Teshu neden diye sorarsa bilmiyorsun, tamam mı?',
+        'Two lumps of ochre, child. I rub it into the lines I cut. Red I can still make out. If Teshu asks why, you do not know. Agreed?'),
+      roast_meat: T('İki parça et, iyi pişmiş olsun. Dişlerimin yarısı ekmekteki taş tozuna gitti. Öbür parça Teshu\'ya, zayıfladı, görmüyor musun?',
+        'Two pieces of meat, well done. Half my teeth went to the grit in the bread. The other piece is for Teshu. He is getting thin, have you not seen?'),
+    },
+    thanks: [T('Elin dert görmesin, evlat. Ustam da bana böyle derdi.', 'May your hands never know trouble, child. My teacher used to say that to me.'),
+      T('Ne diye bu kadar uğraştın? İyi etmişsin.', 'Why did you go to so much bother? I am glad you did.')],
+  },
+
+  /* ---------------------------------------------------------------- Mirru: measures everyone, says it to their face */
+  v7: {
+    greet: [
+      [T('Omuzların bir yana, kolların bir yana. Sana pelerin dikecek olana acırım.', 'Shoulders going one way, arms the other. I pity whoever has to sew you a cloak.'),
+        T('Sırtındakini kim dikti? Söyleme, tutamam kendimi, ayıp olur.', 'Who sewed that thing you are wearing? Do not tell me. I would say something rude.')],
+      [T('Dön arkanı bakayım. Sol dikişin atmış, söylemedi deme.', 'Turn around. Your left seam is going. Do not say nobody told you.'),
+        T('Gel, gel, kokuya alışılıyor. Aru alıştı, burnu da hâlâ yerinde.', 'Come closer, one gets used to the smell. Aru did, and his nose is still on.')],
+      [T('Koru\'nun pelerini üç kez tutuştu, üçünde de uyanıktı güya. Sormadın ama bil.', 'Koru\'s cloak has caught fire three times. He was awake each time, he says. Just so you know.'),
+        T('İki parmak zayıflamışsın. Huna\'ya söyleyeceğim, haberin olsun.', 'You are two fingers thinner. I am telling Huna. Consider yourself warned.')],
+      [T('Ölçün artık ezberimde. Çekip gitsen arkandan pelerin yollarım.', 'I know your measure by heart. If you ever walked off, a cloak would follow you.'),
+        T('Aru bugün iki kez güldü! Ne anlattın adama, çabuk söyle.', 'Aru laughed twice today! What did you say to the man? Out with it.')],
+      [T('Yemekte Aru\'nun soluna sen otur. İki kişilik dinlemekten yoruldum.', 'You sit on Aru\'s left at the meal. I am tired of listening for two.'),
+        T('Sana da bir yama ayırdım. Nereye dikileceğini biliyorsun.', 'I have kept a patch for you as well. You know where it goes.')],
+    ],
+    about: [
+      { tier: 2, text: T('Elimden geçen deriyi unutmam. Neshi\'nin sırtındaki, dere kenarında vurulan ceylan; boynunda yara izi vardı, içe getirdim. Teshu\'nunki iki hayvan, adam durmadan genişliyor. Bir benimki artıktan. Herkes giyinsin, sonra kendime keserim diyorum, o ara biri daha üşüyor. Sekiz kıştır aynı pelerin, aynı bahane.',
+        'I never forget a hide. Neshi wears the gazelle they took by the stream. It had a scar on the neck, so I turned that side in. Teshu\'s is two animals, because the man keeps getting wider. Mine is scraps. Once everyone is dressed I will cut my own. Then somebody else is cold. Eight winters, same cloak, same excuse.') },
+      { tier: 3, text: T('Diktiğim en küçük pelerin iki karıştı. Sahibi beş gün yaşadı. Aru sustu, ben sustum, pelerin postların altında kaldı. Sonra bir bahar onu söktüm, küçük küçük kestim. O gün bugündür diktiğim her pelerinin koltuk altında avuç içi kadar bir yama vardır. Soran olursa, dikiş sağlam dursun diye, derim.',
+        'The smallest cloak I ever sewed was two hand-spans long. Its owner lived five days. Aru said nothing, I said nothing, and it stayed under the pelts. One spring I cut it into small pieces. Every cloak I have made since has a patch under the arm. If anyone asks, I say it makes the seam stronger.') },
+    ],
+    barter: {
+      open: T('Ser şuraya hepsini. Ellerim yağlı, sen çevir ben bakayım.', 'Spread it all out here. My hands are greasy, so you turn things and I look.'),
+      little: T('Bundan bir çarık çıkmaz. Teki bile.', 'I could not get a pair of sandals out of that. Not even the left one.'),
+      fair: T('Dikiş tuttu. Bu senin, şu benim.', 'That seam holds. This one is yours, that one is mine.'),
+      generous: T('Aru gelsin de görsün, insan böyle verir! Bana hep boynuz getiriyor.', 'Aru should come and see how giving is done! That man only ever brings me horns.'),
+      refuse: T('Açık konuşayım mı? Bunu ben sana versem gücenirdin.', 'Shall I be blunt? If I offered you that, you would be insulted.'),
+    },
+    job: {
+      accept: T('Yaparım. Dönüşte kim ne demiş, onu da anlatırım.', 'I will do it. And when I am back you shall hear who said what.'),
+      refuse: T('Şu ellere bak, çatlak içinde. Bugün benden kimseye hayır gelmez.', 'Look at these hands, nothing but cracks. I am no good to anybody today.'),
+      done: T('Bitirdim, içini dışını çevir bak. Beğenmezsen arkamdan değil yüzüme.', 'All done, turn it inside out if you like. Any complaints, to my face, please.'),
+    },
+    ask: {
+      hide_raw: T('Bana bir ham deri getir. Oma\'nın pelerini artık dizini örtmüyor. Kadın uzamadı ya, deri çekti. Yenisini keseceğim.',
+        'Bring me a raw hide. Oma\'s cloak does not reach her knees any more. The woman has hardly grown, so the hide must have shrunk. I will cut her a new one.'),
+      fat: T('İki topak yağ bul. Deri yağ yemezse çatlar, sonra suç Mirru\'nun. Artarsa kendi ellerime süreceğim, onlar da aynı durumda.',
+        'Find me two lumps of fat. An unfed hide cracks, and then it is all Mirru\'s fault. Whatever is left goes on my own hands. They are in the same state.'),
+      awl: T('Kemik biz kırıldı, ucu Teshu\'nun kemerinde kaldı. Haberi yok, sen de sus. Yenisi lazım, kemer yarım duruyor.',
+        'My bone awl snapped, and the tip is still inside Teshu\'s belt. He does not know, so hush. I need a new one, because the belt is only half sewn.'),
+      scraper: T('Kazıyıcım köreldi. Kolum iki kat çalışıyor, Aru iki kat dert dinliyor. İkimize de acı da keskin bir tane yap.',
+        'My scraper is blunt. My arm does double the work, and Aru hears double the complaints. Take pity on us both and make me a sharp one.'),
+    },
+    thanks: [T('Bak sen, eli iş tutan biriymişsin! Herkese yayarım.', 'Well, look at that, you are good for something! I will let everybody know.'),
+      T('Sırtın üşürse doğru bana gel, kimseye sorma.', 'If your back is ever cold, come straight to me. Do not bother asking the others.')],
+  },
+
+  /* ---------------------------------------------------------------- Huna: feeds first, asks later, counts mouths */
+  v8: {
+    greet: [
+      [T('Kimsin bilmem ama açsın. Önce ye, adını sonra söylersin.', 'I do not know who you are, but you are hungry. Eat first, name later.'),
+        T('Bir boğaz daha. Korkma canım, sevindim de söylüyorum.', 'One more mouth. Do not worry, my dear, I say it because I am pleased.')],
+      [T('O elindeki yenir mi? Yenmezse bırak onu, gel lapa ye.', 'Can you eat that thing you are carrying? If not, put it down and have some porridge.'),
+        T('Bu sabah seni de saydım, on üç ettik. Taş hiç gocunmadı.', 'I counted you in this morning, and we came to thirteen. The stone did not complain.')],
+      [T('Kenarı yanmış bir ekmek var. Koru burun kıvırdı, sen seversin.', 'There is a flatbread with a burnt edge. Koru turned up his nose. You like those.'),
+        T('Ben öğüteyim, sen anlat. Taş gürültü eder, kimse duymaz.', 'I will grind and you will talk. The stone makes such a noise that nobody can overhear.')],
+      [T('Payını ayırdım, üstüne yaprak örttüm. Lilu yerini biliyor, koş!', 'I kept your share under a leaf. Lilu knows where it is, so run!'),
+        T('Nerede kaldın? Lapayı üç kez ısıttım, artık lapa da bıktı.', 'Where have you been? I have warmed this porridge three times. It is sick of me.')],
+      [T('Gel buraya. Una bulanacaksın ama sarılmadan bırakmam.', 'Come here. You will end up covered in flour, but I am not letting you go unhugged.'),
+        T('Bugün yemeği sen böl, canım. Herkese yetir, sonra kendine de koy.', 'You share out the food today, my dear. Make it reach everyone, and then feed yourself.')],
+    ],
+    about: [
+      { tier: 2, text: T('Koru benden önce uyandığını söyler. Söylesin, ben taşı sürmeye başlayınca horultusu yarışa giriyor. Tek dileğim var: Bir sabah başkasının taş sesine uyanayım. Gözüm kapalı yatayım, biri "Huna, kalk, hazır," desin. Kalkar, kırmayı avcuma alır, iri olmuş derim. O kadarına karışmayın.',
+        'Koru claims he is up before me. Let him. When I start on the stone, his snoring joins the race. I have one wish: to be woken by somebody else\'s grinding. I would lie there until a voice said, "Huna, get up, it is ready." Then I would tell them it is too coarse. Allow me that much.') },
+      { tier: 3, text: T('İki kış önce depo dibini gösterdi. Lapayı ben bölüyordum. Kimin payını kıssam başını önüne eğdi, bağırsalar daha kolaydı. Kendime sıcak su koyuyordum; Sela fark etti, çok kızdı. O kıştan beri hasırın altında bir torba mercimek saklarım. Yerini bil, canım. Ben yatağa düşersem çocuklar aç kalmasın.',
+        'Two winters ago we saw the bottom of the store. I divided the porridge. Whoever got less just looked at the ground. Shouting would have been easier. I gave myself hot water, and was Sela angry. Since then I keep a bag of lentils under the mat. If I fall ill, my dear, the children must not go hungry.') },
+    ],
+    barter: {
+      open: T('Gel, katalım karıştıralım. Elin boşsa da gel, bir şey yersin.', 'Come, let us see what goes with what. If your hands are empty, come anyway and eat.'),
+      little: T('Canım benim, bununla serçe doymaz.', 'Oh, my dear, that would not feed a sparrow.'),
+      fair: T('Kıvamı tuttu. Haydi, afiyet olsun.', 'Just thick enough. There you are, eat well.'),
+      generous: T('Sen ne yaptın böyle! Dur, şunu ye de öyle git.', 'What have you gone and done! Wait, you are not leaving until you eat this.'),
+      refuse: T('Bunu lapaya katsam küserler bana. Sen sakla onu, canım.', 'If I stirred that in, they would never forgive me. You hold on to it, my dear.'),
+    },
+    job: {
+      accept: T('Giderim de lapayı kim karıştıracak? Sen! Dibi tutmasın.', 'I will go, but who will stir the porridge? You will! Do not let it stick.'),
+      refuse: T('Olmaz canım, on üç boğaz bekliyor beni.', 'I cannot, my dear. Thirteen mouths are waiting for me.'),
+      done: T('Hallettim. Sen yedin mi? Yememişsin, gözünden belli.', 'All taken care of. Have you eaten? You have not. Your eyes say so.'),
+    },
+    ask: {
+      einkorn: T('Altı demet siyez toplar mısın, canım? Daro\'nunkini ayrı öğütüyorum, iki kez geçiriyorum taştan. Dişi kalmadı adamın.',
+        'Would you gather six bunches of einkorn, my dear? I grind Daro\'s separately and put it through twice. The poor man has hardly any teeth left.'),
+      barley: T('Altı demet arpa lazım. Arpa lapaya gövde verir. Koru sevmem der, sonra gelip tabanını sıyırır.',
+        'I need six bunches of barley. It gives the porridge some body. Koru says he cannot bear it, and then he comes and scrapes out the last of it.'),
+      basalt: T('Anamın el taşı inceldi, avcumda kayboluyor. Yenisi için bir bazalt bul bana. Eskisini atmam, yanında otursun, yol göstersin.',
+        'My mother\'s handstone has worn so thin that it vanishes in my palm. Find me basalt for a new one. The old one stays. It can sit beside it and give advice.'),
+      wood: T('Üç odun getir, ekmek taşını kızdırayım. Ortak yığından alınca Koru öyle bir iç çekiyor ki köz sönecek.',
+        'Bring me three pieces of wood to heat the bread stone. When I take them from the shared pile, Koru sighs so hard he nearly puts the ember out.'),
+    },
+    thanks: [T('Ellerin hep dolu gelsin, canım. Şimdi aç ağzını.', 'May your hands always come full, my dear. Now open your mouth.'),
+      T('Karnım unutsa ben unutmam bunu.', 'My belly may forget this. I never will.')],
+  },
+
+  /* ---------------------------------------------------------------- Oma: moves the truth about, and is losing one name */
+  v9: {
+    greet: [
+      [T('Seni daha önce bir hikâyede anlatmıştım. Orada boyun daha uzundu.', 'I have told a tale with you in it before. You were taller there.'),
+        T('Gel, yabancı. Adını kimden aldın? Bilmiyorsan uydurma, o benim işim.', 'Come, stranger. Whose name were you given? If you do not know, leave the inventing to me.')],
+      [T('Dün gece seni araya kattım. Ufak bir yerde. Merak etme, ölmüyorsun.', 'I slipped you into last night\'s tale. A small part. Do not worry, you live.'),
+        T('Sus, bir şey hatırlayacaktım. Geçti gitti. E, buyur.', 'Hush, I was about to remember something. There, it is gone. Well, sit down.')],
+      [T('Koru bana yalancı dedi. Hangisi yalan, dedim. Saydı. Doğru saymış.', 'Koru called me a liar. Which ones, I said. He listed them. He had them right.'),
+        T('Dizimi ovarsan iyi biter hikâye. Ovmazsan hepsi boğulur.', 'Rub my knee and the tale ends well. If not, everybody drowns.')],
+      [T('Bir ad sor bana, çabuk, kim olursa. Oh, yerlerinde duruyorlarmış.', 'Ask me a name, quickly, anybody\'s. Ah, good. They are where I left them.'),
+        T('Sen gelince hikâyeyi uzatıyorum. Leopar yorgunluktan yatacak bir gün.', 'When you come I make the tale longer. One of these nights the leopard will lie down exhausted.')],
+      [T('Bu akşamkinin sonunu sen getir. Yalanları nereye koyduğumu biliyorsun.', 'You can finish tonight\'s tale. You know by now where I keep the lies.'),
+        T('Adını saydıklarımın yanına koydum. Acelesi yok, yerin dursun.', 'I have set your name beside the ones I count. No hurry. It only keeps the place.')],
+    ],
+    about: [
+      { tier: 2, text: T('Hikâyeyi hep aynı anlatırsan kimse dinlemez, herkes bildiği yeri bekler. O yüzden bir yerini bozarım. Hemen bir çocuk fırlar: "Öyle değildi!" İşte o çocuk öğrenmiştir. Şimdiye kadar en çok Lilu fırladı. Beno da fırlıyor, ama o kendini leopar sanıyor. Leopardan hikâyeci olmaz, sabrı yoktur.',
+        'Tell a tale the same way every time and people only wait for the part they know. So I break it somewhere. Up jumps a child: "That is not how it went!" That child has learned it. Lilu jumps up most. Beno jumps too, but he believes he is the leopard. Leopards make poor storytellers. They have no patience.') },
+      { tier: 3, text: T('Gece gidenlerin adını sayarım, bilirsin. Geçen ay birinde takıldım. Yüzü önümde, gülüşü önümde, kolundaki yara izi önümde. Adı yok. Koru\'ya sordum, o da bilemedi; ya da bildi, üzülmeyeyim diye sustu. Şimdi her ad için ipe bir boncuk diziyorum. Biri dilsiz duruyor, parmağım her gece ona takılıyor.',
+        'At night I count the names of those who left, as you know. Last moon I got stuck on one. I had her face, her laugh, the scar on her arm, and no name. Koru could not say, or would not. Now I thread a bead for each. One sits there mute, and every night my finger stops at it.') },
+    ],
+    barter: {
+      open: T('Getir bakalım. Nereden geldiğini de anlat, yoksa yarısını almış olurum.', 'Bring it here. And tell me where it comes from, or I only get half.'),
+      little: T('Bu daha başı. Hani gerisi?', 'That is how it begins. Where is the rest?'),
+      fair: T('Güzel bitti. Kimse boğulmadı.', 'That ended well. Nobody drowned.'),
+      generous: T('Bunu anlatırken küçültmem gerekecek, yoksa kimse inanmaz.', 'I shall have to make this smaller in the telling, or nobody will believe it.'),
+      refuse: T('Ben çok şey uydurdum, buna razı olan birini uyduramam.', 'I have invented many things. I could not invent a person who would agree to this.'),
+    },
+    job: {
+      accept: T('Ben ha? Peki. Ağır tarafını rüzgâra yaptırırım.', 'Me? Very well. I will get the wind to do the heavy part.'),
+      refuse: T('Dizim hayır dedi. Evin büyüğü odur, karşı gelemem.', 'My knee said no. It is the eldest in the house, and I cannot go against it.'),
+      done: T('Oldu bitti. Nasıl olduğunu akşam anlatırım, içinde bir ayı var.', 'It is done. I will tell you how this evening. There is a bear in it.'),
+    },
+    ask: {
+      ochre: T('Kızıl topraktan bir parça bul. Çenemdeki çizgi soldu. O solunca çocuklar beni sıradan bir kadın sanıp sözümü kesiyor.',
+        'Find me a piece of the red earth. The line on my chin has faded, and when it fades the children take me for an ordinary woman and interrupt.'),
+      feather: T('İki tüy gerek. Turnayı anlatırken kollarımı açıyorum, Beno kıkırdıyor. Parmaklarımda tüy olsun, o zaman görsün.',
+        'I need two feathers. When I spread my arms for the crane, Beno giggles. Let him see me with feathers on my fingers.'),
+      porridge: T('Bana bir lapa pişir, sıcak getir. Huna\'nınkini ezbere bilirim. Başkasının elinden ne çıkıyor, ölmeden bir göreyim.',
+        'Cook me a porridge and bring it hot. Huna\'s I know by heart. I would like to find out, before I die, what comes from another hand.'),
+      necklace: T('Bir boncuk kolye yap bana, ipi sağlam olsun. Adlar çoğaldı, benimki doldu. Parmağım boncuğa değince ad da geliyor çünkü. Çoğu zaman.',
+        'Make me a bead necklace on a strong cord. There are more names now, and mine is full. When my finger finds the bead, the name comes too, you see. Mostly.'),
+    },
+    thanks: [T('Bunu anlatırım. Seni biraz daha güzel yaparım, alınma.', 'I shall tell people about this. I will make you a little better looking. Do not be offended.'),
+      T('Sağ ol. Bu akşam leopar seni yemiyor.', 'Thank you. The leopard will not be eating you tonight.')],
+  },
+
+  /* ---------------------------------------------------------------- Koru: grumbles, never sleeps, has something to confess */
+  v10: {
+    greet: [
+      [T('Uyumuyordum. Gözümü dinlendiriyordum. Sen kimsin?', 'I was not asleep. I was resting my eyes. Who are you?'),
+        T('Yaklaş da yüzünü göreyim. Elindeki odunsa hoş geldin.', 'Come where I can see you. If that is wood you are carrying, welcome.')],
+      [T('Yine eli boş gelen biri. Neyse, geldin bari.', 'Another one with empty hands. Oh well, at least you came.'),
+        T('Şu dalı itme! İttin. Herkes o dalı iter zaten.', 'Do not push that branch! You pushed it. They all push that branch.')],
+      [T('Oma sana beni anlatmıştır. Yarısı yalan, öbür yarısını da kabul etmiyorum.', 'Oma will have told you about me. Half of it is lies, and I deny the rest.'),
+        T('Bir ateşe bakarsın, dokuz kişi akıl verir. Sen vermedin. Şaştım.', 'One man minds a fire and nine people tell him how. You did not. I am astonished.')],
+      [T('Seni görünce söylenmeyi unuttum. Bir daha olmasın.', 'I saw you and forgot to grumble. See that it does not happen again.'),
+        T('Şu yana duman gelmez, geç otur. Yirmi yıldır kimseye söylemedim.', 'The smoke never goes over there. Sit. I have kept that to myself for twenty years.')],
+      [T('Köze sen üfle bugün. Ben şurada gözümü dinlendireceğim.', 'You blow on the ember today. I shall be over here, resting my eyes.'),
+        T('İki gecedir uyuyorum. Evet, uyuyorum! Ateşe bakacak biri var diye.', 'Two nights I have slept. Yes, slept! Because there is someone who would notice the fire.')],
+    ],
+    about: [
+      { tier: 2, text: T('Oma ablamdır. O konuşur, ben ateşe bakarım, küçükken de böyleydi. Bir gün o anlatmaya daldı, ben dinlemeye, dam tutuştu. Hikâyede bunu leopar yapıyor. Leopar ateşten ne anlar? Elli kıştır düzeltiyorum, elli kıştır beni susturuyorlar. Bari sen bil: Bendim. Beş yaşındaydım. Dam da zaten kötüydü.',
+        'Oma is my elder sister. She talks and I mind the fire. One day she was lost in telling, I in listening, and the roof went up. In her tale a leopard does it. What would a leopard want with fire? You, at least, should know. It was me. I was five. It was a bad roof anyway.') },
+      { tier: 3, text: T('Bu köz dedemden kalma derim ya. Kalmaydı. On kış önce daldım, sabaha karşı elimi küle soktum, buz gibi. Huna\'nın evinden bir köz aşırdım, kimse uyanmadan yerine koydum. Dönünce baktım, Huna eşikte. O gün bugündür bana hep yanık ekmeği uzatır, gözüme bakar, tek kelime etmez.',
+        'I say this ember comes down from my grandfather. So it did, once. Ten winters ago I dropped off, and by dawn the ash was cold. I filched an ember from Huna\'s house before anyone woke. Then I turned around, and there she stood. Ever since, she hands me the burnt bread, looks at me and says nothing.') },
+    ],
+    barter: {
+      open: T('Yanar mı bu, yenir mi? Üçüncü bir soru bilmem.', 'Does it burn, or do I eat it? I know no third question.'),
+      little: T('Bununla kıvılcım bile ısınmaz.', 'That would not keep a spark warm.'),
+      fair: T('İyi, tamam. Al da git, ateş kaçıyor.', 'Fine, fine. Take it and be off, the fire is getting away from me.'),
+      generous: T('Bana bak, ağlatma beni. Duman bu, duman!', 'Now look here, do not make me cry. It is the smoke. Smoke!'),
+      refuse: T('Bu yaşa kötü takas yapa yapa gelmedim. Götür.', 'I did not get to be this old by making bad swaps. Take it away.'),
+    },
+    job: {
+      accept: T('Giderim, söylene söylene giderim. Ateşe kimse el sürmesin!', 'I will go, and I will complain the whole way. Nobody is to touch the fire!'),
+      refuse: T('Ateşi kime bırakayım, Beno\'ya mı? Geçen sefer çakıl kızarttı.', 'And leave the fire to whom, Beno? Last time he roasted pebbles.'),
+      done: T('Oldu işte. Belim yolda kaldı, sonra gider alırım.', 'There, it is done. I left my back somewhere on the path. I will fetch it later.'),
+    },
+    ask: {
+      wood: T('Dört parça odun bul, kuru olsun! Yaş getirenin yerini dumanın altına kuruyorum, bütün gece.',
+        'Find me four pieces of wood, and dry ones! Anyone who brings green wood gets a seat in the smoke, all night long.'),
+      stick: T('Dört düz dal lazım. Közü karıştırdığım sopa her gece kısalıyor. Dün kaşımın yarısı gitti.',
+        'I need four straight branches. The stick I stir the embers with gets shorter every night. Yesterday I lost half an eyebrow.'),
+      fat: T('Bir topak yağ ver. Yağmur bastırınca odun küsüyor, araya yağ sokuyorum. İkna etmenin başka yolu yok.',
+        'Give me a lump of fat. When it pours, the wood goes into a sulk, and I put fat in between. There is no other way to talk it round.'),
+      dried_meat: T('Bir parça kurutulmuş et. Nöbette çenem oynarsa gözüm kapanmıyor. Kapandığından değil. Laf olsun diye söyledim.',
+        'One piece of dried meat. If my jaw is busy on the night watch, my eyes stay open. Not that they ever close. I was only making conversation.'),
+    },
+    thanks: [T('Hah. İyi. Teşekkür ettim, duydun.', 'Hah. Good. That was me thanking you. You heard it.'),
+      T('Dumansız yer bu gece senin. Bir gecelik, alışma!', 'The seat without smoke is yours tonight. One night, mind. Do not get used to it!')],
+  },
+
+  /* ---------------------------------------------------------------- Lilu: one question leads to three */
+  v11: {
+    greet: [
+      [T('Sen kimsin? Nereden geldin? Orada da kertenkele var mı?', 'Who are you? Where did you come from? Do they have lizards there?'),
+        T('Annem yabancılarla konuşma dedi. Sen ne zaman yabancı olmayacaksın?', 'Mother says not to talk to strangers. When will you stop being one?')],
+      [T('Gölgen neden benimkinden uzun? Geceleri onu nereye koyuyorsun?', 'Why is your shadow longer than mine? Where do you keep it at night?'),
+        T('Bir şey soracağım. Üç oldu. Dört! Hangisinden başlayayım?', 'I have a question. Now it is three. Four! Which one shall I start with?')],
+      [T('Daro taşa neden eliyle bakıyor? Sordum, güldü. Gülmek cevap mı?', 'Why does Daro look at the stone with his hand? He only laughed. Is that an answer?'),
+        T('Seni bekledim! Beklerken ne yaptım, bil. Bilemedin mi? Bekledim!', 'I waited for you! Guess what I did while I waited. Give up? I waited!')],
+      [T('Sana bir soru sakladım, kimseye sormadım. Balıklar susar mı?', 'I saved a question for you and nobody else. Do fish get thirsty?'),
+        T('Huna teyzem seninle konuşunca lapanın dibi tutuyor. Hep gelir misin?', 'When Aunt Huna talks to you, the porridge burns, and I get the crust. Will you always come?')],
+      [T('Babama seni anlatacağım. Nereden başlasam? Burnundan mı?', 'I am going to tell my father all about you. Where should I start? With your nose?'),
+        T('Cevabını bilmediğin bir şey sorayım mı? Beraber bilmeyelim, olur mu?', 'Shall I ask you something you do not know? Then we can both not know it together.')],
+    ],
+    about: [
+      { tier: 2, text: T('Babam iki tepe ötede oturuyor. Ceylanlar geçerken geliyor, onlar geç kalırsa o da geç kalıyor. Oma\'nın hikâyesindeki Suri de böyle beklemiş. Ben de iki çakıl buldum, biri babamın, biri benim. Annem onu kokusundan tanırmış. Ben neresinden tanıyacağım? Sesini unuttum galiba. Unutulur mu ses?',
+        'My father lives two hills away. He comes with the gazelles, and if they are late, he is late. Suri in Oma\'s tale waited like that, so I found two pebbles, too. Mother says she will know him by his smell. What will I know him by? I think I have forgotten his voice. Can you forget a voice?') },
+      { tier: 3, text: T('Sır tutar mısın? Oma geceleri adları sayıyor, ben de duvarın dibinde dinliyorum. Hepsini biliyorum! Geçen gün hep aynı yerde durdu, birini söyleyemedi. Sirana o, Sirana! Söylesem gizlice dinlediğimi anlar. Söylemesem üzülür. Hangisi daha kötü? Sen olsan ne yapardın? Bana mı bıraktın şimdi?',
+        'Can you keep a secret? At night Oma counts the names, and I listen by the wall. I know them all! The other night there was one she could not say. It is Sirana. Sirana! If I tell her, she will know I was listening. If I do not, she will be sad. Which is worse? What would you do?') },
+    ],
+    barter: {
+      open: T('Değişelim mi? Neyin var? Neden var? Hepsini göster!', 'Shall we swap? What have you got? Why have you got it? Show me everything!'),
+      little: T('Ama bu küçücük. Küçücük olduğunu biliyor muydun?', 'But this is tiny. Did you know it was tiny?'),
+      fair: T('Oldu! Şimdi bu benim mi? Yarın da benim mi?', 'Yes! Is it mine now? Will it still be mine tomorrow?'),
+      generous: T('Hepsi mi? Emin misin? Bir daha sorayım mı?', 'All of it? Are you sure? Shall I ask you again?'),
+      refuse: T('Hayır! Neden diye sorsana, ben hep soruyorum.', 'No! Now you ask why. I always do.'),
+    },
+    ask: {
+      almond: T('Üç badem bulur musun? Biri benim, biri Beno\'nun, birini de gömeceğim. Annemin siyezi gibi çıkar mı? Ay, onu söylemeyecektim.',
+        'Can you find three almonds? One for me, one for Beno, and one to bury. Will it come up like Mother\'s einkorn? Oh. I was not supposed to say that.'),
+      feather: T('Bir tüy lazım bana. Ben bırakınca düşüyor, kuşta uçuyor. Tüy aynı tüy, neden? Bir daha deneyeceğim.',
+        'I need a feather. When I let go of it, it falls, but on a bird it flies. It is the same feather, so why? I want to try again.'),
+      stick: T('Düz bir dal getirir misin? Toprağa öküz çizeceğim. Parmağımla çizince tırnağım kararıyor, annem nereden anlıyor?',
+        'Will you bring me a straight branch? I want to draw a bull on the ground. If I use my finger, the nail goes black, and how does Mother always know?'),
+      beads: T('Bir tane boncuk istiyorum. Oma\'nın ipinde yalnız duran bir boncuk var, yanına arkadaş koyacağım. Kızar mı sence?',
+        'I want one bead. There is one on Oma\'s cord that looks all alone, and I am going to put a friend next to it. Do you think she will be cross?'),
+    },
+    thanks: [T('Bana mı bu? Sahiden mi? Bir tane daha olur mu?', 'Is it for me? Really? Could there be another one?'),
+      T('Teşekkür ederim. İnsan neden teşekkür eder? Ben yine de edeyim.', 'Thank you. Why do people say thank you? I am saying it anyway.')],
+  },
+
+  /* ---------------------------------------------------------------- Beno: nearly a hunter */
+  v12: {
+    greet: [
+      [T('Kıpırdama! Ayağının dibinde kertenkele vardı. Kaçırdın işte.', 'Do not move! There was a lizard right by your foot. Now you have scared it.'),
+        T('Ben avcıyım. Yani neredeyse. Sen nesin?', 'I am a hunter. Well, nearly. What are you?')],
+      [T('Arkandan geldim, duymadın! Duydunsa da duymamış ol.', 'I crept up behind you and you did not hear! If you did, say you did not.'),
+        T('Bugün leopar gördüm! Taştı, ama leopar gibi yatıyordu.', 'I saw a leopard today! It was a rock, but it was lying like a leopard.')],
+      [T('Yeni kertenkelemin adı Aru. Az konuşuyor, ondan.', 'My new lizard is called Aru, because he does not say much.'),
+        T('Koluma dokun, kas! Orası değil. Orası da değil. Tamam, orası!', 'Feel my arm, that is muscle! Not there. Not there either. There!')],
+      [T('Avcılar böyle selamlaşır: Gözünü kırpmadan durursun. Başla! Kırptın.', 'This is how hunters say hello. You stand still and do not blink. Go! You blinked.'),
+        T('Tamu seni sordu. İçinden sordu ama ben duyuyorum artık.', 'Tamu asked about you. He asked in his head, but I can hear it by now.')],
+      [T('Büyüyünce seninle ava gideceğiz. Solumda sen duracaksın, karar verdim.', 'When I am big, you and I will hunt together. You get my left side. I have decided.'),
+        T('Kertenkeleyi bırakacağım, gel yanımda dur. Başkası bilmiyor, bir sen.', 'I am going to let the lizard go. Come and stand with me. Only you know.')],
+    ],
+    about: [
+      { tier: 2, text: T('Babamın mızrağı bizim evde, duvara dayalı. Tamu dokunma demiyor, bakıyor. Her ay yanına geçip boyumu ölçüyorum. Geçen sefer sargının altındaydım, şimdi tam sargıdayım! Parmak ucuma kalkmadım. Azıcık kalktım. Ucuna yetişince avcı oluyorum. O da yarın falan.',
+        'My father\'s spear leans on the wall in our house. Tamu does not say do not touch it. He just looks. Every moon I stand beside it and measure myself. Now I am right up to the binding! I was not on tiptoe. Only a little. At the point I get to be a hunter. Tomorrow or so.') },
+      { tier: 3, text: T('Söylersen seni leopar yesin, tamam mı? Kertenkeleler kaçmıyor. Ben bırakıyorum. Avcumda kalbi atıyor, pıt pıt pıt, sonra elim kendi kendine açılıyor. Aru\'ya sordum, ceylanın kalbi de duyulur mu diye. Çok uzun sustu. "Ben hâlâ duyuyorum," dedi. Demek avcılar da duyuyormuş. O zaman olurum.',
+        'If you tell, a leopard gets to eat you! The lizards do not escape. I let them go. I feel the heart going pit pat, and then my hand opens by itself. I asked Aru if you can hear a gazelle\'s heart, too. He was quiet for ages. "I still do," he said. Then I can be a hunter.') },
+    ],
+    barter: {
+      open: T('Bende çok iyi şeyler var! Biri kırık. Hangisi, söylemem.', 'I have really good things! One is broken. I am not saying which.'),
+      little: T('Küçüğüm ama o kadar da küçük değilim!', 'I am little, but I am not that little!'),
+      fair: T('Anlaştık! Avcı sözü!', 'Agreed! Hunter\'s word!'),
+      generous: T('Bunların hepsi mi? Hemen saklamaya gidiyorum, peşimden gelme!', 'All of these? I am going to hide them right now. Do not follow me!'),
+      refuse: T('Yok! Onu kertenkele bile almaz.', 'No way! Even a lizard would not take that.'),
+    },
+    ask: {
+      almond: T('Üç badem lazım, çok önemli! Uzun yola çıkıyorum, kayalıklara kadar. Yani şu ağaca kadar. Biri de kertenkelenin.',
+        'I need three almonds, it is very important! I am going on a long journey, all the way to the rocks. Well, to that tree. And one is for the lizard.'),
+      feather: T('Benim oka bir tüy gerek! Şimdi yan yan uçuyor. Dün Koru\'nun yemeğine düştü, benden bilmiyor.',
+        'My arrow needs a feather! It flies sideways. Yesterday it came down in Koru\'s food, and he does not know it was me.'),
+      stick: T('Düz bir dal bul bana, ama dümdüz! Mızrağım eğri. İleri atıyorum, dolanıp arkama düşüyor.',
+        'Find me a straight branch, a really straight one! My spear is bent. I throw it forwards and it goes round and lands behind me.'),
+      beads: T('Bir boncuk versene. Tamu\'nun ipinin ucuna bağlayacağım, gizlice! Herkese bir şey yapıyor, kendine hiç yapmıyor.',
+        'Give me a bead. I am going to tie it on the end of Tamu\'s cord, in secret! He makes things for everyone and never makes any for himself.'),
+    },
+    thanks: [T('Vay be! Sen de avcı olabilirsin, izin verdim.', 'Wow! You can be a hunter as well. I give you permission.'),
+      T('Sağ ol! Bir sonraki kertenkelenin adı sensin.', 'Thank you! The next lizard gets your name.')],
+  },
+};
+
+/* ------------------------------------------------------------------ lessons for the two children; the lines fit either of them */
+export const LESSON_TEXT = {
+  tracks: {
+    by: 'player',
+    intro: T('Çömel yanıma. Şu çukurcuklara bak: Toynak iki parmaklı, önü derin. Demek koşuyormuş. Kim geçmiş, ne yana gitmiş, bu sefer sen söyle. Dokun, ama bozma.',
+      'Crouch down beside me. Look at these hollows: a split hoof, deep at the front, so it was running. You tell me who passed and which way. Touch it, but do not spoil it.'),
+    done: [T('Bir iz daha buldum! Seninmiş. Olsun, doğru bildim.', 'I found another track! It was yours. Still, I got it right.'),
+      T('Tilki burada oturmuş, bak, kuyruğuyla yeri süpürmüş!', 'A fox sat here. Look, it swept the ground with its tail!')],
+    up: T('Artık önce duruyorum, sonra bakıyorum. Sürü şu sırtın ardında, göstereyim mi?', 'Now I stop first and look after. The herd is behind that ridge. Shall I show you?'),
+  },
+  plants: {
+    by: 'child',
+    intro: T('Ama bunların ikisi de yeşil! Tamam, tamam. Önce yaprağına bakıyorum, sonra ezip kokluyorum. Ağzıma atmıyorum. Atmadım, gerçekten! Haydi, adını söyleyeyim, sen göster.',
+      'But they are both green! All right. First I look at the leaf, then I crush it and smell it. I do not eat it. I really did not! I say the name, you point.'),
+    done: [T('Acı olanı buldum! Dilimle değil, burnumla.', 'I found the bitter one! With my nose, not my tongue.'),
+      T('Şu ot sabah kalkmış bana benziyor, saçı darmadağın.', 'That plant looks like me when I have just got up. Its hair is everywhere.')],
+    up: T('Yarın sabah depoya bak! Bir şey bırakacağım, hepsi yenenlerden.', 'Look in the store tomorrow morning! I will leave you something, and all of it can be eaten.'),
+  },
+  stone: {
+    by: 'player',
+    intro: T('Taşı dizine yasla, parmaklarını kenardan çek. Güçlü vurmak marifet sayılmaz; yerini bulursan çakmaktaşı kendiliğinden açılır. Küçük çıkarsa üzülme, onun da göreceği bir iş var.',
+      'Rest the stone on your knee, fingers off the edge. Hitting hard is nothing to be proud of. Find the right spot and the flint opens by itself. Even a small piece has its work.'),
+    done: [T('Vurdum, oldu! Parmaklarımı da saydım, hepsi burada.', 'I hit it and it worked! I counted my fingers, too. They are all here.'),
+      T('Bu ok ucu değil, biliyorum. Ok ucunun küçük kardeşi.', 'I know this is not an arrowhead. It is an arrowhead\'s little brother.')],
+    up: T('Baksana, kenarından ışık geçiyor! Sana da bir tane yapacağım, en iyisinden.', 'Look, the light comes through the edge! I will make you one as well, the very best.'),
+  },
+};
+
+export const COMMUNITY_TIPS = [
+  T('Burada senden başka on iki kişi yaşıyor. Sohbet, paylaşılan yemek ve yerine getirilen her istek sizi biraz daha yakınlaştırır.',
+    'Twelve people live here besides you. Talk, shared food and every request you fulfil bring you a little closer.'),
+  T('Değiş tokuşta fiyat yok, gönül var. Karşındakinin sevdiği şeyi getirirsen daha kolay razı olur. Cömertliğin de unutulmaz.',
+    'An exchange has no price, only willingness. Bring what the other person likes and they agree more easily. Generosity is remembered.'),
+  T('İstekler sonsuza kadar beklemez. Yola çıkmadan topluluk sayfasına bak; kimin neye ihtiyacı olduğunu orada görürsün.',
+    'Requests do not wait for ever. Before you set out, look at the community page to see who needs what.'),
+  T('Seni tanıyan yetişkinlerden iş rica edebilirsin. İşi elinden gelen daha çok getirir. Av, deri ve dikilitaş için daha yakın olmanız gerekir.',
+    'You can ask adults who know you to take on work. Someone with the knack brings back more. Hunting, hides and the pillar call for a closer bond.'),
+  T('Lilu\'ya da Beno\'ya da günde bir ders verebilirsin: iz, bitki ya da taş. Öğrendikçe sana yardım etmeye başlarlar.',
+    'You can give Lilu and Beno one lesson each per day: tracks, plants or stone. As they learn, they begin to help you.'),
+  T('Uyuyan, fırtınadan kaçan ya da yırtıcı kollayan kimse değiş tokuşa oturmaz. Herkesin elindekiler her sabah tazelenir, yarın yine uğra.',
+    'Nobody sits down to swap while asleep, sheltering from a storm or watching for a predator. What people have to offer is renewed every morning, so call again.'),
+];

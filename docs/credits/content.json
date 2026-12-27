@@ -1,0 +1,6 @@
+[
+  {"title": "Game texts, five campfire tales, villager lines", "author": "own work", "url": "", "licence": "own work", "used": "Everything in src/data/content.js was written for this game. Facts are paraphrased from the sources listed in SOURCES and docs/ARASTIRMA.md; no sentences were copied."},
+  {"title": "Taş Tepeler ve Göbeklitepe'de günlük hayat nasıldı?", "author": "project owner", "url": "", "licence": "owner's text, not part of this repository", "used": "Structure of the day, foods, materials and themes. Corrections are listed in docs/ARASTIRMA.md."},
+  {"title": "v0.3 texts: skills, house, snares, drive hunt, own drawing", "author": "own work", "url": "", "licence": "own work", "used": "src/data/craft_texts.js and the v0.3 cards, tasks, tips and advice in src/data/content.js. Facts are paraphrased from the pages linked in docs/ARASTIRMA.md, section 8; no sentences were copied."},
+  {"title": "v0.4 texts: three places, the road, eighteen residents, companions, guests, three rites, the tale of the leopard man", "author": "own work", "url": "", "licence": "own work", "used": "src/data/network_texts.js and the v0.4 cards and tasks in src/data/content.js. All names, conversations and the tale were written for this game. Facts are paraphrased from the pages linked in docs/ARASTIRMA.md, section 9; no sentences were copied."}
+]
