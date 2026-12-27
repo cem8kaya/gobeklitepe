@@ -2,7 +2,7 @@
 
 MÖ 9500 dolaylarında, Göbeklitepe benzeri bir yerleşimde geçen üç boyutlu hayatta kalma ve günlük yaşam oyunu. Tarayıcıda çalışır, Türkçe ve İngilizcedir. Müzik yoktur, yalnızca doğanın ve el işinin sesi duyulur.
 
-Sürüm: **v0.5.1**. [English below](#english).
+Sürüm: **v0.5.2**. [English below](#english).
 
 Bir mevsim seçerek başlarsın; altı günde bir mevsim döner. Yaz, sonbahar, kış ve ilkbahar aynı yaşamda birbirini izler, yıl tamamlanınca yaşam öğrettiğin çocuklardan biriyle sürebilir.
 
@@ -41,7 +41,7 @@ npm run play      # kısa deneme: başlat, yürü, topla, avlan, kaydet
 | G | rehberde adımı atla |
 | H, Esc | yardım, mola |
 
-Telefonda ekrandaki denetimler kullanılır.
+Telefonda ve tablette ekrandaki denetimler kullanılır. Geri kaydırmak önce açık sayfayı kapatır, sonra molayı açar.
 
 ## Klasörler
 

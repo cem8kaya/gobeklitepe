@@ -201,6 +201,7 @@ function hotkeys() {
 function block(x, y, z) { const A = G.ctx.colliders; if (!camO.inside) for (const h of G.arch.houses) { const d = Math.hypot(x - h.x, z - h.z), R = h.r + 1.1; if (d < R && y < (h.y ?? 0) + 1.5 + (1 - d / R) * 2.6) return true; } for (let i = 0; i < A.length; i++) { const c = A[i]; if (c.off || !c.top || y >= c.top) continue; if (c.type === 'box') { const co = Math.cos(c.rot || 0), si = Math.sin(c.rot || 0), dx = x - c.x, dz = z - c.z; if (Math.abs(dx * co + dz * si) < c.hx + 0.12 && Math.abs(-dx * si + dz * co) < c.hz + 0.12) return true; continue; } if (c.type !== 'ring') continue; const d = Math.hypot(x - c.x, z - c.z); if (d > c.r0 - 0.15 && d < c.r1 + 0.15 && y < c.top) { if (c.gapHalf) { const ux = Math.cos(c.gap), uz = Math.sin(c.gap), dx = x - c.x, dz = z - c.z; if (dx * ux + dz * uz > 0 && Math.abs(-dx * uz + dz * ux) < c.gapHalf) continue; } return true; } } return false; }
 
 // ---------------------------------------------------------------- loop
+let backArmed = false; // one entry of our own in the history while the game is played
 let behind = 0, ft = 0.016; // frames since a hand-skill game opened, smoothed frame time
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (!world || G.mode === 'load' || G.mode === 'boot') return; if (G.mode === 'travel') { step(Math.min(raw, 0.05), false); return; } // the journey screen covers everything
@@ -212,7 +213,7 @@ function step(dt, draw = true) {
   renderer.info.reset(); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shadowEvery < 2 || frames % shadowEvery === 0 || (world.young = (world.young ?? 6) - 1) > 0;
   const w = world, { ctx } = w, e = ctx.env, playing = G.mode === 'play', ui = G.ui, paused = playing && (ui.paused || G.pausedBy === 'end' || document.hidden);
   for (let i = G.timers.length - 1; i >= 0; i--) { const t = G.timers[i]; t.t -= dt; if (t.t <= 0) { G.timers.splice(i, 1); t.r(); } }
-  input.touch = ui.touch || null; const active = playing && !ui.blocking && G.pausedBy !== 'end'; if (input.enabled !== active) { input.setEnabled(active); if (!active) input.unlock(); } input.read(inp);
+  input.touch = ui.touch || null; const active = playing && !ui.blocking && G.pausedBy !== 'end'; if (active && !backArmed) { backArmed = true; try { history.pushState({ play: 1 }, ''); } catch { /* not allowed here */ } } if (input.enabled !== active) { input.setEnabled(active); if (!active) input.unlock(); } input.read(inp);
   if (playing && !paused) {
     const s = G.game.state, p = ctx.playerPos; hotkeys(); envT -= dt; if (envT <= 0) { envT = 0.25; act.heat = w.fires.nearestHeat(p.x, p.z); act.shelter = w.arch.shelterAt(p.x, p.z); treeShade = w.flora.shadeAt ? w.flora.shadeAt(p.x, p.z) : 0; act.shade = Math.max(w.arch.shadeAt(p.x, p.z), treeShade); ctx.playerState.nearFire = act.heat > 0.12; ctx.playerState.torch = s.hand === 'torch'; updateFires(); syncGear(); w.precip.setShelter?.(act.shelter); if ((ctick = !ctick)) communityTick(); }
     act.moving = w.player.mode === 'crouch' ? 'sneak' : w.player.speed < 0.2 ? 'idle' : w.player.mode; act.working = !!w.player.busy && !['sit', 'talk', 'sleep'].includes(w.player.busy); act.inWater = clamp(w.player.depth / 1.1); const slowT = ui.blocking || busyHands() ? 0.35 : 1; G.game.tick(dt * slowT, act); copyEnv(dt);
@@ -264,7 +265,9 @@ async function main() {
     sleep: (h) => G.actions.sleep(h), setMotif: (m) => { G.game.setMotif(m); G.arch.playerPillar.setMotif(m); }, resume: () => ui.close(), save: () => { G.saveNow(); ui.toast({ ...T('Kaydedildi.', 'Saved.'), kind: 'info' }); }, title: async () => { G.saveNow(); await ui.fade(1, 0.6); toTitle(); await ui.fade(0, 1); },
     setVolume: (v) => { settings.volume = v; G.audio?.setVolume(v); persist(); }, setQuality: (q) => { settings.quality = q; persist(); }, setLang: (l) => { settings.lang = l; if (world) world.ctx.lang = l; persist(); }, sound: (name, o) => G.audio?.play(name, o || G.player?.pos || {}),
   };
-  addEventListener('resize', () => world && setSize()); document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.rites?.active) G.saveNow(); });
+  addEventListener('resize', () => world && setSize()); const keep = () => { if (G.mode === 'play' && !G.rites?.active) G.saveNow(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); }); addEventListener('pagehide', keep);
+  /* a swipe from the edge of the screen or the back button: first it closes what is open or stops the game, only then does it leave the page */
+  addEventListener('popstate', () => { backArmed = false; if (G.mode !== 'play') return; keep(); if (ui.panels.name) ui.close(); else if (!ui.blocking) ui.open('pause'); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('Grafik bağlantısı koptu. Sayfayı yenile.<br>Graphics context lost. Please reload.'); });
   boot.style.opacity = 0; setTimeout(() => (boot.style.display = 'none'), 700); ui.loading(0, T('Taşlar uyanıyor…', 'The stones awaken…')); const sv = store.get('save'); await buildWorld(sv?.season || 'spring', settings.quality, (p) => ui.loading(p, T('Taşlar uyanıyor…', 'The stones awaken…')), 'home', heirIn(sv)); ui.loading(1); G.mode = 'title'; titleCam(); ui.showTitle({ canContinue: !!sv }); last = performance.now(); requestAnimationFrame(frame);
 }

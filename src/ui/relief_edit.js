@@ -4,6 +4,7 @@ import { cleanDesign, DESIGN_H as DH, DESIGN_MAX, DESIGN_POINTS, DESIGN_W as DW 
 import { MOTIFS } from '../arch/motifs.js';
 import { clamp, ground, h, sign } from './dom.js';
 import { expand, FACE, FACE_ITEMS, FACE_POINTS, faceLearned } from './face_stamp.js';
+import { still } from './guard.js';
 import { designLoad } from './hands.js';
 import { motifSign, reliefFace } from './relief_draw.js';
 import { maskOf, PIG, pigment, rub, url } from './stone.js';
@@ -54,7 +55,7 @@ export function reliefEditor(ui, { design } = {}) {
     function live() { raf = 0; if (!cur) return; const L = Array.isArray(cur) ? (sym ? [cur, flipIt(cur)] : [cur]) : recs.filter((x) => x.id === sel || x.id === rec(sel)?.mate).map((x) => x.it); const B = dirty.splice(0), fresh = Array.isArray(cur) ? (cur.length - (mode?.n || 0)) / 2 + 5 : 0; if (mode && fresh) mode.n = cur.length; L.forEach((it) => { const b = boxOf(it, Math.ceil(fresh)); B.push(b); if (!Array.isArray(cur)) dirty.push(b); }); F.live(L.flatMap(expand), B); over(); }
     const ask = () => { if (!raf) raf = requestAnimationFrame(live); };
     // ---- pointer: one at a time, resting palms are ignored
-    face.addEventListener('pointerdown', (e) => {
+    still(face, true); face.addEventListener('pointerdown', (e) => {
       if (e.button || pid != null) return; if (e.pointerType === 'pen') pen = true; if (e.pointerType === 'touch' && (pen || Math.max(e.width || 0, e.height || 0) > 64)) return; e.preventDefault(); face.focus({ preventScroll: true }); pid = e.pointerId; try { face.setPointerCapture(pid); } catch { /* synthetic */ } const [x, y] = at(e), P = [r1(clamp(x, 0, DW)), r1(clamp(y, 0, DH))]; note = ''; hover = null;
       if (tool === 's') { const r = rec(sel); if (r) { const [hx, hy] = handle(r.it); if (Math.hypot(hx - x, hy - y) * s < 24) { mode = { k: 'turn', r0: Math.hypot(x - r.it[2], y - r.it[3]) || 1, a0: Math.atan2(y - r.it[3], x - r.it[2]), it: r.it }; return hold(); } }
         const hit = [...recs].reverse().find((q) => q.it[0] === 's' && Math.hypot(q.it[2] - x, q.it[3] - y) < Math.max(q.it[4] * .46, 18 / s)); if (hit) { sel = hit.id; mode = { k: 'move', dx: hit.it[2] - x, dy: hit.it[3] - y }; sync(); return hold(); } if (fullFig()) { note = t('r_full'); sync(); return end(); } past.push(recs); future = []; const n = withMate(['s', fig, P[0], P[1], 44, 0, 0]); recs = [...recs, ...n]; changed = true; sel = n[0].id; mode = { k: 'move', dx: 0, dy: 0, fresh: true }; snd('stone'); sync(); return hold(); }
