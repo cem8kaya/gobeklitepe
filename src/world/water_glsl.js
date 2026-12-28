@@ -289,7 +289,15 @@ void main(){
 
   // ------------------------------------------------ sun, moon
   float clear = 1.0 - 0.9*uWx.y*uWx.y;
-  vec3 gl = sun*min(glitter(uSunDir, V, sl, var), 9.0)*smoothstep(0.0, 0.05, uSunDir.y);
+  // seen from nearby the sun is not one soft patch but many small mirrors: spread part of the roughness out as ripples of a hand's width, each sharp in itself
+  float near = smoothstep(46.0, 14.0, dist)*(1.0 - ice), gs = glitter(uSunDir, V, sl, var);
+  if (near > 0.0) {
+    float fine = smoothstep(16.0, 5.0, dist);
+    vec2 r1 = p*6.1 + vec2(0.75, -0.52)*uTime, r2 = mat2(0.80, 0.60, -0.60, 0.80)*p*15.3 - vec2(0.62, 0.91)*uTime, r3 = mat2(0.28, 0.96, -0.96, 0.28)*p*33.0 + vec2(1.3, 0.8)*uTime;
+    vec2 rip = (vec2(vnoise(r1), vnoise(r1 + 37.0)) - 0.5)*1.9 + (vec2(vnoise(r2), vnoise(r2 + 71.0)) - 0.5)*2.3 + (vec2(vnoise(r3), vnoise(r3 + 13.0)) - 0.5)*1.8*fine;
+    gs = mix(gs, gs*0.05 + 0.9*glitter(uSunDir, V, sl + rip*sg*1.25, var*0.10), near);
+  }
+  vec3 gl = sun*min(gs, 9.0)*smoothstep(0.0, 0.05, uSunDir.y);
   gl += moon*min(glitter(uMoonDir, V, sl, var), 12.0)*1.6;
   col += gl*clear*(1.0 - 0.55*ice);
 

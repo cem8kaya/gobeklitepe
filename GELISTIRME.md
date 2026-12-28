@@ -1,6 +1,6 @@
 # Gobeklitepe - Anadolu: sürüm geçmişi ve geliştirme planı
 
-Şu anki sürüm: **v0.5.2 Dokunuş** (27 Aralık 2026). Sıradaki: **v1.0 Cila**.
+Şu anki sürüm: **v0.9 Cila** (28 Aralık 2026). Sıradaki: **v1.0**.
 
 Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde güncellenir: biten iş plandan geçmişe taşınır. Kurulum ve tuşlar için [README.md](README.md), arkeolojik kaynaklar için [docs/ARASTIRMA.md](docs/ARASTIRMA.md). An English version follows [below](#english).
 
@@ -14,7 +14,8 @@ Bu dosya oyunun nereden gelip nereye gittiğini anlatır. Her yeni sürümde gü
 | v0.5 | 27.12.2026 | Yılın çarkı | bitti |
 | v0.5.1 | 27.12.2026 | İlk adımlar | bitti |
 | v0.5.2 | 27.12.2026 | Dokunuş | bitti |
-| v1.0 | | Cila | planlandı |
+| v0.9 | 28.12.2026 | Cila | bitti |
+| v1.0 | | Oyuncularla son ayar | planlandı |
 
 ## Değişmeyen ilkeler
 
@@ -108,37 +109,50 @@ Bir iPad denemesinden gelen geri bildirim: el işaretine basılı tutunca taray�
 
 292 otomatik testin hepsi geçti. Yeni `tools/plays/touch.mjs` ekranın her noktasında parmağın altına bakar ve gerçek dokunuşlarla oynar.
 
+### v0.9 Cila (28.12.2026)
+
+v1.0 planının masa başında bitirilebilen bölümü. Kalanı gerçek cihaz, gerçek kulak ve gerçek oyuncu istiyor.
+
+- **Her kuşağın kendi taşı.** Dikilen taş, kabartmasıyla halkada kalır. Yanındaki yaşlı bir taş yerini boşaltır, yeni kuşak kendi taşını oraya getirir. Yarım kalan taş mirasçıyı bekler. Taşa dokununca onu kimin diktiğini öğrenirsin.
+- **Köy yaş alır.** Yetişkinlerin saçına ak düşer, yaşlılar ağarır. İki üç kuşakta bir, birinin işini yeni adı ve yüzüyle bir başkası sürdürür. Komşu tepelerde şimdilik yalnızca saçlar ağarıyor.
+- **Erişilebilirlik sayfası** mola ekranında ve başlıkta: yazı boyutu, yüksek karşıtlık, az hareket, zamanlama yardımı, basılı tutmak yerine bir kez basma ve tuş değiştirme.
+- **Akıcılık ölçümü** mola ekranında. On saniyede köyü, büyük yapıyı ve ovayı ölçer, görüntü ayarı için öğüt verir, sonucu kopyalatır. Sonuç cihazdan çıkmaz.
+- **Tanıtım sayfası** Türkçe ve İngilizce, oyunun yanında `tanitim/` adresinde.
+
+**Düzeltilen hatalar:** öğle vakti suya dik bakınca görünen düz beyaz leke küçük parıltılara dönüştü. Sayburç'ta rampa duvarlarının uçlarındaki koyu kıymıklar gitti, üst taşlar eğimi izliyor.
+
+310 otomatik testin hepsi geçti. v0.1 ve sonrasının kayıtları açılır. v0.5'te ikinci kuşağa geçmiş bir kayıtta önceki taş halkadaki yerini alır.
+
 ## Bilinen eksikler
 
-- [ ] Oyun gerçek bir iPad'de açılıyor ve oynanıyor, ama telefonlarda ve ekran kartlarında düzenli denenmedi. Otomatik denemeler ekran kartı olmayan bir makinede ve yalnızca Chromium ile yapılıyor; iOS'un uzun basış menüsü orada taklit edilemiyor.
+- [ ] Oyun gerçek bir iPad'de açılıyor ve oynanıyor, ama telefonlarda ve ekran kartlarında düzenli denenmedi. Bunun için mola ekranında "Akıcılığı ölç" var. Otomatik denemeler ekran kartı olmayan bir makinede ve yalnızca Chromium ile yapılıyor; iOS'un uzun basış menüsü orada taklit edilemiyor.
 - [ ] Sesler kodla üretildi ve ölçüldü, ama kimse kulakla dinleyip dengelemedi.
 - [ ] Mini oyunların, sürek avının ve yolculuğun zorluğu yalnızca otomatik denemelerle ayarlandı.
-- [ ] Sayburç'ta bazı duvar uçlarında ince koyu çizgiler görünebiliyor.
-- [ ] Kuşak geçince köyün yetişkinleri ve yaşlıları aynı kalıyor, sekiz kış onlara işlemiyor. Dikilen taş da yerinde durduğu için yeni kuşağın yeni bir dikilitaşı yok.
+- [ ] Kuşaklar geçince komşu tepelerin sakinleri yalnızca ağarıyor, yerlerine yenileri gelmiyor.
+- [ ] Yaşlı bir taşın yerini yenisine bırakması canlandırmadır, kazıdan bir karşılığı bulunamadı (bkz. araştırma notu, 11).
 - [ ] Bir yılın dengesi yalnızca botlarla ölçüldü: dikkatli bot çoğunlukla bir sonraki yılı görüyor, dikkatsiz olan çoğunlukla kışı çıkaramıyor. Altı günlük mevsimin gerçek oyuncuya uzun mu kısa mı geldiği bilinmiyor.
 - [ ] v0.5'in bilgi taşlarındaki kaynak sayfaları açılamadı, arama sonuçlarındaki özetlerden yazıldı (bkz. araştırma notu, 10).
-- [ ] Öğle vakti suya tepeden dik bakınca güneşin yansıması düz beyaz bir leke gibi görünüyor.
 - [ ] Yıldız tablosunun ticari kullanımı kesin değil (bkz. README, Lisans).
 
 ## Geliştirme planı
 
 Aşağıdaki maddeler taslaktır. Bir sürüme başlarken kapsam kesinleşir, oynarken çıkan geri bildirim öne alınır.
 
-### v1.0 Cila
+### v1.0 Oyuncularla son ayar
 
-- [ ] Farklı ekran kartlarında ve telefonlarda başarım ölçümü ve iyileştirme.
+Bu maddelerin hepsi oyunun dışından bir şey istiyor.
+
+- [ ] Farklı ekran kartlarında ve telefonlarda ölçüm (mola, "Akıcılığı ölç") ve sonuca göre iyileştirme.
 - [ ] Seslerin dinlenerek dengelenmesi.
 - [ ] Gerçek oyuncularla zorluk ve denge ayarı.
-- [ ] Erişilebilirlik: yazı boyutu, karşıtlık, tuş değiştirme, zamanlama yardımı.
-- [ ] Kişisel site için açılış sayfası.
-- [ ] Projenin kendi kodu için lisans seçimi ve `LICENSE` dosyası.
-- [ ] Yeni kuşağa yeni bir dikilitaş; köylülerin de yaş alması.
+- [ ] Projenin kendi kodu için lisans seçimi ve `LICENSE` dosyası. Karar proje sahibinin.
+- [ ] v0.5 bilgi taşlarının kaynak sayfalarıyla karşılaştırılması.
 
 ---
 
 ## English
 
-Current version: **v0.5.2 Touch** (27 December 2026). Next: **v1.0 Polish**. Progress is tracked with the check boxes in the Turkish part above.
+Current version: **v0.9 Polish** (28 December 2026). Next: **v1.0**. Progress is tracked with the check boxes in the Turkish part above.
 
 **Principles.** The game grew out of an article on daily life in Taş Tepeler and is set around 9500 BCE: no pottery, metal, wheel, writing, money, kings or priestly class. There is no music, only the sounds of nature, stone, wood, fire and bodies. All images and sounds are made in code, and the result is one HTML file that needs no network. Knowledge cards say what is certain, what is debated and what is reconstruction. The game is non-commercial, but only openly licensed code goes in.
 
@@ -160,12 +174,14 @@ Current version: **v0.5.2 Touch** (27 December 2026). Next: **v1.0 Polish**. Pro
 
 **v0.5.2 Touch (27.12.2026).** On an iPad, holding the hand sign opened the browser's "save image" menu and broke off the work. Nothing a browser could take for a picture lies under the finger any more, and its menu, text selection, magnifier, pinch zoom and dragging are off inside the game, also in the hand-skill games, the relief editor, on journeys and while goods are held in an exchange. A call or another app no longer leaves a button pressed. Swiping back first closes what is open, then pauses, and only then leaves the page; the game is saved on the way out. The guide's card no longer fills the width of an upright tablet. All 292 automated tests pass.
 
+**v0.9 Polish (28.12.2026).** The part of the v1.0 plan that can be finished at a desk. Every generation leaves the stone it raised in the ring, an aged one beside it makes room, and the heir brings a stone of their own; an unfinished one waits. Villagers go grey, and every two or three generations somebody with a new name and face takes over a trade. An accessibility page (pause and title) sets the size of the words, contrast, motion, help with timing, pressing once instead of holding, and the keys. The pause screen can measure the frame rate and copy the result; nothing leaves the device. A page in Turkish and English introduces the game at `tanitim/`. Fixed: the flat white patch of the noon sun on water, and dark slivers at the ends of the ramp walls in Sayburç. All 310 automated tests pass and older saves load.
+
 ### Known gaps
 
-Runs on a real iPad, but not yet tried systematically on phones and graphics cards; the automated runs use Chromium only and cannot imitate the long-press menu of iOS; sounds never balanced by ear; difficulty tuned by automated runs only; thin dark lines at some wall ends in Sayburç; after a change of generation the adults and elders of the village have not aged, and the new generation has no new pillar to raise; the balance of a whole year was measured with bots only; the source pages behind the new knowledge stones could not be opened and were read through search summaries; looking straight down at water at noon, the sun's reflection is a flat white patch; commercial use of the star table is not certain.
+Runs on a real iPad, but not yet tried systematically on phones and graphics cards; the automated runs use Chromium only and cannot imitate the long-press menu of iOS; sounds never balanced by ear; difficulty tuned by automated runs only; people of the other hills only go grey and are not followed by others; that an old stone makes room for a new one is a reconstruction for which no excavation was found; the balance of a whole year was measured with bots only; the source pages behind the new knowledge stones could not be opened and were read through search summaries; commercial use of the star table is not certain.
 
 ### Plan
 
 Drafts; the scope is settled when work on a version begins.
 
-**v1.0 Polish.** Performance on real devices, sound balanced by ear, difficulty tuned with real players, accessibility, a landing page for the personal site, a licence for the project's own code, a new pillar for a new generation, and villagers who grow older.
+**v1.0.** Everything left asks for something from outside: measurements on real devices, sound balanced by ear, difficulty tuned with real players, a licence for the project's own code (the owner's decision), and the knowledge stones of v0.5 checked against their source pages.

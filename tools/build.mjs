@@ -6,3 +6,5 @@ const r = await build({ entryPoints: [path.join(root, 'src/main.js')], bundle: t
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const html = fs.readFileSync(path.join(root, 'src/index.template.html'), 'utf8').replace('__NOTICES__', () => fs.readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8').replace(/<(?=\/?script|!--)/gi, '&lt;')).replace('/*__BUNDLE__*/', () => js);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true }); fs.writeFileSync(path.join(root, 'dist/index.html'), html); console.log('dist/index.html', (html.length / 1024).toFixed(0) + ' KB');
+// the page that introduces the game: dist/tanitim/, plain files beside it
+const site = path.join(root, 'site'), out = path.join(root, 'dist/tanitim'); fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(site, out, { recursive: true }); for (const f of ['faculty-glyphic-latin.woff2', 'faculty-glyphic-latin-ext.woff2']) fs.copyFileSync(path.join(root, 'src/ui/fonts', f), path.join(out, f)); console.log('dist/tanitim/');

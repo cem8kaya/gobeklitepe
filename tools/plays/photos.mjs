@@ -1,0 +1,14 @@
+// Pictures for the page that introduces the game (site/). SET=home|winter|karahan node tools/play.mjs tools/plays/photos.mjs --q high --w 1280 --h 720 -> shots/play/p_*.jpg
+export default async ({ page, shot, ev, sleep }) => {
+  page.setDefaultTimeout(90000); const set = process.env.SET || 'home', Q = process.env.Q || 'high'; await page.waitForFunction(() => window.GT?.world && GT.G.mode === 'title', null, { timeout: 180000 });
+  await ev(([set, Q]) => { window.requestAnimationFrame = () => 0; GT.begin({ season: set === 'winter' ? 'winter' : 'spring', intro: false, quality: Q, ...(set === 'karahan' && { save: { site: 'karahantepe', season: 'spring' } }) }); }, [set, Q]); for (let i = 0; i < 900 && (await ev(() => GT.G.mode)) !== 'play'; i++) await sleep(150); await sleep(2200);
+  const at = (hour, sec = 0.8) => ev(([hour, sec]) => { GT.G.game.state.hour = hour; GT.G.ctx.env._jump = true; document.getElementById('ui').style.opacity = 0; const w = GT.G.game.state.weather; Object.assign(w, { rain: 0, storm: 0, snowfall: 0, mist: 0.05, cloud: 0.3 }); GT.sim(sec, 0.1); }, [hour, sec]);
+  /** c, t = [x, height above the ground, z] */
+  const see = async (n, c, t, f = 50) => { await ev(([c, t, f]) => { const m = GT.world.camera, h = GT.world.ctx.heightAt; m.position.set(c[0], h(c[0], c[2]) + c[1], c[2]); m.lookAt(t[0], h(t[0], t[2]) + t[1], t[2]); m.fov = f; m.updateProjectionMatrix(); m.updateMatrixWorld(); for (let i = 0; i < 2; i++) GT.world.post.render(0.016); }, [c, t, f]); await shot('p_' + n); };
+  if (set === 'home') {
+    const E = await ev(() => { const E = GT.LAYOUT.ENCLOSURE; GT.G.player.teleport(E.x - 3.2, E.z + 4.6, 2.6); GT.G.people.setGathering('dance', { x: E.x, z: E.z, r: 5.2 }); return [E.x, E.z]; }); await at(17.4, 14); await see('ring', [E[0] - 5.6, 1.7, E[1] + 6.4], [E[0] + 1.2, 2.5, E[1] - 2.0], 58);
+    await ev(() => { GT.G.people.setGathering(null); const H = GT.LAYOUT.HEARTH; GT.G.game.state.hearth.lit = true; GT.G.game.state.hearth.fuel = 0.9; GT.G.player.teleport(H.x + 2.6, H.z + 1.4, -1.9); GT.G.people.setGathering('story', { x: H.x, z: H.z }); }); await at(19.4, 16); const H = await ev(() => [GT.LAYOUT.HEARTH.x, GT.LAYOUT.HEARTH.z]); await see('fire', [H[0] + 6.8, 1.9, H[1] + 5.2], [H[0] - 0.4, 0.9, H[1] - 0.2], 46);
+    await ev(() => GT.G.people.setGathering(null)); await at(9.4, 4); await see('land', [-62, 13, 52], [14, 1, -8], 46);
+  } else if (set === 'winter') { await at(8.6, 5); await see('winter', [-2, 2.4, 47], [2, 1.8, 16], 52); }
+  else { await at(16.6, 4); const K = await ev(() => ({ E: [GT.LAYOUT.ENCLOSURE.x, GT.LAYOUT.ENCLOSURE.z], K: [GT.LAYOUT.KARAHAN.x, GT.LAYOUT.KARAHAN.z] })); await see('karahan', [K.K[0] - 2.6, 1.7, K.K[1] + 1.6], [K.K[0] + 1.6, 1.1, K.K[1] - 0.8], 66); await see('karahan2', [K.E[0] - 4.8, 1.9, K.E[1] + 6.0], [K.E[0] + 1, 2.2, K.E[1] - 2], 58); }
+};

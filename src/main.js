@@ -33,6 +33,7 @@ import { createGame } from './game/index.js';
 import { createUI } from './ui/ui.js';
 import { S as UI_S } from './ui/strings.js';
 import { access } from './ui/access.js';
+import { advise, gpuName, measure } from './core/measure.js';
 import { freeSocket } from './data/kin.js';
 import { stonesOf } from './game/year.js';
 import { SEASON_TEXT, INTRO, ENDINGS, PHASE_TEXT, KNOWLEDGE, SKILL_TEXT } from './data/content.js';
@@ -204,10 +205,20 @@ function hotkeys() {
 function block(x, y, z) { const A = G.ctx.colliders; if (!camO.inside) for (const h of G.arch.houses) { const d = Math.hypot(x - h.x, z - h.z), R = h.r + 1.1; if (d < R && y < (h.y ?? 0) + 1.5 + (1 - d / R) * 2.6) return true; } for (let i = 0; i < A.length; i++) { const c = A[i]; if (c.off || !c.top || y >= c.top) continue; if (c.type === 'box') { const co = Math.cos(c.rot || 0), si = Math.sin(c.rot || 0), dx = x - c.x, dz = z - c.z; if (Math.abs(dx * co + dz * si) < c.hx + 0.12 && Math.abs(-dx * si + dz * co) < c.hz + 0.12) return true; continue; } if (c.type !== 'ring') continue; const d = Math.hypot(x - c.x, z - c.z); if (d > c.r0 - 0.15 && d < c.r1 + 0.15 && y < c.top) { if (c.gapHalf) { const ux = Math.cos(c.gap), uz = Math.sin(c.gap), dx = x - c.x, dz = z - c.z; if (dx * ux + dz * uz > 0 && Math.abs(-dx * uz + dz * ux) < c.gapHalf) continue; } return true; } } return false; }
 
 // ---------------------------------------------------------------- loop
+let probe = null; // listens to the time of every frame while the game is measured
+async function measureHere() {
+  if (G.acting || G.mode !== 'play' || G.rites?.active) return; G.acting = true; const t = (k, o = {}) => { const r = { tr: UI_S[k][0], en: UI_S[k][1] }; for (const n in o) for (const l of ['tr', 'en']) r[l] = r[l].replace(`{${n}}`, o[n]?.[l] ?? o[n]); return r; };
+  try {
+    G.ui.toast({ ...t('m_wait'), kind: 'info' }); const r = await measure(G, (f) => { probe = f; }, renderer), a = r.all, n = Math.round, say = [...r.views.map(([k, v]) => t('m_line', { w: t('m_' + k), f: n(v.fps), l: n(v.low) })), t('m_long', { ms: n(a.long), n: a.hitches })], tip = t('m_' + advise(a, world.quality, scale));
+    const facts = [`Gobeklitepe v${__VERSION__}, ${world.quality}, ${innerWidth}x${innerHeight} x${devicePixelRatio || 1}, ${n(scale * 100)}%`, gpuName(renderer), `${r.calls} draw calls, ${(r.tris / 1e6).toFixed(2)}M triangles`], join = (l) => say.map((x) => x[l]).join('\n\n') + '\n\n' + tip[l];
+    const i = await G.ui.dialog({ name: t('m_title'), text: { tr: join('tr'), en: join('en'), sub: { tr: facts.join('. '), en: facts.join('. ') } }, choices: [t('m_copy'), T('Tamam', 'All right')] });
+    if (i === 0) { let ok = false; try { await navigator.clipboard.writeText([...facts, ...say.map((x) => x[settings.lang] || x.tr)].join('\n')); ok = true; } catch { /* not allowed */ } G.ui.toast({ ...t(ok ? 'm_copied' : 'm_nocopy'), kind: 'info' }); }
+  } catch (e) { console.error('measure', e); } finally { probe = null; G.acting = false; }
+}
 let backArmed = false; // one entry of our own in the history while the game is played
 let behind = 0, ft = 0.016; // frames since a hand-skill game opened, smoothed frame time
 function frame(now) {
-  requestAnimationFrame(frame); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (!world || G.mode === 'load' || G.mode === 'boot') return; if (G.mode === 'travel') { step(Math.min(raw, 0.05), false); return; } // the journey screen covers everything
+  requestAnimationFrame(frame); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); probe?.((now - last) / 1000 || 0.016); last = now; if (!world || G.mode === 'load' || G.mode === 'boot') return; if (G.mode === 'travel') { step(Math.min(raw, 0.05), false); return; } // the journey screen covers everything
   // behind a hand-skill game the scene is dim and still: draw it seldom, so that the timing of the game stays even on a slow card
   if (ui.mini && !ui.mini.story) { step(Math.min(raw, 0.05), behind++ % Math.min(24, Math.max(2, Math.round(ft / 0.006))) === 0); return; }
   behind = 0; ft += (raw - ft) * 0.05; step(Math.min(raw, 0.05)); adapt(raw);
@@ -265,7 +276,7 @@ async function main() {
     teach: (npc, lesson) => G.actions.teach(npc, lesson),
     async craft(id, q) { const spot = G.stationSpot, r = G.game.craft(id, q); if (r?.ok) { G.ctx.env._jump = true; G.ui.toast({ ...G.actions.gotText(r.got), kind: 'item' }); if (id === 'flatbread' || id === 'porridge') G.actions.learn('bread'); if (id === 'brew') G.actions.learn('brew'); if (id === 'beads') G.actions.learn('beads'); } else R(r); return r; },
     eat: (id) => { const r = R(G.game.eat(id)); if (r?.ok !== false) G.audio.play(id === 'waterskin' ? 'drink' : 'eat', G.player.pos); return r; }, equip: (id) => R(G.game.equip(G.game.state.hand === id ? null : id)), wear: (id) => { const r = R(G.game.wearToggle(id)); G.audio.play('cloth', G.player.pos); return r; }, drop: (id, n) => R(G.game.drop(id, n || 1)), store: (id, n) => R(G.game.store(id, n || 1)), take: (id, n) => R(G.game.take(id, n || 1)),
-    sleep: (h) => G.actions.sleep(h), setMotif: (m) => { G.game.setMotif(m); G.arch.playerPillar.setMotif(m); }, resume: () => ui.close(), save: () => { G.saveNow(); ui.toast({ ...T('Kaydedildi.', 'Saved.'), kind: 'info' }); }, title: async () => { G.saveNow(); await ui.fade(1, 0.6); toTitle(); await ui.fade(0, 1); },
+    measure: () => measureHere(), sleep: (h) => G.actions.sleep(h), setMotif: (m) => { G.game.setMotif(m); G.arch.playerPillar.setMotif(m); }, resume: () => ui.close(), save: () => { G.saveNow(); ui.toast({ ...T('Kaydedildi.', 'Saved.'), kind: 'info' }); }, title: async () => { G.saveNow(); await ui.fade(1, 0.6); toTitle(); await ui.fade(0, 1); },
     setVolume: (v) => { settings.volume = v; G.audio?.setVolume(v); persist(); }, setQuality: (q) => { settings.quality = q; persist(); }, setLang: (l) => { settings.lang = l; if (world) world.ctx.lang = l; persist(); }, sound: (name, o) => G.audio?.play(name, o || G.player?.pos || {}),
   };
   addEventListener('resize', () => world && setSize()); const keep = () => { if (G.mode === 'play' && !G.rites?.active) G.saveNow(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); }); addEventListener('pagehide', keep);
