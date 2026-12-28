@@ -10,7 +10,7 @@ export class CamRig {
     const crouch = player.mode === 'sneak' || player.mode === 'crouch', headY = player.y + (crouch ? 1.12 : 1.52), k = this.init ? 1 : 1 - Math.exp(-dt * 16);
     this.x = lerp(this.x, player.pos.x, k); this.z = lerp(this.z, player.pos.z, k); this.y = lerp(this.y, headY, this.init ? 1 : 1 - Math.exp(-dt * 9)); this.init = false;
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), bx = Math.sin(this.yaw) * cp, bz = Math.cos(this.yaw) * cp, by = sp, rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
-    if (this.fp) { this.bob += player.speed * dt; const b = Math.sin(this.bob * 3.6) * 0.022 * Math.min(1, player.speed / 2.5); c.position.set(this.x + player.fx * 0.1, this.y + 0.06 + b, this.z + player.fz * 0.1); c.lookAt(c.position.x - bx, c.position.y - by, c.position.z - bz); this._fov(o.aim ? 46 : 66, dt); }
+    if (this.calm) { this.shake = 0; this.bob = 0; } if (this.fp) { if (!this.calm) this.bob += player.speed * dt; const b = Math.sin(this.bob * 3.6) * 0.022 * Math.min(1, player.speed / 2.5); c.position.set(this.x + player.fx * 0.1, this.y + 0.06 + b, this.z + player.fz * 0.1); c.lookAt(c.position.x - bx, c.position.y - by, c.position.z - bz); this._fov(o.aim ? 46 : 66, dt); }
     else {
       const want = o.aim ? 2.1 : Math.min(this.dist, o.inside ? 2.6 : 99); this.sh = lerp(this.sh, o.aim ? 0.62 : 0.32, 1 - Math.exp(-dt * 8)); let d = want; const ox = this.x + rx * this.sh, oz = this.z + rz * this.sh, oy = this.y + 0.12;
       for (let i = 1; i <= 10; i++) { const s = want * i / 10; if (oy + by * s < ctx.heightAt(ox + bx * s, oz + bz * s) + 0.28) { d = Math.max(0.7, want * (i - 1) / 10); break; } }

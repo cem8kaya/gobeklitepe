@@ -3,7 +3,7 @@ import { SEASONS } from '../data/seasons.js';
 import { freshCommunity, freshCommunityPriv } from './community.js';
 import { freshSite, freshNetwork, freshNetworkPriv } from './network.js';
 import { freshRoad } from './journey.js';
-import { freshYear, freshYearPriv, adoptYear } from './year.js';
+import { freshYear, freshYearPriv, adoptYear, adoptStone } from './year.js';
 import { SITE_IDS } from '../data/network.js';
 import { SKILLS } from '../data/craftwork.js';
 import { START_HOUR, phaseAt } from './clock.js';
@@ -27,7 +27,7 @@ export function freshState(season, seed) {
     wear: { cloak: false, sandals: false, sunhat: false, necklace: false, shell_necklace: false, ochre: false },
     hearth: { fuel: 0.15, lit: false, ember: 0.5 }, home: { fuel: winter ? 0.25 : 0, lit: false, ember: winter ? 0.4 : 0 },
     trough: 4, storage: { ...STORAGE[season] }, torch: 4,
-    pillar: { stage: 0, progress: 0, motif: null },
+    pillar: { stage: 0, progress: 0, motif: null }, raised: [],   // raised: the stones of earlier generations, see data/kin.js
     rituals: Object.fromEntries(['story', 'ancestors', 'pour', 'feast', 'raising'].map((id) => [id, { lastDay: 0, best: 0, count: 0 }])),
     tasks: [], known: [], buffs: { calm: 0, vision: 0 }, vision: false, winded: false, feels: SEASONS[season].dayTemp,
     community: freshCommunity(seed),
@@ -60,7 +60,7 @@ function fill(target, saved) {
 export function restore(save) {
   const s = clone(save), season = SEASONS[s.season] ? s.season : SEASONS[s.state?.season] ? s.state.season : 'spring', seed = (s.seed ?? s.state?.seed ?? 1) >>> 0;
   const out = { v: +s.v || 1, state: fill(freshState(season, seed), s.state || {}), priv: fill(freshPriv(seed), s.priv || {}) }, at = out.state.site;
-  if (!s.state?.year) adoptYear(out.state, out.priv);
+  if (!s.state?.year) adoptYear(out.state, out.priv); if (!s.state?.raised) adoptStone(out.state);
   // a save made on the way (main writes one just before the first step) starts again from the place of departure
   if (out.state.journey) { out.state.journey = null; out.priv.road = freshRoad(); }
   if (at.id !== 'home' && !SITE_IDS.includes(at.id)) Object.assign(at, freshSite()); if (at.id === 'home') at.companion = null;

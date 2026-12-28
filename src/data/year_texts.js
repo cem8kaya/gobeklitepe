@@ -88,10 +88,29 @@ export const HEIR_TEXT = {
   passed: T('Sekiz kış geçti. {n} artık senin boyunda, aletlerini senin tuttuğun gibi tutuyor.', 'Eight winters have passed. {n} is as tall as you were, and holds your tools the way you held them.'),
   wed: T('{n} bir sonbahar {p} gitti ve orada bir ocak kurdu. İki tepe artık akraba.', 'One autumn {n} went to {p} and made a hearth there. The two hills are kin now.'),
   small: T('Köyde yine iki çocuk koşuyor: {a} ile {b}. Onlara da biri öğretecek.', 'Two children run through the village again, {a} and {b}. Somebody will have to teach them, too.'),
+  gone: T('Ocağın başında eksilenler var: {a}. Onların işini şimdi {b} sürdürüyor. Ötekilerin de saçına ak düştü.', 'Some are missing by the hearth: {a}. Their work is carried on by {b} now. The others have grey in their hair, too.'),
+  goneOne: T('Ocağın başında {a} artık yok. Onun işini şimdi {b} sürdürüyor. Ötekilerin de saçına ak düştü.', '{a} no longer sits by the hearth. The work is carried on by {b} now. The others have grey in their hair, too.'),
+  grey: T('Herkesin saçına biraz daha ak düştü.', 'Everybody has a little more grey in their hair.'),
+  stone: { new: T('Diktiğiniz taş halkada duruyor, artık ona eskilerden biri diyorlar. Yanındaki yaşlı taş çatladı ve yerini boşalttı. Yenisini taş ocağından sen getireceksin.', 'The stone you raised stands in the ring, and people call it one of the old ones now. The aged stone beside it cracked and made room. You will bring the new one from the quarry.'),
+    left: T('Yarım kalan taş hâlâ bekliyor. Onu bitirmek sana düştü.', 'The unfinished stone is still waiting. It falls to you to finish it.'),
+    none: T('Halkadaki boş yer hâlâ boş. Belki o taşı sen dikersin.', 'The empty place in the ring is still empty. Perhaps you will be the one to raise that stone.') },
+  /** touching a stone of an earlier generation */
+  raised: { first: T('Bu taşı ilk gelen, köyle birlikte dikti.', 'The first to come raised this stone together with the village.'), by: T('Bu taşı {n} ve köy birlikte dikti.', '{n} and the village raised this stone together.') },
   morning: T('Bu sabah közü sen canlandırıyorsun.', 'This morning it is you who wakes the ember.'),
 };
 /** what the children of later generations tell; the first two have their own stories in villager_texts.js */
 export const LATER_ABOUT = {
+  // those who took over the work of somebody who is gone (data/kin.js)
+  v1: [{ tier: 2, text: T('Bu yayı bana benden önceki avcı bıraktı. Kirişi üç kez değişti, ağacı hiç. Ben kaçıncı eliyim, bilmiyorum.', 'The hunter before me left me this bow. The string has been changed three times, the wood never. How many hands had it before mine, I do not know.') }],
+  v2: [{ tier: 2, text: T('İlk ceylanımı kaçırdığımda kimse gülmedi. Meğer herkesinki kaçmış. Bunu bana söylemeleri iki yıl sürdü.', 'When I let my first gazelle get away, nobody laughed. It turned out everybody\'s first got away. It took them two years to tell me.') }],
+  v3: [{ tier: 2, text: T('Bu sepetin dibi benden yaşlı, kenarı benim. Bir gün dibini de ben öreceğim, kenarını başkası.', 'The bottom of this basket is older than I am, the rim is mine. One day I will weave the bottom as well, and the rim will be somebody else\'s.') }],
+  v4: [{ tier: 2, text: T('Hangi mantar yenir, bana iki kişi iki türlü öğretti. İkisi de hâlâ sağ olsaydı sorardım. Şimdilik ikisinin de yeme dediğini yemiyorum.', 'Two people taught me two different things about which mushroom to eat. If either were here, I would ask. For now I leave alone whatever either of them warned me of.') }],
+  v5: [{ tier: 2, text: T('Ustam taşı dinlerdi, ben duymuyorum sandım. Sonra sustuğumu fark ettim. Taş o gün konuştu.', 'My teacher used to listen to the stone, and I thought I could not hear it. Then I noticed I had stopped talking. That was the day it spoke.') }],
+  v6: [{ tier: 2, text: T('Gözüm eskisi kadar keskin değil, ama parmağım yalan söylemez. Kenarı pürüzlü bırakan genci karanlıkta bile bulurum.', 'My eyes are not what they were, but my finger does not lie. I can find the youngster who left a rough edge even in the dark.') }],
+  v7: [{ tier: 2, text: T('Deriyi germeyi öğrenirken kışı üç kez üşüyerek geçirdim. Şimdi kim üşüse önce bana bakıyor, sonra gökyüzüne.', 'While I was learning to stretch a hide I froze through three winters. Now when anyone is cold they look at me first and at the sky second.') }],
+  v8: [{ tier: 2, text: T('Bu öğütme taşının ortası benden önce çukurlaşmış. Avucumu koyunca oturuyor. Kimin avucu bu, diye soruyorum bazen una.', 'The hollow in this grinding stone was there before me. My palm fits into it. Whose palm is this, I sometimes ask the flour.') }],
+  v9: [{ tier: 2, text: T('Hikâyeleri ben uydurmadım, bana emanet edildi. Bir yerini unutursam çocuklar düzeltiyor. Demek emanet onlara geçmiş bile.', 'I did not make up these stories, they were left in my keeping. When I forget a part, the children correct me. So they are keeping them already.') }],
+  v10: [{ tier: 2, text: T('Ateş hiç sönmedi diyorlar. Söndü. Bir gece, bir kez. Komşudan köz getirdim, sabaha kadar kimseye söylemedim. Şimdi sen de biliyorsun.', 'They say this fire has never gone out. It has. One night, once. I fetched an ember from next door and told nobody until morning. Now you know, too.') }],
   v11: [
     { tier: 2, text: T('Oma bana da iki çakıl verdi. Birini saklıyorum, birini kaybettim. Kaybettiğim hangisiydi? İkisi de aynıydı, o zaman kaybolan hangisi? Sen bilir misin?', 'Oma gave me two pebbles as well. I kept one and lost the other. Which one did I lose? They were just the same, so which one is gone? Do you know?') },
     { tier: 3, text: T('Bir zamanlar senin de küçük olduğunu söylediler. Sahi mi? Ben büyüyünce sen gene küçülecek misin? Sıra hep böyle mi dönüyor?', 'They say you were small once, too. Is that true? When I am big, will you be small again? Is that how the turns go?') },

@@ -1,5 +1,6 @@
 // The card of the first steps: one thing at a time, an arrow to where it is done, a bar that fills as it is done. Lives in the HUD, so panels and talks dim it.
 import { HEARTH, SITE, STATIONS } from '../world/layout.js';
+import { keyLabel } from './access.js';
 import { clamp, h, sign } from './dom.js';
 import { createGuide, STEPS } from './guide_data.js';
 import { PIG } from './stone.js';
@@ -22,8 +23,8 @@ export function createGuideCard(ui) {
     const S = G.step, touch = !!ui.touch, key = `${lang.v}|${S?.id}|${touch}|${praise > 0}`; if (key === sig) return; sig = key; if (!S) { show(false); return; } const id = 'gd_' + S.id;
     fill = S.last ? null : h('b'); arrow = h('i.garr', { 'aria-hidden': 'true' }, sign('arrow', 26, WARM, { dry: .1, grow: 1 })); far = h('span.num', { 'aria-hidden': 'true' }); el.setAttribute('aria-label', t('gd_title')); const go = S.last ? 'gd_close' : 'gd_skip';
     el.classList.toggle('ok', praise > 0); el.replaceChildren(...[h('header', h('span', t('gd_title')), h('span.num', t('gd_of', { a: G.index + 1, b: STEPS.length }))), h('h3', sign(praise > 0 ? 'check' : S.sign, 27, WARM, { dry: .15, grow: 1 }), h('span', praise > 0 ? t('gd_done') : t(id))), h('p', t(id + (touch ? '_t' : '_x'))),
-      h('div.grow', touch ? (S.touch ? h('span.gkey', sign(S.touch, 24, BONE, { dry: .1, grow: .6 })) : null) : S.keys.map((k) => h('span.gkey', { cls: k.length > 1 ? 'w' : '' }, k === 'mouse' ? t('gd_mouse') : k)), S.to ? h('span.gto', arrow, far) : null),
-      fill && h('span.groove', fill), h('button.gskip', { onclick: () => api.skip() }, touch ? null : h('kbd', 'G'), t(go))].filter(Boolean));
+      h('div.grow', touch ? (S.touch ? h('span.gkey', sign(S.touch, 24, BONE, { dry: .1, grow: .6 })) : null) : S.keys.map((k) => h('span.gkey', { cls: k.length > 1 ? 'w' : '' }, k === 'mouse' ? t('gd_mouse') : keyLabel(k === 'Shift' ? 'ShiftLeft' : 'Key' + k, lang.v))), S.to ? h('span.gto', arrow, far) : null),
+      fill && h('span.groove', fill), h('button.gskip', { onclick: () => api.skip() }, touch ? null : h('kbd', keyLabel('KeyG', lang.v)), t(go))].filter(Boolean));
   }
   const api = {
     el, get on() { return G.on; }, get step() { return G.step?.id || null; }, get progress() { return G.k; }, /** where the arrow points */ get target() { return at[G.step?.to] || null; },

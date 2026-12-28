@@ -1,4 +1,5 @@
 // Ceremonies: camera, villagers, mini-games and rewards.
+import { pace } from '../ui/access.js';
 import * as THREE from 'three';
 import * as Content from '../data/content.js';
 import { DRIVE } from '../data/craftwork.js';
@@ -30,7 +31,7 @@ export function createRites(G) {
   const ancestors = () => guard('ancestors', async () => {
     const all = ring(), n = Math.min(6, 4 + Math.min(2, G.game.state.rituals?.ancestors?.count || 0)); const idx = all.map((p) => p.i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } R.order = idx.slice(0, n); R.step = 0; R.miss = 0;
     G.people.setGathering('raise', { x: ENCLOSURE.x, z: ENCLOSURE.z, r: 4.6 }); G.cam.cine = { x: ENCLOSURE.x, z: ENCLOSURE.z, r: 6.2, h: 4.4, look: 1.4, speed: 0.1 }; await wait(1500); await show();
-    G.cam.cine = null; G.cam.init = true; R.phase = 'walk'; hud(); await new Promise((r) => { R.resolve = r; R.limit = 100; }); R.phase = null; await finish('ancestors', Math.max(0, 1 - R.miss * 0.18) * (R.step / R.order.length), {});
+    G.cam.cine = null; G.cam.init = true; R.phase = 'walk'; hud(); await new Promise((r) => { R.resolve = r; R.limit = 100 / pace(); }); R.phase = null; await finish('ancestors', Math.max(0, 1 - R.miss * 0.18) * (R.step / R.order.length), {});
   });
   async function show() { R.phase = 'show'; for (let k = 0; k < R.order.length; k++) { const p = pillar(R.order[k]); R.step = k; hud(); G.audio.play('stone', { x: p.x, z: p.z, gain: 0.7 }); for (let a = 0; a <= 1; a += 0.1) { p.setGlow(a); await wait(45); } await wait(420); for (let a = 1; a >= 0; a -= 0.1) { p.setGlow(a); await wait(35); } p.setGlow(0); } R.step = 0; }
   const pillar = (i) => G.arch.pillars.find((p) => p.i === i && !p.central);
@@ -49,7 +50,7 @@ export function createRites(G) {
   /** in by one stair, slowly past the shafts and the head, out by the other */
   async function procession(t) {
     const P = G.arch.siteApi?.procession; if (!P?.length) return null; await G.ui.fade(1, 0.6); const p0 = P[0], s0 = P[1] || p0, yaw = p0.yaw ?? Math.atan2(s0.x - p0.x, s0.z - p0.z); G.player.teleport(p0.x - Math.sin(yaw) * 2.6, p0.z - Math.cos(yaw) * 2.6, yaw); G.cam.yaw = yaw + Math.PI; G.cam.pitch = 0.18; G.cam.init = true; G.people.setGathering('procession', null, { points: P }); await wait(400); await G.ui.fade(0, 1.2);
-    R.points = P; R.step = 0; R.haste = 0; R.limit = 150; R.hold = 0; R.text = t; R.phase = 'walk'; glow(P[0]); say(t.start || T('Yavaş yürü, ışığı izle. Arkanda herkes geliyor.', 'Walk slowly and follow the light. Everyone is behind you.'), 'rite'); const ok = await new Promise((r) => { R.resolve = r; }); R.phase = null; if (!ok) return null; G.people.setGathering('raise', { x: P[P.length - 1].x, z: P[P.length - 1].z, r: 3.4 }); G.cam.cine = { x: P[P.length - 1].x, z: P[P.length - 1].z, r: 6.5, h: 2.6, look: 1.1, speed: 0.08 }; G.fx.vision = 0.4; await wait(3800); return Math.max(0.25, 1 - Math.min(0.6, R.haste * 0.11) - (R.limit < 40 ? 0.15 : 0));
+    R.points = P; R.step = 0; R.haste = 0; R.limit = 150 / pace(); R.hold = 0; R.text = t; R.phase = 'walk'; glow(P[0]); say(t.start || T('Yavaş yürü, ışığı izle. Arkanda herkes geliyor.', 'Walk slowly and follow the light. Everyone is behind you.'), 'rite'); const ok = await new Promise((r) => { R.resolve = r; }); R.phase = null; if (!ok) return null; G.people.setGathering('raise', { x: P[P.length - 1].x, z: P[P.length - 1].z, r: 3.4 }); G.cam.cine = { x: P[P.length - 1].x, z: P[P.length - 1].z, r: 6.5, h: 2.6, look: 1.1, speed: 0.08 }; G.fx.vision = 0.4; await wait(3800); return Math.max(0.25, 1 - Math.min(0.6, R.haste * 0.11) - (R.limit < 40 ? 0.15 : 0));
   }
   function walkTick(dt) {
     const P = R.points, p = P[R.step], q = G.player.pos, d = Math.hypot(q.x - p.x, q.z - p.z); R.limit -= dt; if (G.player.mode === 'run' && G.player.speed > 3) R.haste += dt; if (R.limit <= 0 || Math.hypot(q.x - KARAHAN.x, q.z - KARAHAN.z) > KARAHAN.rampEnd + 16) { say(T('Tören dağıldı.', 'The rite has broken up.'), 'warn'); R.phase = null; return R.resolve?.(false); }
@@ -71,7 +72,7 @@ export function createRites(G) {
     const s = G.game.driveStatus(); if (!s.ok) return say(s.reason, 'warn'); const D = DRIVE_TEXT || {}; const i = await G.ui.dialog({ name: D.title || T('Sürek avı', 'Drive hunt'), text: { tr: D.intro?.tr || 'Sürüyü taş duvarların arasına süreceğiz.', en: D.intro?.en || 'We will drive the herd between the stone walls.', sub: D.how }, choices: [T('Başla', 'Begin'), T('Şimdi değil', 'Not now')] }); if (i !== 0) return;
     const go = G.game.driveStart(); if (!go.ok) return say(go.reason, 'warn'); R.active = 'drive'; R.phase = 'gather';
     try {
-      await G.ui.fade(1, 0.6); const info = G.fauna.startDrive({ seconds: DRIVE.seconds }); if (!info) { say(T('Yakınlarda sürü yok. Yarın yeniden bakarız.', 'There is no herd nearby. We will look again tomorrow.'), 'warn'); await G.ui.fade(0, 0.8); return; }
+      await G.ui.fade(1, 0.6); const info = G.fauna.startDrive({ seconds: DRIVE.seconds / pace() }); if (!info) { say(T('Yakınlarda sürü yok. Yarın yeniden bakarız.', 'There is no herd nearby. We will look again tomorrow.'), 'warn'); await G.ui.fade(0, 0.8); return; }
       const p = info.start; if (p) { G.player.teleport(p.x, p.z, p.yaw); G.cam.yaw = p.yaw + Math.PI; G.cam.pitch = 0.16; G.cam.init = true; } G.people.setGathering('beat', KITE, { ids: go.helpers }); await wait(500); await G.ui.fade(0, 1); R.phase = 'walk'; R.limit = 1e9; const q = await new Promise((r) => { R.resolve = r; }); R.phase = 'end'; G.ui.drive?.({ ...q, phase: 'end' });
       const inside = q.inside, player = q.player ?? 0.5; if (inside) G.people.setGathering('archers', KITE); G.cam.cine = { x: KITE.cx, z: KITE.cz, r: KITE.r + 9, h: 6.5, look: 0.4, speed: 0.07 }; await wait(inside ? 4200 : 2000); await G.ui.fade(1, 0.8); const r = G.game.driveFinish({ inside, total: q.total, player }); G.fauna.endDrive({ taken: r?.taken ?? 0 }); G.ctx.env._jump = true; G.player.teleport(KITE.x + Math.cos(KITE.dir) * 5, KITE.z + Math.sin(KITE.dir) * 5, KITE.dir + Math.PI / 2); end(); await G.ui.fade(0, 1.2);
       const k = inside === 0 ? 'none' : inside / Math.max(1, q.total) < 0.5 ? 'few' : 'many', L = D.done?.[k]; say(L ? L[Math.floor(Math.random() * L.length)] : T('Av bitti.', 'The hunt is over.'), 'hunt'); if (r?.got && Object.keys(r.got).length) say(G.actions.gotText(r.got), 'item'); G.actions.learn('kite'); G.saveNow();

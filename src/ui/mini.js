@@ -1,6 +1,7 @@
 // Shared stage for the hand-skill games: one canvas, one press input (space, click or touch), a clear start,
 // an escape and a verdict. Each game is an object {title, how, hint, update(dt, inp), draw(g, v), done, score}.
 import { clamp, h, reduced } from './dom.js';
+import { pace } from './access.js';
 import { still } from './guard.js';
 import { t } from './strings.js';
 import { knap } from './mini_knap.js';
@@ -36,7 +37,7 @@ export function runMini(ui, name, opts = {}) {
     addEventListener('keydown', key, true); addEventListener('keyup', keyup, true); addEventListener('blur', up); const ro = new ResizeObserver(size);
     function finish(score) { if (state === 'over') return; state = 'over'; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('keyup', keyup, true); removeEventListener('blur', up); ro.disconnect(); el.remove(); ui.mini = null; ui.closedAt = performance.now(); resolve(clamp(score)); }
     function step(dt) {
-      V.t += dt; if (state === 'play') { G.update(dt, inp); if (G.done && G.quiet) return finish(G.score); if (G.done) { state = 'verdict'; end = 1.15; const s = clamp(G.score); el.append(h('div.verdict', { role: 'status' }, t(s > .82 ? 'g_master' : s > .58 ? 'g_good' : s > .34 ? 'g_ok' : 'g_bad'))); } } else if (state === 'verdict' && (end -= dt) <= 0) return finish(G.score);
+      V.t += dt; if (state === 'play') { G.update(dt * pace(), inp); if (G.done && G.quiet) return finish(G.score); if (G.done) { state = 'verdict'; end = 1.15; const s = clamp(G.score); el.append(h('div.verdict', { role: 'status' }, t(s > .82 ? 'g_master' : s > .58 ? 'g_good' : s > .34 ? 'g_ok' : 'g_bad'))); } } else if (state === 'verdict' && (end -= dt) <= 0) return finish(G.score);
       inp.pressed = inp.released = inp.moved = false; inp.digit = 0; const nt = G.note || ''; if (note.textContent !== nt) { note.textContent = nt; note.hidden = !nt; } if (head.textContent !== G.title) head.textContent = G.title; if (how.textContent !== G.how) how.textContent = G.how; if (G.say && G.say !== live.textContent) live.textContent = G.say;
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(V.s * V.d, 0, 0, V.s * V.d, V.cx * V.d, V.cy * V.d); G.draw(g, V, state);
     }

@@ -32,6 +32,9 @@ import { createAudio } from './audio/audio.js';
 import { createGame } from './game/index.js';
 import { createUI } from './ui/ui.js';
 import { S as UI_S } from './ui/strings.js';
+import { access } from './ui/access.js';
+import { freeSocket } from './data/kin.js';
+import { stonesOf } from './game/year.js';
 import { SEASON_TEXT, INTRO, ENDINGS, PHASE_TEXT, KNOWLEDGE, SKILL_TEXT } from './data/content.js';
 
 const $ = (id) => document.getElementById(id), T = (tr, en) => ({ tr, en });
@@ -49,15 +52,15 @@ function setSize() { const w = innerWidth, h = innerHeight, r = Math.min(deviceP
 
 // ---------------------------------------------------------------- world
 const tick = () => new Promise((r) => setTimeout(r, 0));
-async function buildWorld(season, quality, progress = () => {}, site = 'home', heir = null) {
-  if (world) disposeWorld(); setLayout(site);
+async function buildWorld(season, quality, progress = () => {}, site = 'home', line = lineIn(null)) {
+  if (world) disposeWorld(); setLayout(site); if (site === 'home') ENCLOSURE.emptySocket = line.socket;
   dprCap = quality === 'high' ? 1.5 : quality === 'medium' ? 1.25 : 1; scale = 1;
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xffffff, 0.001);
   const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 1600);
   renderer.shadowMap.enabled = quality !== 'low'; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const ctx = createCtx({ renderer, scene, camera, quality, season, lang: settings.lang }); ctx.interact = new Interactions(); ctx.playerState = { moving: 'idle', crouch: false, threat: 0, torch: false, nearFire: false }; ctx.fires = []; ctx.site = site; ctx.heir = heir;
+  const ctx = createCtx({ renderer, scene, camera, quality, season, lang: settings.lang }); ctx.interact = new Interactions(); ctx.playerState = { moving: 'idle', crouch: false, threat: 0, torch: false, nearFire: false }; ctx.fires = []; ctx.site = site; ctx.line = line;
   const S = SEASONS[season]; Object.assign(ctx.env, { snow: S.snow, dry: S.dry, temp: S.dayTemp }); syncEnv(ctx, 0);
-  const w = { ctx, scene, camera, season, quality, site, heir }; const steps = [
+  const w = { ctx, scene, camera, season, quality, site, line }; const steps = [
     ['atmos', () => setupAtmosphere(ctx)], ['sky', () => createSky(ctx)], ['terrain', () => createTerrain(ctx)], ['water', () => createWater(ctx)], ['arch', () => createArch(ctx)], ['fires', () => createFires(ctx)], ['dressing', () => createDressing(ctx)], ['flora', () => createFlora(ctx)], ['people', () => createPeople(ctx)], ['fauna', () => createFauna(ctx)], ['precip', () => createPrecipitation(ctx)], ['post', () => createPost(ctx)],
   ];
   for (let i = 0; i < steps.length; i++) { progress(i / steps.length); await tick(); const t0 = performance.now(); w[steps[i][0]] = await steps[i][1](); (w.times ||= {})[steps[i][0]] = Math.round(performance.now() - t0); }
@@ -113,11 +116,11 @@ const firstSeason = () => G.game.state.year?.start || G.game.state.season;
 async function over(cause) { if (G.mode !== 'play') return; G.mode = 'over'; input.setEnabled(false); input.unlock(); G.ui.close(); G.rites.active = null; world.player.setBusy('die'); world.cam.cine = { x: world.ctx.playerPos.x, z: world.ctx.playerPos.z, r: 4.6, h: 2.6, look: 0.3, speed: 0.12 }; await new Promise((r) => setTimeout(r, 2600)); const a = await G.ui.showEnd({ won: false, cause, stats: { ...G.game.state.stats, day: G.game.state.day } }); if (a === 'title') return toTitle(); const cp = a === 'continue' ? store.get('checkpoint') : null; await begin({ season: cp?.season || firstSeason(), save: cp, intro: !cp }); }
 async function won() { G.pausedBy = 'won'; /* the season waits until the last word is said */ await new Promise((r) => setTimeout(r, 5200)); if (G.mode !== 'play') { G.pausedBy = null; return; } G.pausedBy = 'end'; input.setEnabled(false); input.unlock(); G.saveNow(true); const a = await G.ui.showEnd({ won: true, stats: { ...G.game.state.stats, day: G.game.state.day } }); G.pausedBy = null; if (a === 'title') toTitle(); else if (a === 'again') begin({ season: firstSeason() }); else input.setEnabled(true); }
 async function begin({ season, save = null, intro = true, quality = settings.quality }) {
-  G.mode = 'load'; await G.ui.fade(1, 0.5); const site = save?.site || 'home', heir = heirIn(save); if (world && world.season === season && world.quality === quality && world.site === site && world.heir === heir) resetWorld(); else { G.ui.loading(0, T('Taşlar yerini buluyor…', 'The stones find their places…')); await buildWorld(season, quality, (p) => G.ui.loading(p, T('Taşlar yerini buluyor…', 'The stones find their places…')), site, heir); G.ui.loading(1); }
+  G.mode = 'load'; await G.ui.fade(1, 0.5); const site = save?.site || 'home', line = lineIn(save); if (world && world.season === season && world.quality === quality && world.site === site && world.line.key === line.key) resetWorld(); else { G.ui.loading(0, T('Taşlar yerini buluyor…', 'The stones find their places…')); await buildWorld(season, quality, (p) => G.ui.loading(p, T('Taşlar yerini buluyor…', 'The stones find their places…')), site, line); G.ui.loading(1); }
   startGame({ season, save }); await G.ui.fade(0, 1.8); if (intro && !save) { const lines = [].concat(INTRO).map((l) => l), t = SEASON_TEXT[season].intro; G.acting = true; const W = (k) => T(...UI_S[k]), ask = W('gd_ask'), first = settings.guided ? 1 : 0, pick = await G.ui.dialog({ name: T(SEASONS[season].tr, SEASONS[season].en), text: { tr: [lines.map((l) => l.tr).join(' '), t.tr, ask.tr].join('\n\n'), en: [lines.map((l) => l.en).join(' '), t.en, ask.en].join('\n\n') }, choices: first ? [T('Güne başla', 'Begin the day'), W('gd_offer')] : [W('gd_offer'), W('gd_alone')] }); G.acting = false; if (pick === first) G.ui.guide.start(); if (pick >= 0) G.ui.opts.onSettings({ guided: true }); /* the next life asks the other way round */ G.ui.phaseBanner(G.game.state.phase, G.game.state.day); }
 }
-/** who the player is after the first generation: which of the two children (decides the look), or null */
-const heirIn = (save) => { const y = save?.game?.state?.year; return y?.gen > 1 ? y.who : null; };
+/** what the generations have made of the village: heir = which of the two children the player is (or null), gen, the stones that were raised and the free place in the ring. key changes when the world must be built anew */
+function lineIn(save) { const s = save?.game?.state, y = s?.year, gen = y?.gen || 1, raised = s ? stonesOf(s) : [], heir = gen > 1 ? y.who : null; return { heir, gen, raised, socket: freeSocket(raised), key: [heir, gen, raised.map((r) => r.socket + r.motif)].join() }; }
 /** v0.5: the season is over. The rules let the weeks pass, a stone tells what they cost, then the land is built anew in its new dress */
 G.nextSeason = async () => {
   const g = G.game; if (G.acting || !g?.seasonStatus?.().ok) return; G.acting = true;
@@ -127,7 +130,7 @@ G.nextSeason = async () => {
 async function handover() { const g = G.game; if (G.acting || !g?.seasonStatus?.().handover) return; G.acting = true; try { const c = await G.ui.heirs(g.heirs()); if (c?.pass) { input.setEnabled(false); input.unlock(); G.mode = 'load'; await goOn(c.pass); } } finally { G.acting = false; } }
 async function goOn(pass, card) {
   const g = G.game, quality = world.quality; if (pass) { const p = g.passOn(pass); if (p?.ok) await G.ui.generation(p); } const snap = { game: g.serialize(), guide: G.ui.guide.save(), site: 'home', homeNodes: null, pos: null, cut: [], mined: [] }, season = g.state.season, say = T('Mevsim dönüyor…', 'The season turns…');
-  await G.ui.fade(1, 0.6); G.ui.loading(0, say); await buildWorld(season, quality, (p) => G.ui.loading(p, say), 'home', heirIn(snap)); G.ui.loading(1); startGame({ season, save: snap }); await G.ui.fade(0, 1.8); G.ui.phaseBanner(G.game.state.phase, G.game.state.day); if (card) G.actions.learn(card);
+  await G.ui.fade(1, 0.6); G.ui.loading(0, say); await buildWorld(season, quality, (p) => G.ui.loading(p, say), 'home', lineIn(snap)); G.ui.loading(1); startGame({ season, save: snap }); await G.ui.fade(0, 1.8); G.ui.phaseBanner(G.game.state.phase, G.game.state.day); if (card) G.actions.learn(card);
 }
 /** companion beside the player, guests from other places in the village (rules -> people) */
 G.syncNetwork = () => { const w = world, s = G.game?.state; if (!s) return; w.people.setCompany?.(G.site === 'home' ? null : s.site?.companion || null); w.people.setVisitors?.(G.site === 'home' ? (s.network?.visitors || []).map((v) => v.npc) : []); };
@@ -138,7 +141,7 @@ G.travel = async (to, companion) => {
   const homeNodes = G.homeNodes, left = g.state.day; G.saveNow(true); G.ui.close(); G.mode = 'travel'; input.setEnabled(false); input.unlock(); const J = G.ui.journey(r); await J.open();
   try { for (let i = 0; i < 40; i++) { const s = g.journeyStep(); await J.leg(s); if (s.arrived) break; if (s.event) { const c = await J.event(s.event); const q = g.journeyChoose(c.id, c.score); if (q?.ok !== false && s.event.choices?.find((x) => x.id === c.id)?.sound) G.audio.play(s.event.choices.find((x) => x.id === c.id).sound, G.player.pos); await J.result(q); } } } catch (e) { console.error('journey', e); }
   const done = g.journeyArrive(); if (homeNodes) { homeNodes.day ??= left; if (to === 'home' && g.state.day > homeNodes.day) homeNodes.cut = []; } const snap = { game: g.serialize(), guide: G.ui.guide.save(), site: to, homeNodes, pos: null, cut: to === 'home' ? homeNodes?.cut : [], mined: to === 'home' ? homeNodes?.mined : [] }; await J.approach();
-  await buildWorld(season, quality, (p) => J.progress(p), to, heirIn(snap)); snap.pos = [SITE.arrive.x, SITE.arrive.z, SITE.arrive.yaw]; startGame({ season, save: snap }); G.saveNow(true); await J.close(); G.ui.arrival?.(to, done); G.actions.arrived?.(to, done); return { ok: true };
+  await buildWorld(season, quality, (p) => J.progress(p), to, lineIn(snap)); snap.pos = [SITE.arrive.x, SITE.arrive.z, SITE.arrive.yaw]; startGame({ season, save: snap }); G.saveNow(true); await J.close(); G.ui.arrival?.(to, done); G.actions.arrived?.(to, done); return { ok: true };
 };
 function toTitle() { G.mode = 'title'; G.game = null; input.setEnabled(false); input.unlock(); G.ui.close?.(); world.people.setGathering(null); titleCam(); G.ui.showTitle({ canContinue: !!store.get('save') }); }
 function titleCam() { const e = world.ctx.env, s = SEASONS[world.season]; e.hour = world.season === 'winter' ? 16.1 : 18; e.cloud = 0.35; e.rain = e.snowfall = e.storm = 0; e.mist = 0.25; e.temp = s.dayTemp; e.snow = s.snow; e.dry = s.dry; e.wet = 0; world.player.teleport(ENCLOSURE.x + 1, ENCLOSURE.z + 19.5, Math.PI); world.cam.cine = { x: ENCLOSURE.x, z: ENCLOSURE.z, r: 19, h: 6.4, look: 1.6, speed: 0.022, a: 1.05, fov: 46 }; world.cam.init = true; }
@@ -172,9 +175,9 @@ function interaction(dt) {
   const g = G, p = g.player, free = !busyHands() && !g.ui.blocking && !inp.aim && g.mode === 'play' && !(g.rites.active && g.rites.phase !== 'walk');
   if (!inp.interact) latch = false; const s = free ? g.ctx.interact.nearest(p.pos.x, p.pos.z, p.fx, p.fz, g.actions.filter) : null;
   if (s !== spot) { if (spot && prog > 0) { p.setBusy(null); } spot = s; prog = 0; }
-  if (!spot) { g.ui.setPrompt(null); return; } const d = g.actions.describe(spot);
+  if (!spot) { input.on.interact = false; g.ui.setPrompt(null); return; } const d = g.actions.describe(spot);
   if (inp.interact && !latch) { if (prog === 0) { p.face(spot.x, spot.z); if (d.anim) p.setBusy(d.anim, spot); sndT = 0; } prog += dt / d.hold; sndT -= dt; if (d.sound && sndT <= 0) { g.audio.play(d.sound, { x: spot.x, z: spot.z }); sndT = d.every; }
-    if (prog >= 1) { const t = spot; prog = 0; latch = !['forage', 'mine'].includes(t.kind); p.setBusy(null); spot = null; g.actions.run(t); g.ui.setPrompt(null); return; } }
+    if (prog >= 1) { const t = spot; prog = 0; input.on.interact = false; latch = !['forage', 'mine'].includes(t.kind); p.setBusy(null); spot = null; g.actions.run(t); g.ui.setPrompt(null); return; } }
   else if (prog > 0) { prog = 0; p.setBusy(null); }
   g.ui.setPrompt({ key: 'E', label: d.label, sub: d.sub, progress: prog > 0 ? prog : null });
 }
@@ -223,7 +226,7 @@ function step(dt, draw = true) {
   if (!paused) {
     syncEnv(ctx, dt); const s = G.game?.state; opt.canMove = playing && !ui.blocking && !busyHands() && !w.cam.cine; opt.canRun = !!s && s.vitals.breath > 4 && s.vitals.energy > 6 && !(w.tired); if (s) { if (s.vitals.breath < 5) w.tired = true; else if (s.vitals.breath > 30) w.tired = false; opt.speedMul = (s.vitals.energy < 15 ? 0.8 : 1) * (s.load > s.cap * 0.85 ? 0.85 : 1) * (e.snow > 0.6 ? 0.9 : 1); opt.idle = act.heat > 0.45 && e.temp < 12 ? 'warm' : 'idle'; }
     if (!opt.canMove) { inp.x = inp.y = 0; inp.aim = false; } w.player.update(dt, inp, w.cam.yaw, opt); const house = playing && w.arch.houses.some((h) => h.inside(ctx.playerPos.x, ctx.playerPos.z)); camO.aim = opt.aiming; camO.inside = house; camO.block = block; w.people.player.visible = !(w.cam.fp && !w.cam.cine) && w.cam.cur > 0.75;
-    w.cam.update(dt, w.player, inp, camO); if ((frames & 1) || w.cam.cine) hideNear(w); if (w.cam.cine === null && w.cam.cur <= 0.75) w.people.player.visible = false;
+    w.cam.calm = access.calm; w.cam.update(dt, w.player, inp, camO); if ((frames & 1) || w.cam.cine) hideNear(w); if (w.cam.cine === null && w.cam.cur <= 0.75) w.people.player.visible = false;
     if (w.torch) w.torch.update?.(dt, ctx);
     for (const k of MODS) { try { w[k].update?.(dt, ctx); } catch (e) { if (!broken.has(k)) { broken.add(k); console.error(k, e); } } } /* one failing module must not stop the game */ w.proj.update(dt);
     const v = s?.vitals; G.fx.hurt = Math.max(0, G.fx.hurt - dt * 0.9); fxv.hurt = Math.max(G.fx.hurt, v ? smoothstep(28, 4, v.health) * 0.7 : 0); fxv.cold = v ? smoothstep(26, 4, v.warmth) : 0; fxv.heat = v ? Math.max(smoothstep(74, 96, v.warmth), e.temp > 33 ? 0.25 * (1 - e.night) : 0) : 0; fxv.vision = lerp(fxv.vision, G.fx.vision, 1 - Math.exp(-dt * 1.5)); fxv.aim = lerp(fxv.aim, opt.aiming ? 0.6 : 0, 1 - Math.exp(-dt * 8)); fxv.sleep = v ? smoothstep(9, 0, v.energy) * (0.35 + 0.25 * Math.sin(e.time * 0.9)) : 0; w.post.set(fxv);
@@ -243,11 +246,11 @@ function adapt(raw) { if (document.hidden) return; slow = lerp(slow, raw, 0.04);
 // ---------------------------------------------------------------- boot
 async function main() {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch { return fail('Bu oyun için WebGL 2 gerekiyor.<br>This game needs WebGL 2.'); }
-  renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false; settings.quality ||= guessQuality(renderer); input = new Input(canvas); input.sens = settings.sens; input.invert = settings.invert; G.input = input;
+  renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false; settings.quality ||= guessQuality(renderer); input = new Input(canvas); input.sens = settings.sens; input.invert = settings.invert; input.tap = !!settings.access?.tap; G.input = input;
   const persist = () => store.set('settings', settings);
-  const ui = createUI({ root: $('ui'), lang: settings.lang, quality: settings.quality, volume: settings.volume, sens: settings.sens, invert: settings.invert, credits: __CREDITS__, version: __VERSION__, getCtx: () => world?.ctx,
+  const ui = createUI({ root: $('ui'), lang: settings.lang, quality: settings.quality, volume: settings.volume, sens: settings.sens, invert: settings.invert, access: settings.access, credits: __CREDITS__, version: __VERSION__, getCtx: () => world?.ctx,
     onStart: async (o) => { G.audioOn = true; G.audio?.start(); if (o.quality) settings.quality = o.quality; if (o.lang) settings.lang = o.lang; persist(); const save = o.continueSave ? store.get('save') : null; await begin({ season: save?.season || o.season, save }); },
-    onResume: () => {}, onSettings: (s) => { Object.assign(settings, s); persist(); if (s.volume != null) G.audio?.setVolume(s.volume); if (s.sens != null) input.sens = s.sens; if (s.invert != null) input.invert = s.invert; if (s.lang && world) world.ctx.lang = s.lang; } });
+    onResume: () => {}, onSettings: (s) => { Object.assign(settings, s); persist(); if (s.volume != null) G.audio?.setVolume(s.volume); if (s.sens != null) input.sens = s.sens; if (s.invert != null) input.invert = s.invert; if (s.access) { input.tap = s.access.tap; input.off(); } if (s.lang && world) world.ctx.lang = s.lang; } });
   G.ui = ui; input.onUnlock = () => { if (G.mode === 'play' && !ui.blocking && !busyHands()) ui.open('pause'); };
   const R = (r) => { if (r && r.ok === false && r.reason) ui.toast({ ...r.reason, kind: 'warn' }); return r; };
   const react = (npc, k) => world?.people.react?.(npc, k);
@@ -269,7 +272,7 @@ async function main() {
   /* a swipe from the edge of the screen or the back button: first it closes what is open or stops the game, only then does it leave the page */
   addEventListener('popstate', () => { backArmed = false; if (G.mode !== 'play') return; keep(); if (ui.panels.name) ui.close(); else if (!ui.blocking) ui.open('pause'); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('Grafik bağlantısı koptu. Sayfayı yenile.<br>Graphics context lost. Please reload.'); });
-  boot.style.opacity = 0; setTimeout(() => (boot.style.display = 'none'), 700); ui.loading(0, T('Taşlar uyanıyor…', 'The stones awaken…')); const sv = store.get('save'); await buildWorld(sv?.season || 'spring', settings.quality, (p) => ui.loading(p, T('Taşlar uyanıyor…', 'The stones awaken…')), 'home', heirIn(sv)); ui.loading(1); G.mode = 'title'; titleCam(); ui.showTitle({ canContinue: !!sv }); last = performance.now(); requestAnimationFrame(frame);
+  boot.style.opacity = 0; setTimeout(() => (boot.style.display = 'none'), 700); ui.loading(0, T('Taşlar uyanıyor…', 'The stones awaken…')); const sv = store.get('save'); await buildWorld(sv?.season || 'spring', settings.quality, (p) => ui.loading(p, T('Taşlar uyanıyor…', 'The stones awaken…')), 'home', lineIn(sv)); ui.loading(1); G.mode = 'title'; titleCam(); ui.showTitle({ canContinue: !!sv }); last = performance.now(); requestAnimationFrame(frame);
 }
 window.GT = { LAYOUT, G, step, sim(sec, dt = 0.05) { for (let t = 0; t < sec; t += dt) step(dt, false); }, begin, settings, get world() { return world; }, store };
 main().catch((e) => { console.error(e); fail('Oyun açılamadı: ' + String(e.message || e)); });

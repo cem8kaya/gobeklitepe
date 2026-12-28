@@ -1,0 +1,11 @@
+// Strings of the accessibility page and of the measurement, [tr, en]. Merged into S by strings.js.
+export const ACCESS_S = {
+  access: ['Erişilebilirlik', 'Accessibility'],
+  a_text: ['Yazı boyutu', 'Size of the words'], a_normal: ['Normal', 'Normal'], a_large: ['Büyük', 'Large'], a_huge: ['Çok büyük', 'Very large'],
+  a_contrast: ['Karşıtlık', 'Contrast'], a_high: ['Yüksek', 'High'],
+  a_calm: ['Hareket', 'Motion'], a_less: ['Az', 'Less'], a_calm_x: ['Kamera sarsılmaz, kartlar ve yazılar yerinde belirir.', 'The camera does not shake, cards and words appear in place.'],
+  a_ease: ['Zamanlama yardımı', 'Help with timing'], a_off: ['Kapalı', 'Off'], a_calmly: ['Rahat', 'Relaxed'], a_slowly: ['Çok rahat', 'Very relaxed'], a_ease_x: ['El becerisi oyunları yavaş akar, törenlerde ve sürek avında süre uzar. Kazancın azalmaz.', 'The hand-skill games run slower, and rites and drive hunts allow more time. You earn no less.'],
+  a_tap: ['Basılı tutma', 'Holding'], a_hold: ['Basılı tut', 'Hold'], a_once: ['Bir kez bas', 'Press once'], a_tap_x: ['Bir işe bir kez basınca başlar ve kendiliğinden biter. Yürürsen ya da yeniden basarsan durur. Koşma ve çömelme de bir basışla açılır, bir basışla kapanır.', 'One press starts a task and it finishes by itself. Walking or pressing again stops it. Running and crouching switch on with one press and off with another.'],
+  a_keys: ['Tuşlar', 'Keys'], a_keys_x: ['Değiştirmek için tuşa bas, sonra yenisine. Oklar da yürütür. Rakamlar, Enter ve Esc değişmez.', 'Press a key here, then the new one. The arrows walk as well. Digits, Enter and Esc stay as they are.'], a_wait: ['Bir tuşa bas…', 'Press a key…'], a_fixed: ['Bu tuş değiştirilemez.', 'This key cannot be used.'], a_reset: ['Tuşları eski hâline getir', 'Restore the keys'],
+  n_KeyW: ['İleri', 'Forward'], n_KeyS: ['Geri', 'Back'], n_KeyA: ['Sola', 'Left'], n_KeyD: ['Sağa', 'Right'], n_ShiftLeft: ['Koş', 'Run'], n_KeyC: ['Sessizce sokul', 'Sneak'], n_KeyE: ['Topla, konuş, kullan', 'Gather, talk, use'], n_KeyF: ['Ye ya da iç', 'Eat or drink'], n_KeyV: ['Bakışı değiştir', 'Change the view'], n_KeyI: ['Eşyalar', 'Belongings'], n_KeyU: ['Yapım', 'Making'], n_KeyJ: ['Hafıza', 'Memory'], n_KeyK: ['Topluluk', 'Community'], n_KeyM: ['Harita', 'Map'], n_KeyH: ['Yardım', 'Help'], n_KeyG: ['Rehberde atla', 'Skip in the guide'], n_KeyP: ['Kare hızı', 'Frame rate'],
+};

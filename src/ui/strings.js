@@ -3,7 +3,9 @@ import { FIGURE_NAMES, HANDS, SAY_HANDS } from './strings_hands.js';
 import { JOURNEY_S, SITE_PLACES } from './strings_journey.js';
 import { YEAR_S } from './strings_year.js';
 import { GUIDE_S } from './strings_guide.js';
-import { renameChildren } from '../data/year.js';
+import { ACCESS_S } from './strings_access.js';
+import { sayKeys } from './access.js';
+import { renamePeople } from '../data/year.js';
 const S = {
   title: ['Gobeklitepe - Anadolu', 'Gobeklitepe - Anadolu'],
   subtitle: ['MÖ 9500 dolaylarında bir taş tepede günlük hayat', 'Daily life on a stone hill, around 9500 BCE'],
@@ -80,7 +82,7 @@ const S = {
   t_community: ['Topluluk: kim nerede, kim ne istiyor', 'Community: who is where, who needs what'], lookHint: ['Bakmak için sürükle', 'Drag to look'], moveHint: ['Yürümek için sürükle', 'Drag to walk'],
   pickMotif: ['Hangi hayvanı işleyeceksin?', 'Which animal will you carve?'], heavy: ['Yükün ağır', 'Heavy load'],
 };
-Object.assign(S, HANDS, JOURNEY_S, YEAR_S, GUIDE_S);
+Object.assign(S, HANDS, JOURNEY_S, YEAR_S, GUIDE_S, ACCESS_S);
 export const FIRST = [['Önce ortak ocağın közünü canlandır, sonra dereye inip su iç.', 'First rekindle the communal hearth, then go down to the stream and drink.'], ['Dal, ot ve başak topla; yontma yerinde kendine bir bıçak yap.', 'Gather branches, herbs and ears of grain; make yourself a blade at the knapping place.'], ['Öğle sıcağında gölgede dinlen, öğleden sonra taş ocağında çalış.', 'Rest in the shade at noon and work at the quarry in the afternoon.'], ['Akşam yemeğini paylaş, öyküyü dinle, hava kararınca evinde uyu.', 'Share your food in the evening, hear the story, and sleep at home once it is dark.']];
 export const STATS = { day: ['Yaşadığın gün', 'Days lived'], gathered: ['Topladıkların', 'Things gathered'], hunted: ['Av', 'Animals hunted'], crafted: ['Yaptıkların', 'Things made'], eaten: ['Yediğin öğün', 'Meals eaten'], shared: ['Paylaştığın öğün', 'Portions shared'], fires: ['Canlandırdığın ateş', 'Fires rekindled'], work: ['Taş ocağında çalışma', 'Sessions at the quarry'], rituals: ['Katıldığın tören', 'Ceremonies joined'], tasks: ['Bitirdiğin iş', 'Tasks finished'] };
 export const PLACES = { // names on the map and the compass
@@ -128,13 +130,14 @@ export { FIGURE_NAMES, SAY_HANDS };
 /** v = language, gen = which generation of children the texts name (data/year.js) */
 export const lang = { v: 'tr', gen: 1 };
 export const pick = (a) => a[lang.v === 'en' ? 1 : 0];
-export const t = (k, o) => { let s = S[k] ? pick(S[k]) : k; if (o) for (const n in o) s = s.replace(`{${n}}`, o[n]); return s; };
+export const t = (k, o) => { let s = S[k] ? pick(S[k]) : k; if (/^(gd|w)_\w+_x$/.test(k)) s = sayKeys(s, lang.v); if (o) for (const n in o) s = s.replace(`{${n}}`, o[n]); return s; };
 export const tp = (table, k) => (table[k] ? pick(table[k]) : k);
 /** name of a spot on map and compass; the three buildings are called differently in every place */
 export const placeName = (k, site = 'home') => tp(SITE_PLACES[site]?.[k] ? SITE_PLACES[site] : PLACES, k);
 /** any {tr,en} object, string or null -> text */
 export const Lraw = (o) => (o == null ? '' : typeof o === 'string' ? o : o[lang.v] ?? o.tr ?? o.en ?? '');
-export const L = (o) => (lang.gen > 1 ? renameChildren(Lraw(o), lang.gen) : Lraw(o));
+/** raw: true = the names in it are meant as they are (somebody of an earlier generation) */
+export const L = (o) => (lang.gen > 1 && !o?.raw ? renamePeople(Lraw(o), lang.gen) : Lraw(o));
 export const num = (n, d = 1) => Number(n || 0).toLocaleString(lang.v === 'en' ? 'en-GB' : 'tr-TR', { maximumFractionDigits: d });
 export const low = (s) => (lang.v === 'en' ? s.toLowerCase() : s.toLocaleLowerCase('tr'));
 export { S };

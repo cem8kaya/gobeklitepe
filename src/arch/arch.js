@@ -5,7 +5,7 @@ import { clamp, lerp, smoothstep } from '../core/rng.js';
 import { ReliefBaker } from './relief.js';
 import { createMaterials } from './materials.js';
 import { RING, CENTRAL, PORT, COMPOSE, central, composeOwn, portRelief } from './pillar.js';
-import { buildEnclosure, RING_MOTIFS } from './enclosure.js';
+import { buildEnclosure, ringMotifs } from './enclosure.js';
 import { buildRockFloor, buildTroughRoom } from './rooms.js';
 import { createTrial } from './trial.js';
 import { buildHouses } from './houses.js';
@@ -21,7 +21,7 @@ export async function createArch(ctx) {
   const q = { low: ctx.quality === 'low', high: ctx.quality === 'high' }, LW = q.low ? 384 : q.high ? 640 : 512, N = 16, baker = new ReliefBaker(LW, LW * 2, N), mats = createMaterials(ctx.quality, baker), root = new THREE.Group(); root.name = 'arch'; ctx.scene.add(root);
   const add = (m) => { m.matrixAutoUpdate = false; root.add(m); return m; };
   const bake = (l, W, fn, o = {}) => { const k = LW / W; baker.bake(l, fn, { k, depth: 0.026, bevel: 0.020, ...o }); mats.uRelMeta.value[l].set(o.depth || 0.026, k / (LW * 2)); };
-  let l = 0; for (const id of RING_MOTIFS) if (id) { bake(l++, RING.w, COMPOSE[id]); if (l % 3 === 0) await breathe(); }
+  let l = 0; const raised = ctx.line?.raised || []; for (const [i, id] of ringMotifs(raised).entries()) if (id) { const d = id === 'own' && raised.find((r) => r.socket === i)?.design; bake(l++, RING.w, d ? composeOwn(d) : COMPOSE[id] || COMPOSE.fox); if (l % 3 === 0) await breathe(); }
   for (const e of [1, 0]) bake(e ? 10 : 11, CENTRAL.w, central(!!e), { depth: 0.048, bevel: 0.034, dome: 0.4, cutDepth: 0.3 }); bake(13, PORT.w, portRelief); await breathe();
   const enc = buildEnclosure(ctx, mats, add, q); await breathe(); const kar = buildRockFloor(ctx, mats, add, q), say = buildTroughRoom(ctx, mats, add, q); await breathe(); const hs = buildHouses(ctx, mats, add, q); await breathe(); const vil = buildVillage(ctx, mats, add, q), qu = buildQuarry(ctx, mats, add, q), kite = buildKite(ctx, mats, add, q); buildCairn(ctx, mats, add);
   root.traverse((m) => { if (m.isMesh) m.frustumCulled = m.name !== 'player-pillar-stone' && m.name !== 'sledge' && m.name !== 'wedges'; }); root.updateMatrixWorld(true);
@@ -29,8 +29,8 @@ export async function createArch(ctx) {
   let motif = 'fox', stock = 'fox', design = null, baked = null; const own = qu.api; own._bake = () => { const mine = motif === 'own' && design, id = mine ? design : COMPOSE[motif] ? motif : stock; if (baked === id) return; baked = id; bake(12, RING.w, mine ? composeOwn(design) : COMPOSE[id]); };
   own.setMotif = (id) => { if (!COMPOSE[id] && id !== 'own') return; motif = id; if (id !== 'own') stock = id; own.own.data.motif = id; if (own.stage >= 3) own._bake(); }; /** the player's drawing (cleanDesign format); shown while the motif is 'own' */ own.setDesign = (d) => { d = d?.items?.length ? d : null; if (JSON.stringify(d) === JSON.stringify(design)) return; design = d && { v: 1, items: d.items.map((i) => i.slice()) }; if (motif === 'own' && own.stage >= 3) own._bake(); }; own.setGlow = (k) => { mats.uGlow.value[12] = k; }; own.setStage(0, 0); own.own.data.motif = motif;
   // ---- registry
-  const glow = mats.uGlow.value, pillars = enc.pillars.map((p) => ({ i: p.i, x: p.x, z: p.z, y: p.y, h: p.h, motif: p.motif, central: !!p.central, setGlow(k) { glow[p.layer] = k; } })), I = ctx.interact;
-  for (const p of pillars) I.add({ id: 'pillar-' + p.i, kind: 'pillar', x: p.x, z: p.z, y: p.y, r: 2.0, data: { i: p.i, motif: p.motif, central: p.central } });
+  const glow = mats.uGlow.value, pillars = enc.pillars.map((p) => ({ i: p.i, x: p.x, z: p.z, y: p.y, h: p.h, motif: p.motif, central: !!p.central, raised: p.raised || null, setGlow(k) { glow[p.layer] = k; } })), I = ctx.interact;
+  for (const p of pillars) I.add({ id: 'pillar-' + p.i, kind: 'pillar', x: p.x, z: p.z, y: p.y, r: 2.0, data: { i: p.i, motif: p.motif, central: p.central, raised: p.raised } });
   I.add({ id: 'rite-ancestors', kind: 'ritual', x: E.x, z: E.z + 0.2, y: enc.floor, r: 1.7, pri: 0.2, data: { id: 'ancestors' } }); I.add({ id: 'rite-story', kind: 'ritual', x: vil.fire.x, z: vil.fire.z, y: vil.fire.y, r: 3, data: { id: 'story' } }); I.add({ id: 'rite-feast', kind: 'ritual', x: vil.fire.x, z: vil.fire.z, y: vil.fire.y, r: 3, data: { id: 'feast' } });
   I.add({ id: 'rite-pour', kind: 'ritual', x: kar.basin[0], z: kar.basin[1], y: kar.basinY, r: 1.7, pri: 0.3, data: { id: 'pour' } }); I.add({ id: 'know-pole', kind: 'knowledge', x: say.pole[0], z: say.pole[1], y: say.floor, r: 1.4, pri: -0.1, data: { card: 'totem_pole' } }); I.add({ id: 'rite-raising', kind: 'ritual', x: qu.socket.x, z: qu.socket.z, y: enc.floor + enc.benchH, r: 2.4, pri: 0.3, data: { id: 'raising' } });
   const firePlaces = [vil.fire, ...hs.fires, ...enc.fires, say.fire];

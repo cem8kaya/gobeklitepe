@@ -11,7 +11,7 @@ import { nameTo } from './net.js';
 import { portrait } from './portrait.js';
 import { lessonName } from './social.js';
 import { paintScene } from './scenes.js';
-import { L, Lraw, low, num, pick, STATS, t } from './strings.js';
+import { L, lang, Lraw, low, num, pick, STATS, t } from './strings.js';
 import { levels } from './villager.js';
 
 const GROOVE = [84, 66, 46], SIGN = { spring: 'leaf', summer: 'sun', autumn: 'tree', winter: 'snow' };
@@ -87,9 +87,10 @@ function heirPage(heirs, done, canStay = 'y_stay') {
 }
 /** opened again from the memory panel on the first day of a new year */
 export const heirScreen = (ui, heirs) => overlay(ui, 'one', t('y_full'), 24, (done) => heirPage(heirs, done));
-/** p = game.passOn(id): eight winters in four lines */
+const names = (l) => (l.length < 2 ? l[0] : `${l.slice(0, -1).join(', ')} ${lang.v === 'en' ? 'and' : 've'} ${l.at(-1)}`);
+/** p = game.passOn(id): eight winters in a few lines */
 export function generationScreen(ui, p) {
   const H = Content.HEIR_TEXT, n = Lraw(p.heir.name), put = (o, m) => { let s = Lraw(o); for (const k in m) s = s.replace(`{${k}}`, m[k]); return s; };
-  return overlay(ui, 'one', n, 25, (done) => [h('div.tx.wide', h('h2', n), h('div.heirs.solo', h('img.face', { src: portrait(p.heir.id, { w: 220, crop: 'bust', sign: false }).toDataURL(), alt: '' }), h('div.scroll', { tabindex: 0 }, h('p.article', put(H.passed, { n })), h('p', put(H.wed, { n: Lraw(p.other.name), p: nameTo(p.other.site) })), h('p', put(H.small, { a: childName('v11', p.gen), b: childName('v12', p.gen) })), h('p', Lraw(H.morning)))), h('div.acts', h('button.btn.main', { onclick: () => done() }, t('y_morning'))))]);
+  return overlay(ui, 'one', n, 25, (done) => [h('div.tx.wide', h('h2', n), h('div.heirs.solo', h('img.face', { src: portrait(p.heir.id, { gen: p.gen - 1, w: 220, crop: 'bust', sign: false }).toDataURL(), alt: '' }), h('div.scroll', { tabindex: 0 }, h('p.article', put(H.passed, { n })), h('p', put(H.wed, { n: Lraw(p.other.name), p: nameTo(p.other.site) })), h('p', put(H.small, { a: childName('v11', p.gen), b: childName('v12', p.gen) })), h('p', p.gone?.length ? put(p.gone.length > 1 ? H.gone : H.goneOne, { a: names(p.gone.map((x) => x.from)), b: names(p.gone.map((x) => x.to)) }) : Lraw(H.grey)), p.stone ? h('p', Lraw(H.stone[p.stone])) : null, h('p', Lraw(H.morning)))), h('div.acts', h('button.btn.main', { onclick: () => done() }, t('y_morning'))))]);
 }
 export const GENERATIONS = CHILD_NAMES.length;

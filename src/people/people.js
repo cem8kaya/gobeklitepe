@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { HEARTH, HOUSES, ENCLOSURE, QUARRY, PLOTS, PATHS, SITE, ringSocket } from '../world/layout.js';
 import { RESIDENTS, residentsOf } from '../data/network.js';
 import { VILLAGER_DEFS } from './villagers.js';
-import { PLAYER_LOOK, HEIR_LOOKS, LOOKS } from './looks.js';
+import { PLAYER_LOOK, HEIR_LOOKS, lookOf } from './looks.js';
 import { Human, grow } from './human.js';
 import { simplifierReady } from './builder.js';
 import { plan, guestPlan, TICK, spot, seat } from './schedule.js';
@@ -28,15 +28,15 @@ class Villager {
 }
 export async function createPeople(ctx) {
   await simplifierReady; const scene = ctx.scene, rng = mulberry32(ctx.seed + 71), yieldNow = () => new Promise((r) => setTimeout(r)); let q = ctx.quality === 'low' ? 0.72 : 1;
-  const player = new Human({ ...(HEIR_LOOKS[ctx.heir] || PLAYER_LOOK), detail: q }); scene.add(player.root); player.root.position.copy(ctx.playerPos); const villagers = [];
-  const abroad = SITE.id !== 'home', cast = abroad ? residentsOf(SITE.id) : VILLAGER_DEFS, lookOf = (d) => ({ id: d.id, sex: d.sex, age: d.age, ...LOOKS[d.id], detail: (d.age === 'child' ? 0.8 : 0.9) * q });
-  for (let i = 0; i < cast.length; i++) { const d = cast[i]; await yieldNow(); const h = new Human(lookOf(d)); scene.add(h.root); villagers.push(new Villager(d, h, i, ctx)); }
+  const player = new Human({ ...(HEIR_LOOKS[ctx.line?.heir] || PLAYER_LOOK), detail: q }); scene.add(player.root); player.root.position.copy(ctx.playerPos); const villagers = [];
+  const abroad = SITE.id !== 'home', cast = abroad ? residentsOf(SITE.id) : VILLAGER_DEFS, look1 = (d) => ({ id: d.id, sex: d.sex, age: d.age, ...lookOf(d.id, ctx.line?.gen), detail: (d.age === 'child' ? 0.8 : 0.9) * q });
+  for (let i = 0; i < cast.length; i++) { const d = cast[i]; await yieldNow(); const h = new Human(look1(d)); scene.add(h.root); villagers.push(new Villager(d, h, i, ctx)); }
   const nav = new Nav(ctx), P = { x: 0, z: 0 }; let seq = cast.length, W = null, wn = -1, settled = 0, waited = !abroad; const queue = [];
   /** what stands here: looked at again when colliders were added */
   const here = () => { if (!W || wn !== nav.n) { nav.sync(); wn = nav.n; W = survey(ctx, usable); } return W; }, usable = (x, z) => nav.usable(x, z, 0.3);
   // ---- people who join later (companion, guests) are made in small steps, one per frame
-  function join(def, then) { queue.push({ def, then, it: grow(lookOf(def)) }); }
-  function buildStep() { const j = queue[0], r = j.it.next(); if (!r.done) return; queue.shift(); const h = new Human(lookOf(j.def), r.value), v = new Villager(j.def, h, seq++, ctx); scene.add(h.root); villagers.push(v); byId.set(v.id, v); j.then(v); ctx.emit?.('people:join', { npc: v.id, as: v.company ? 'company' : 'visitor' }); }
+  function join(def, then) { queue.push({ def, then, it: grow(look1(def)) }); }
+  function buildStep() { const j = queue[0], r = j.it.next(); if (!r.done) return; queue.shift(); const h = new Human(look1(j.def), r.value), v = new Villager(j.def, h, seq++, ctx); scene.add(h.root); villagers.push(v); byId.set(v.id, v); j.then(v); ctx.emit?.('people:join', { npc: v.id, as: v.company ? 'company' : 'visitor' }); }
   function part(v) { const i = villagers.indexOf(v); if (i < 0) return; villagers.splice(i, 1); byId.delete(v.id); v.bow?.geometry.dispose(); v.human.dispose(); scene.remove(v.human.root); ctx.interact?.remove('npc-' + v.id); ctx.emit?.('people:leave', { npc: v.id }); } let gather = null, lastHour = null, searches = 0, first = true;
   // ropes for hauling (one mesh, two lines)
   const ropeMat = new THREE.MeshStandardMaterial({ color: '#a08758', roughness: 0.95 }), RN = 34, RS = 5, rg = new THREE.BufferGeometry(), rp = new Float32Array(2 * RN * RS * 3), ri = []; for (let k = 0; k < 2; k++) for (let j = 0; j < RN - 1; j++) for (let i = 0; i < RS; i++) { const o = k * RN * RS, a = o + j * RS + i, b = o + j * RS + (i + 1) % RS, c = a + RS, d = b + RS; ri.push(a, b, c, b, d, c); } rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(rp.length), 3)); rg.setIndex(ri); const rope = new THREE.Mesh(rg, ropeMat); rope.visible = false; rope.castShadow = true; rope.frustumCulled = false; scene.add(rope);

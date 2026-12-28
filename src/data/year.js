@@ -1,5 +1,6 @@
 // v0.5 "Yılın çarkı": the order of the seasons, what keeps and what rots, what the weeks between two seasons ask of a household,
 // the trial plot and the next generation. Shared ids and numbers, pure data.
+import { FOLK, kin } from './kin.js';
 /** the way the year really goes; SEASON_IDS in seasons.js is sorted by difficulty instead */
 export const YEAR = ['spring', 'summer', 'autumn', 'winter'];
 /** days one lives through in every season. The weeks between are told, not played */
@@ -51,8 +52,8 @@ export const HEIR = {
 export const CHILD_NAMES = [['Lilu', 'Beno'], ['Zelu', 'Dabo'], ['Tilu', 'Arro'], ['Emmu', 'Kiso']];
 const SLOT = { v11: 0, v12: 1 };
 export const childName = (id, gen = 1) => CHILD_NAMES[(Math.max(1, gen) - 1) % CHILD_NAMES.length][SLOT[id] ?? 0];
-/** texts were written for the first two children: put in the names of this generation */
-export function renameChildren(text, gen = 1) {
-  const now = CHILD_NAMES[(Math.max(1, gen) - 1) % CHILD_NAMES.length]; return now === CHILD_NAMES[0] ? text : text.replace(/(?<!\p{L})(Lilu|Beno)(?!\p{L})/gu, (n) => now[n === 'Lilu' ? 0 : 1]);
-}
+/** texts were written for the people of the first generation: put in the names of this one */
+const FIRST = { Lilu: 'v11', Beno: 'v12', ...Object.fromEntries(Object.keys(FOLK).map((id) => [FOLK[id][0][0], id])) }, NAMED = new RegExp(`(?<!\\p{L})(${Object.keys(FIRST).join('|')})(?!\\p{L})`, 'gu');
+export const nameNow = (id, gen = 1) => (SLOT[id] != null ? childName(id, gen) : kin(id, gen).name);
+export const renamePeople = (text, gen = 1) => (gen > 1 ? text.replace(NAMED, (n) => nameNow(FIRST[n], gen)) : text);
 export const namesChild = (text) => /(?<!\p{L})(Lilu|Beno)(?!\p{L})/u.test(text);
