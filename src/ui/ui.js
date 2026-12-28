@@ -9,6 +9,7 @@ import { createLoading, createTitle, creditsBody, endScreen } from './title.js';
 import { runMini } from './mini.js';
 import { createTouch } from './touch.js';
 import { installGuard } from './guard.js';
+import { access, installKeys, setAccess } from './access.js';
 import { createVillager } from './villager.js';
 import { reliefEditor } from './relief_edit.js';
 import { SKILL_SIGN } from './hands.js';
@@ -20,7 +21,7 @@ import * as Content from '../data/content.js';
 export function createUI(opts = {}) {
   lang.v = opts.lang === 'en' ? 'en' : 'tr'; document.documentElement.lang = lang.v;
   if (!document.getElementById('gt-css')) { const s = h('style', { id: 'gt-css' }); s.textContent = CSS; document.head.append(s); }
-  installGuard(); const root = opts.root || document.body, el = h('div.gt.mouse', { style: textures() }), fade = h('div.fade'); root.append(el);
+  installKeys(); installGuard(); const root = opts.root || document.body, el = h('div.gt.mouse', { style: textures() }), fade = h('div.fade'); root.append(el);
   const ui = {
     opts, el, root: el, actions: {}, touch: null, game: null, mini: null, cardOpen: null, endOpen: false, trip: null, closedAt: -1e9, getCtx: () => opts.getCtx?.(),
     settings: { quality: opts.quality || 'high', volume: opts.volume ?? .8, sens: opts.sens ?? 1, invert: !!opts.invert },
@@ -47,6 +48,8 @@ export function createUI(opts = {}) {
     /** one conversation: {npc, line:{tr,en}} -> resolves when it is over */
     villager: (o) => vill.open(o), get talkingTo() { return vill.npc; },
     showEnd(o) { closeAll(); return endScreen(ui, o || {}); },
+    /** {text, contrast, calm, ease, tap, keys}, see access.js */
+    setAccess(o, tell = true) { setAccess(o); const D = access; el.dataset.text = D.text; el.classList.toggle('hc', D.contrast); el.classList.toggle('calm', D.calm); hud.relang(); guide.relang(); if (tell) opts.onSettings?.({ access: { ...D } }); },
     dialog, setLang, changeLang(v) { setLang(v); opts.onSettings?.({ lang: v }); }, changeSetting(k, v) { ui.settings[k] = v; opts.onSettings?.({ [k]: v }); }, creditsBody: () => creditsBody(ui),
   };
   const heard = new WeakSet(), dialogs = [], hud = createHud(ui), title = createTitle(ui), loading = createLoading(ui), panels = ui.panels = createPanels(ui), vill = createVillager(ui), guide = ui.guide = createGuideCard(ui); let touch = null; hud.el.append(guide.el);
@@ -83,5 +86,5 @@ export function createUI(opts = {}) {
     else if (title.open) { if (e.code === 'Escape') used = title.back(); else if (e.code.startsWith('Arrow')) used = arrowFocus(box, e.code); }
     if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
-  ui.sync = sync; sync(); return ui;
+  ui.sync = sync; ui.setAccess(opts.access || {}, false); sync(); return ui;
 }

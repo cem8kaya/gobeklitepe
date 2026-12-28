@@ -1,11 +1,12 @@
 // Tiny DOM helpers and the generated materials used as CSS backgrounds.
+import { access } from './access.js';
 import { PIG, brush, hide, pebble, pigment, slab, tablet, url } from './stone.js';
 /** h('div.a.b', {onclick, 'aria-label'}, child, 'text', [..]) */
 export function h(tag, props, ...kids) {
   const [name, ...cls] = tag.split('.'), e = document.createElement(name || 'div'); if (cls.length) e.className = cls.join(' ');
   if (props && (typeof props === 'string' || props.nodeType || Array.isArray(props))) { kids.unshift(props); props = null; }
   if (name === 'button') e.type = 'button';
-  for (const k in props || {}) { const v = props[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'style') for (const s in v) s.startsWith('--') ? e.style.setProperty(s, v[s]) : (e.style[s] = v[s]); else if (k === 'cls') e.className += ' ' + v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v); }
+  for (const k in props || {}) { const v = props[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'style') for (const s in v) s.startsWith('--') ? e.style.setProperty(s, v[s]) : (e.style[s] = s === 'fontSize' && /^[\d.]+px$/.test(v[s]) ? `calc(${v[s]}*var(--fs,1))` : v[s]); else if (k === 'cls') e.className += ' ' + v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v); }
   const put = (c) => { if (c == null || c === false || c === '') return; if (Array.isArray(c)) c.forEach(put); else e.append(c.nodeType ? c : document.createTextNode(String(c))); }; put(kids); return e;
 }
 /** pigment sign as a decorative element */
@@ -30,7 +31,7 @@ export function textures() {
 }
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const lerp = (a, b, k) => a + (b - a) * k;
-export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = () => access.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const coarse = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 export const FOCUS = 'button:not([disabled]),input:not([disabled]),a[href],[tabindex="0"]';
 /** arrow keys move focus to the nearest focusable neighbour in that direction */

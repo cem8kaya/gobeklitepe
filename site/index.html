@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobeklitepe - Anadolu: MÖ 9500'de bir yaşam</title>
+<meta name="description" content="Göbeklitepe çevresinde, MÖ 9500 dolaylarında geçen, tarayıcıda çalışan üç boyutlu günlük yaşam oyunu. Türkçe ve İngilizce, ücretsiz.">
+<meta property="og:title" content="Gobeklitepe - Anadolu">
+<meta property="og:description" content="MÖ 9500 dolaylarında bir taş tepede günlük hayat. Tarayıcıda çalışır.">
+<meta property="og:image" content="img/halka.jpg">
+<style>
+@font-face{font-family:"Faculty Glyphic";font-display:swap;src:url(faculty-glyphic-latin-ext.woff2) format("woff2");unicode-range:U+100-113,U+116-130,U+132-137,U+139-13E,U+141-148,U+14C-151,U+154-165,U+168-17E,U+218-21B}
+@font-face{font-family:"Faculty Glyphic";font-display:swap;src:url(faculty-glyphic-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2018-201E,U+2026}
+:root{--lime:#ded3b8;--lime2:#cfc2a3;--soot:#17130f;--ink:#2a2019;--ink2:#54432f;--ochre:#7f2613;--bone:#f2e9d6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--lime);color:var(--ink);font:18px/1.6 "Faculty Glyphic",Optima,Candara,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul,figure{margin:0;font-weight:400}ul{padding:0;list-style:none}img{display:block;width:100%;height:auto}a{color:var(--ochre)}:focus-visible{outline:3px solid var(--ochre);outline-offset:4px;border-radius:4px}
+html[lang=tr] [data-l=en],html[lang=en] [data-l=tr]{display:none}
+.w{width:min(1120px,100% - 40px);margin-inline:auto}
+header{position:relative;color:var(--bone);background:var(--soot)}header img{height:min(88vh,56.25vw + 180px);min-height:480px;object-fit:cover;object-position:34% 50%}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(23,19,15,.9),rgba(23,19,15,.3) 42%,rgba(23,19,15,0) 64%)}
+.over{position:absolute;inset:auto 0 0;z-index:1;padding-bottom:clamp(28px,6vh,64px)}h1{font-size:clamp(38px,6.4vw,82px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}.over p{max-width:46ch;margin:14px 0 24px;font-size:clamp(17px,1.6vw,21px);line-height:1.5}
+.play{display:inline-block;padding:14px 30px 16px;background:var(--ochre);color:var(--bone);text-decoration:none;font-size:20px;line-height:1.2;border-radius:52% 48% 50% 46%/18% 22% 16% 20%;transition:background .15s}.play:hover{background:#9a3018}header :focus-visible{outline-color:var(--bone)}
+.lang{position:absolute;z-index:2;right:max(20px,calc(50% - 560px));top:18px;display:flex;gap:4px}.lang button{font:inherit;font-size:16px;color:var(--bone);background:rgba(23,19,15,.5);border:0;padding:8px 14px 9px;min-width:46px;min-height:44px;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ochre)}
+.lead{padding:clamp(48px,8vw,104px) 0 clamp(32px,5vw,64px)}.lead p{max-width:34ch;font-size:clamp(23px,3vw,36px);line-height:1.34;text-wrap:pretty}
+.row{display:grid;grid-template-columns:7fr 4fr;gap:clamp(18px,3.4vw,52px);align-items:end;margin-bottom:clamp(52px,8vw,112px)}.row.r{grid-template-columns:4fr 7fr}.row.r figure{order:2}h2{font-size:clamp(25px,2.6vw,34px);line-height:1.18;margin-bottom:12px;text-wrap:balance}.row p{max-width:38ch}.row p+p{margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,32px);margin-bottom:clamp(52px,8vw,112px)}.pair img{aspect-ratio:16/10;object-fit:cover}.pair h2{margin-top:16px;font-size:clamp(21px,2vw,26px)}
+.dark{background:var(--soot);color:var(--bone);padding:clamp(48px,7vw,96px) 0}.dark h2{max-width:20ch}.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,44px);margin-top:34px}.ev li{border-top:3px solid var(--ochre);padding-top:14px}.ev b{font-weight:400;font-size:21px;display:block;margin-bottom:6px}.ev li:nth-child(2){border-top-style:dashed}.ev li:nth-child(3){border-top-style:dotted}.dark p{max-width:60ch;color:#d9ccb2}
+.facts{padding:clamp(48px,7vw,96px) 0;display:grid;grid-template-columns:4fr 7fr;gap:clamp(18px,3.4vw,52px)}.facts li{padding:12px 0;border-bottom:1.5px solid rgba(66,48,32,.28);display:grid;grid-template-columns:minmax(120px,11ch) 1fr;gap:18px}.facts li span:first-child{color:var(--ink2)}
+footer{background:var(--lime2);padding:34px 0 46px;font-size:16px;color:var(--ink2)}footer .w{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}footer p{max-width:62ch}
+@media (max-width:760px){.row,.row.r,.pair,.ev,.facts{grid-template-columns:1fr}.row.r figure{order:0}.row{align-items:start}.facts li{grid-template-columns:1fr;gap:0}header img{height:78vh;object-position:30% 50%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-set="tr" aria-pressed="true" lang="tr">TR</button><button type="button" data-set="en" aria-pressed="false" lang="en">EN</button></div>
+  <img src="img/halka.jpg" width="1280" height="720" alt="">
+  <div class="over"><div class="w"><h1>Gobeklitepe - Anadolu</h1>
+    <p data-l="tr">On bir bin beş yüz yıl önce, bir taş tepenin eteğinde bir köy. Ateşin başında sana yer açtılar.</p><p data-l="en" lang="en">Eleven and a half thousand years ago, a village at the foot of a hill of stones. They have made room for you by the fire.</p>
+    <a class="play" href="../"><span data-l="tr">Oyuna başla</span><span data-l="en" lang="en">Start playing</span></a></div></div>
+</header>
+<main>
+  <section class="lead w"><p data-l="tr">Ne metal var, ne çömlek, ne tarla. Taş var, deri var, ateş var, bir de on iki komşu.</p><p data-l="en" lang="en">There is no metal, no pottery, no field. There is stone, hide and fire, and there are twelve neighbours.</p></section>
+  <section class="row w"><figure><img src="img/ates.jpg" width="1280" height="720" loading="lazy" alt="Gece ortak ocağın çevresinde oturan köylüler"></figure><div>
+    <div data-l="tr"><h2>Bir gün, közü uyandırmakla başlar</h2><p>Sabah toplanır, avlanır, öğle sıcağında gölgede oturur, öğleden sonra taş ocağında çalışırsın. Akşam yemeğini paylaşır, Oma'nın anlattığını dinlersin.</p><p>Komşuların bir şey ister, değiş tokuş yapar, işe yardıma gelir. Tek başına kış çıkmaz.</p></div>
+    <div data-l="en" lang="en"><h2>A day begins by waking the ember</h2><p>You gather and hunt in the morning, sit in the shade at noon and work at the quarry in the afternoon. In the evening you share your food and listen to what Oma has to tell.</p><p>Your neighbours ask for things, exchange things and come to help. Nobody gets through a winter alone.</p></div></div></section>
+  <section class="pair w"><div><img src="img/yonga.jpg" width="960" height="540" loading="lazy" alt="Çakmaktaşı aletin kenarı düzeltiliyor"><div data-l="tr"><h2>Taşı kendi elinle yontarsın</h2><p>Çekirdeği açar, yongayı koparır, kenarı düzeltirsin. Elin alıştıkça aletin de iyileşir.</p></div><div data-l="en" lang="en"><h2>You knap the stone yourself</h2><p>Open the core, strike the flake, trim the edge. As your hands learn, your tools get better.</p></div></div>
+    <div><img src="img/kabartma.jpg" width="1056" height="644" loading="lazy" alt="Dikilitaş için kabartma çizim ekranı"><div data-l="tr"><h2>Dikilitaşın kabartmasını sen çizersin</h2><p>Köy taşı söker, taşır ve birlikte diker. Senden sonra gelenler onu halkada bulur ve kendi taşını onun yanına getirir.</p></div><div data-l="en" lang="en"><h2>You draw the relief of the pillar</h2><p>The village frees the stone, hauls it and raises it together. Those who come after you find it in the ring and bring their own beside it.</p></div></div></section>
+  <section class="row r w"><figure><img src="img/kis.jpg" width="1280" height="720" loading="lazy" alt="Karla kaplı köy"></figure><div>
+    <div data-l="tr"><h2>Mevsimler döner, kuşaklar değişir</h2><p>Altı günde bir mevsim biter. Et kurutulur, odun yığılır, pelerin dikilir. Yıl tamamlanınca yaşam, öğrettiğin çocuklardan biriyle sürebilir.</p></div>
+    <div data-l="en" lang="en"><h2>Seasons turn, generations follow</h2><p>A season lasts six days. Meat is dried, wood is stacked, a cloak is sewn. Once the year is complete, life can go on with one of the children you taught.</p></div></div></section>
+  <section class="row w"><figure><img src="img/karahan.jpg" width="1280" height="720" loading="lazy" alt="Karahantepe'deki büyük yapının içi"></figure><div>
+    <div data-l="tr"><h2>Komşu tepelere yürünür</h2><p>Karahantepe, Sayburç ve Çakmaktepe'nin her birinin kendi yapıları, altı sakini ve ortak bir töreni var. Yolu ufuktaki tepelere bakarak bulursun.</p></div>
+    <div data-l="en" lang="en"><h2>The other hills are a walk away</h2><p>Karahantepe, Sayburç and Çakmaktepe each have their own buildings, six residents and a rite they share. You find the way by the hills on the horizon.</p></div></div></section>
+  <section class="dark"><div class="w"><div data-l="tr"><h2>Ne biliyoruz, neyi uydurduk?</h2><p>Oyundaki bilgi taşlarının her biri hangi kazıya dayandığını ve ne kadar kesin olduğunu söyler.</p></div><div data-l="en" lang="en"><h2>What is known, and what did we make up?</h2><p>Every knowledge stone in the game names the excavation it rests on and says how certain it is.</p></div>
+    <ul class="ev"><li><div data-l="tr"><b>Sağlam kanıt</b>Dikilitaşlar, kabartmalar, ceylan avı, yabani tahılın öğütülmesi.</div><div data-l="en" lang="en"><b>Strong evidence</b>The pillars, the reliefs, the hunting of gazelles, the grinding of wild grain.</div></li><li><div data-l="tr"><b>Tartışmalı</b>İş şölenleri, mayalı içecek, tepede yıl boyu kaç kişinin yaşadığı.</div><div data-l="en" lang="en"><b>Debated</b>Work feasts, brewed drink, how many people lived on the hill all year.</div></li><li><div data-l="tr"><b>Canlandırma</b>Kişilerin adları, konuşmaları, törenlerin nasıl yapıldığı.</div><div data-l="en" lang="en"><b>Reconstruction</b>The names of the people, their words, how the rites were held.</div></li></ul></div></section>
+  <section class="facts w"><div><h2 data-l="tr">Bilmen gerekenler</h2><h2 data-l="en" lang="en">Good to know</h2><a class="play" href="../"><span data-l="tr">Oyuna başla</span><span data-l="en" lang="en">Start playing</span></a></div>
+    <ul data-l="tr"><li><span>Nerede</span><span>Tarayıcıda. Bilgisayar, tablet ya da telefon; kurulum yok, üyelik yok.</span></li><li><span>Ücret</span><span>Ücretsiz. Reklam da yok.</span></li><li><span>Kaydın</span><span>Yalnızca kendi cihazında durur. Oyun açıldıktan sonra ağa bağlanmaz.</span></li><li><span>İlk kez mi?</span><span>Yeni yaşama başlarken "Bana yolu göster" de. Rehber on dört kısa adımda gösterir.</span></li><li><span>Erişim</span><span>Yazı boyutu, karşıtlık, az hareket, zamanlama yardımı ve tuş değiştirme var.</span></li><li><span>Ses</span><span>Müzik yok; rüzgâr, su, taş ve ateş var. Kulaklık yakışır.</span></li></ul>
+    <ul data-l="en" lang="en"><li><span>Where</span><span>In the browser, on a computer, tablet or phone. Nothing to install, no account.</span></li><li><span>Price</span><span>Free, and without advertising.</span></li><li><span>Your save</span><span>Stays on your own device. Once open, the game does not use the network.</span></li><li><span>First time?</span><span>Choose "Show me the way" when a new life begins. The guide takes fourteen short steps.</span></li><li><span>Access</span><span>Size of the words, contrast, less motion, help with timing and changeable keys.</span></li><li><span>Sound</span><span>No music; wind, water, stone and fire. Headphones suit it.</span></li></ul></section>
+</main>
+<footer><div class="w"><p data-l="tr">Ticari olmayan bir projedir. Bütün görüntü ve sesler kodla üretilir; bu sayfadaki resimler oyunun içinden alındı. Kaynakların ve lisansların tamamı oyunun Kaynaklar sayfasında.</p><p data-l="en" lang="en">A non-commercial project. All images and sounds are made in code; the pictures on this page were taken inside the game. All sources and licences are listed on its Sources page.</p></div></footer>
+<script>
+const set = (l) => { document.documentElement.lang = l; for (const b of document.querySelectorAll('[data-set]')) b.setAttribute('aria-pressed', String(b.dataset.set === l)); };
+let first = 'tr'; try { first = JSON.parse(localStorage['gobeklitepe.settings'] || '{}').lang || (/^tr/i.test(navigator.language) ? 'tr' : 'en'); } catch { /* no storage: Turkish */ }
+set(first === 'en' ? 'en' : 'tr'); for (const b of document.querySelectorAll('[data-set]')) b.onclick = () => set(b.dataset.set);
+</script>
+</body>
+</html>

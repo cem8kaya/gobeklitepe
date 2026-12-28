@@ -353,9 +353,10 @@ export function seasonCommunity(g) {
   const s = g.state, C = s.community, P = g.priv.community; Object.assign(C, { requests: [], helpers: [], taught: {} }); Object.assign(P, { day: s.day, handed: {}, asked: {}, lastReq: {}, favour: {}, news: [] }); for (const id of IDS) restock(g, id); askAround(g, false); P.news = [];
 }
 /** v0.5: a new generation. The grown-ups have known the heir since birth; the two children are new, and nobody has taught them yet */
-export function passRelations(g, [base, k]) {
+export function passRelations(g, [base, k], gone = []) {
   const s = g.state, C = s.community, P = g.priv.community; for (const id in C.rel) C.rel[id] = r1(CHILDREN.includes(id) ? 14 : IDS.includes(id) ? Math.min(84, base + k * C.rel[id]) : k * C.rel[id]);
   for (const id of CHILDREN) { delete C.met[id]; delete C.visits[id]; for (const l of LESSON_IDS) C.lessons[id][l] = 0; } P.weak = {};
+  for (const id of gone) { C.rel[id] = r1(Math.min(C.rel[id], base + 10)); delete C.met[id]; delete C.visits[id]; }   // somebody younger does their work now: known from childhood, but not yet a friend
 }
 /** told once the player is awake and the day has begun */
 export function communityNews(g) {

@@ -12,6 +12,7 @@ import { rngNext } from './rng.js';
 import { START_HOUR, phaseAt } from './clock.js';
 import { initWeather } from './weather.js';
 import { portionOf } from './inventory.js';
+import { freeSocket, passed, withStone } from '../data/kin.js';
 import { CHILDREN, seasonCommunity, stepCommunity, passRelations } from './community.js';
 import { stepNetwork, tie } from './network.js';
 import { newDayTasks } from './tasks.js';
@@ -26,6 +27,17 @@ export const freshYear = (season) => ({ start: season, turns: 0, from: 1, gen: 1
 export const freshYearPriv = () => ({ base: {}, pick: 0.5, told: 0 });
 /** a save from before the seasons turned has its whole season still ahead of it */
 export function adoptYear(state, priv) { state.year.start = state.season; state.year.from = state.day; priv.year.base = { ...state.stats }; }
+
+/** the stone the last ones raised takes its place among the old ones, and another place in the ring falls empty. An unfinished stone waits for the heir */
+function leaveStone(s, gen, name) {
+  const p = s.pillar; if (p.stage < 5) return p.stage || p.progress ? 'left' : 'none';
+  s.raised = withStone(s.raised, { gen, name, motif: p.motif || 'fox', design: p.motif === 'own' && s.design ? structuredClone(s.design) : null, socket: freeSocket(s.raised) });
+  s.pillar = { stage: 0, progress: 0, motif: null }; s.won = false; return 'new';
+}
+/** a save of v0.5: the stone of the generation before is still in the player's place, and there is nothing left to do at the quarry */
+/** the raised stones of a saved state, also of an older save that has not been opened yet */
+export function stonesOf(s) { if (s.raised) return s.raised; if (!s.year) return []; const c = { year: s.year, pillar: { ...s.pillar }, design: s.design, raised: [] }; adoptStone(c); return c.raised; }
+export function adoptStone(s) { const l = s.year.line.at(-1); if (l?.pillar && s.pillar.stage >= 5) leaveStone(s, l.gen, l.name); }
 
 // ---- where in the year ----
 /** the choice of the first season goes on being felt; the first season itself is as it always was */
@@ -153,9 +165,9 @@ export function passOn(g, child) {
   const s = g.state, Y = s.year; if (s.over) return no(R.over); if (!CHILDREN.includes(child)) return no(YEAR_TEXT.noChild); if (!canPass(g)) return no(YEAR_TEXT.notNow);
   const H = heirs(g), heir = H.find((h) => h.id === child), other = H.find((h) => h.id !== child), T0 = s.network.ties, site = [...SITE_IDS].sort((a, b) => T0[b] - T0[a])[0], best = Object.keys(SKILLS).sort((a, b) => s.skills[b] - s.skills[a])[0];
   Y.line.push({ gen: Y.gen, name: Y.name, years: Math.floor(Y.turns / 4), day: s.day, pillar: s.pillar.stage >= 5, house: (s.house?.stage ?? 0) >= 4, best: s.skills[best] >= 20 ? best : null, heir: heir.name, wed: site });
-  g.asleep = true; Y.gen++; Y.name = heir.name; Y.who = child; Y.turns = 0; Y.start = s.season; Y.handover = false; Object.assign(s.skills, heir.skills);
+  const stone = leaveStone(s, Y.gen, Y.name); g.asleep = true; Y.gen++; Y.name = heir.name; Y.who = child; Y.turns = 0; Y.start = s.season; Y.handover = false; Object.assign(s.skills, heir.skills);
   for (const id of [...FOODS, 'seed']) { const n = have(s, id), keep = id === 'seed' ? 1 : KEEP[id].keep * HEIR.store; if (n) takeAway(g, id, n - Math.floor(n * keep)); } const wood = have(s, 'wood'); takeAway(g, 'wood', Math.floor(wood / 2));
   for (const id of SITE_IDS) T0[id] = r2(T0[id] * HEIR.tie); T0[site] = r2(Math.min(100, T0[site] + HEIR.wed)); for (const id of SITE_IDS) s.network.visited[id] = 0; for (const f of ['did_journey_first', 'did_journey_all']) delete g.priv.flags[f];
-  passRelations(g, HEIR.rel); const v = s.vitals; Object.assign(v, { health: 100, hunger: 76, water: 68, energy: 95, warmth: 49, breath: 100, bond: Math.round(HEIR.bond[0] + HEIR.bond[1] * v.bond) }); if (s.trial && s.trial.stage !== 'empty') s.trial = { ...freshTrial(), kept: s.trial.kept, crops: s.trial.crops };
-  startSeason(g); g.asleep = false; g.emit('generation', { gen: Y.gen, who: child }); return { ok: true, reason: null, gen: Y.gen, heir, other: { ...other, site }, years: HEIR.years };
+  const gone = passed(Y.gen); passRelations(g, HEIR.rel, gone.map((x) => x.id)); const v = s.vitals; Object.assign(v, { health: 100, hunger: 76, water: 68, energy: 95, warmth: 49, breath: 100, bond: Math.round(HEIR.bond[0] + HEIR.bond[1] * v.bond) }); if (s.trial && s.trial.stage !== 'empty') s.trial = { ...freshTrial(), kept: s.trial.kept, crops: s.trial.crops };
+  startSeason(g); g.asleep = false; g.emit('generation', { gen: Y.gen, who: child }); return { ok: true, reason: null, gen: Y.gen, heir, other: { ...other, site }, years: HEIR.years, stone, gone };
 }

@@ -134,3 +134,9 @@ Kuşak geçişi, sekiz kış, çocukların becerileri devralması ve komşu tepe
 - **Direkteki figürler:** "biri insan başını tutuyor gibi" ifadesi genel bilgimden; sayfayı açıp denetleyemedim.
 - **Tekne sayısı ve hacmi:** eski notta altı tekne ve en çok 160 litre yazıyor, bir DAI sayfasının özeti 200 litreye kadar diyor. Karta sayı yazmadım.
 - **Ceylan avının mevsimi:** asıl çalışma Lang ve diğerleri 2013; yalnızca künyesine ulaştım, bilgiyi 2019 yazısının özetinden aldım.
+
+## 11. v0.9 "Cila" için eklenenler
+
+Yeni bilgi taşı yok. Kuşak değişiminde halkadaki yaşlı bir taşın çatlayıp yerini yeni taşa bırakması **canlandırmadır**. Dayanabileceği tek şey genel bir gözlem: arama sonuçlarının özetine göre Schönicke'nin terk edilme üzerine çalışması, tepede yapıların sürekli onarıldığını ve malzemenin yeniden kullanıldığını anlatıyor. Halkadaki tek bir dikilitaşın sökülüp yerine yenisinin dikildiğini doğrulayan bir kaynak bulamadım. Bunun için bakılacak yer, Haklay ve Gopher'in yapı geçmişi incelemesi ([Cambridge, 2020](https://doi.org/10.1017/S0959774319000660)) ile Schmidt'in kazı raporları.
+
+Köylülerin yaşlanması, yerlerini alanların adları ve sözleri de bütünüyle bizim.

@@ -1,0 +1,13 @@
+// Styles of accessibility: larger words, high contrast, less motion, and the page where they are chosen.
+export const ACCESS_CSS = `
+.gt[data-text=large]{--fs:1.15;--zs:1.15}.gt[data-text=huge]{--fs:1.32;--zs:1.32}.gt.touchy[data-text]{--zs:1}
+.gt:not(.touchy) .clock,.gt:not(.touchy) .vit,.gt:not(.touchy) .gear,.prompt .ring{zoom:var(--zs,1);--fs:1}.gt.touchy .clock,.gt.touchy .slot,.gt.touchy .v,.tb,.cell .q,.slot .q{--fs:1}.compass{height:calc(50px*var(--zs,1))}.gt[data-text]:not([data-text=normal]):not(.touchy) .todo{max-width:min(420px,34vw)}.gt.touchy[data-text]:not([data-text=normal]) .todo{--fs:1.1}.title .opts,.title .sub{--fs:1}.gt[data-text]:not([data-text=normal]) .tabs{flex-wrap:wrap}.gt[data-text]:not([data-text=normal]) .pbody>*{min-width:0}.gt[data-text]:not([data-text=normal]) .toasts{width:min(520px,60vw)}
+.gt:not(.touchy) .guide{top:calc(var(--pad) + var(--st) + 122px*var(--zs,1))}.gt[data-text=large]:not(.touchy) .guide{width:min(366px,34vw)}.gt[data-text=huge]:not(.touchy) .guide{width:min(420px,38vw)}
+.gt.hc{--ink:#120b06;--ink2:#2c1f13;--red:#651304;--bone:#fffaf0;--bone2:#f4ebd8}.gt.hc .soft{color:var(--ink2)}
+.gt.hc .todo,.gt.hc .guide,.gt.hc .prompt .tx,.gt.hc .toast,.gt.hc .compass,.gt.hc .compass .place,.gt.hc .banner,.gt.hc .heavy,.gt.hc .v .tag,.gt.hc .seq p,.gt.hc .drive,.gt.hc .mnote,.gt.hc .jline,.gt.hc .jhead,.gt.hc .lookhint,.gt.hc .movehint,.gt.hc .scr .head{background-color:rgba(14,9,5,.88);border-radius:9px}
+.gt.hc .panel .scroll,.gt.hc .talk .scroll,.gt.hc .vil .scroll,.gt.hc .turn .scroll{background-color:rgba(250,243,226,.62);border-radius:8px}.gt.hc .groove{outline:1.5px solid rgba(30,20,12,.75)}.gt.hc .hud .groove{outline-color:rgba(255,250,240,.7)}.gt.hc .btn,.gt.hc .cell,.gt.hc .row[aria-pressed=true],.gt.hc .tb{outline:2px solid var(--ink);outline-offset:-2px;border-radius:10px}.gt.hc :focus-visible{outline:4px solid #b3230a;outline-offset:1px}
+.gt.calm *,.gt.calm *::before,.gt.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.acc{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:4px 20px;align-items:center}.acc>span{font-size:17px}.acc>p{grid-column:2;font-size:14.5px;line-height:1.32;margin:-4px 0 8px}.akeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 20px;margin:8px 0 12px}.akeys>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.akeys .btn{min-width:74px}.akeys .btn.wait{--bg:var(--ochre2);color:var(--bone)}
+@media (max-height:480px){.gt .title .menu button.item{min-height:36px}}
+@media (max-width:760px){.acc{grid-template-columns:1fr;gap:2px}.acc>p{grid-column:1;margin:0 0 10px}.acc>.seg{margin-bottom:6px}}
+`;

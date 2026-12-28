@@ -4,15 +4,17 @@ import { polyPath, strokePath } from './figures.js';
 import { canvas, hash, maskOf, PIG, pigment, rub, tablet } from './stone.js';
 import { VILLAGER_DEFS } from '../people/villagers.js';
 import { RESIDENTS } from '../data/network.js';
-import { LOOKS } from '../people/looks.js';
+import { lookOf } from '../people/looks.js';
+import { kin } from '../data/kin.js';
+import { lang } from './strings.js';
 
 /** what a role holds up beside the head */
 export const ROLE_SIGN = { hunter: 'bow', forager: 'basket', carver: 'hammer', hideworker: 'hideSign', grinder: 'quern', storyteller: 'moon', firekeeper: 'flame', child: 'feather' };
 const SKIN = [178, 104, 68], SHADE = [122, 48, 28], LINE = [44, 30, 22], WHITE = [240, 230, 208], GREY = [134, 122, 106];
 const CLOTH = [[150, 104, 58], [176, 132, 74], [128, 84, 50], [188, 150, 96]];
-export function traitsOf(id) {
-  const d = VILLAGER_DEFS.find((v) => v.id === id) || RESIDENTS.find((v) => v.id === id) || { id, role: 'child', age: 'adult', sex: 'm' }, l = LOOKS?.[id] || {}, n = (+String(id).slice(1) || 1) + ({ k: 14, s: 31, c: 46 }[String(id)[0]] || 0);
-  return { id, n, role: d.role, age: d.age, sex: d.sex, hair: l.hair || (d.sex === 'f' ? 'braid' : 'short'), beard: d.sex === 'm' && d.age !== 'child' ? l.beard ?? .5 : 0, necklace: !!l.necklace, band: !!l.band, pelt: !!l.pelt, paint: l.paint || null, top: l.top || 'tunic', sign: id === 'v12' ? 'lizard' : ROLE_SIGN[d.role] || 'hand' };
+export function traitsOf(id, gen = lang.gen || 1) {
+  const d = VILLAGER_DEFS.find((v) => v.id === id) || RESIDENTS.find((v) => v.id === id) || { id, role: 'child', age: 'adult', sex: 'm' }, l = lookOf(id, gen) || {}, K = kin(id, gen), turn = d.role === 'child' && /^v/.test(id) ? gen - 1 : K.turn, n = turn * 7 + (+String(id).slice(1) || 1) + ({ k: 14, s: 31, c: 46 }[String(id)[0]] || 0);
+  return { id, n, gen: turn + '.' + K.age, grey: d.age === 'adult' && gen > 1 ? K.age * .36 : 0, role: d.role, age: d.age, sex: d.sex, hair: l.hair || (d.sex === 'f' ? 'braid' : 'short'), beard: d.sex === 'm' && d.age !== 'child' ? l.beard ?? .5 : 0, necklace: !!l.necklace, band: !!l.band, pelt: !!l.pelt, paint: l.paint || null, top: l.top || 'tunic', sign: id === 'v12' ? 'lizard' : ROLE_SIGN[d.role] || 'hand' };
 }
 export const CROP = { bust: [0, 0, 100, 124], face: [22, 13, 78, 77] };
 // how a mood moves the face: brow height/slant (left, right), eyes, look aside, mouth curve, width, skew
@@ -23,7 +25,7 @@ const MOOD = {
 const cache = new Map();
 /** -> canvas. o: {w, crop:'bust'|'face', mood, ground:true, sign:true} */
 export function portrait(who, o = {}) {
-  const T = typeof who === 'string' ? traitsOf(who) : who, w = Math.round(o.w || 200), key = [T.id, w, o.crop, o.mood, o.ground, o.sign].join(); if (cache.has(key)) return cache.get(key);
+  const T = typeof who === 'string' ? traitsOf(who, o.gen) : who, w = Math.round(o.w || 200), key = [T.id, T.gen, w, o.crop, o.mood, o.ground, o.sign].join(); if (cache.has(key)) return cache.get(key);
   if (cache.size > 160) cache.clear(); const c = paint(T, w, o); cache.set(key, c); return c;
 }
 function paint(T, W, { crop = 'bust', mood = 'calm', ground = true, sign = true }) {
@@ -36,7 +38,7 @@ function paint(T, W, { crop = 'bust', mood = 'calm', ground = true, sign = true 
   const cx = 50, cy = kid ? 54 : old ? 48 : 45, rx = kid ? 16 : fem ? 14.6 : 15.6, ry = kid ? 17.6 : fem ? 20 : 21, sy = kid ? 95 : old ? 90 : 86, sw = kid ? 25 : fem ? 31 : old ? 34 : 38, eye = cy + (kid ? 3 : 1), nose = cy + ry * .47, mouth = cy + ry * .68;
   const jaw = kid ? .9 : fem ? .72 : old ? .74 : .86, face = [[cx, cy - ry], [cx + rx * .72, cy - ry * .8], [cx + rx, cy - ry * .2], [cx + rx * .97, cy + ry * .3], [cx + rx * jaw * .82, cy + ry * .78], [cx + rx * .3, cy + ry * 1.03], [cx - rx * .3, cy + ry * 1.03], [cx - rx * jaw * .82, cy + ry * .78], [cx - rx * .97, cy + ry * .3], [cx - rx, cy - ry * .2], [cx - rx * .72, cy - ry * .8]];
   const body = [[cx - 9, sy - 12], [cx - sw * .6, sy - 5], [cx - sw * .95, sy + 4], [cx - sw * 1.06, sy + 22], [cx - sw * 1.1, 134], [cx + sw * 1.1, 134], [cx + sw * 1.06, sy + 22], [cx + sw * .95, sy + 4], [cx + sw * .6, sy - 5], [cx + 9, sy - 12]];
-  const hairCol = old ? GREY : LINE, cloth = CLOTH[T.n % 4], side = -tn; // the sign stands on the side the face is turned from
+  const hairCol = old ? GREY : T.grey ? LINE.map((v, i) => Math.round(v + (GREY[i] - v) * T.grey)) : LINE, cloth = CLOTH[T.n % 4], side = -tn; // the sign stands on the side the face is turned from
   // breath of sprayed yellow earth around the head, as around the hand prints in caves
   lay(PIG.yellow, (q) => { for (let i = 0; i < 260; i++) { const a = R(i) * 6.283, r = 1 + Math.pow(R(i + 400), 1.7) * .62; dot(q, cx + Math.cos(a) * (rx + 7) * r, cy + Math.sin(a) * (ry + 6) * r, .5 + R(i + 800) * 1.3); } }, { a: .34, dry: .5, clip: (q) => q.rect(7, 7, 86, 110) });
   if (sign) { const z = T.sign === 'bow' ? 40 : 29, x = side > 0 ? 94 - z : 6, y = T.sign === 'bow' ? 9 : 10; g.drawImage(pigment(T.sign, Math.max(24, z * k), PIG.ochre, { dry: .3, flip: side > 0 ? 1 : -1 }), (x - B[0]) * k, (y - B[1]) * k, z * k, z * k); }

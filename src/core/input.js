@@ -1,7 +1,7 @@
 // Keyboard, mouse, pointer lock and touch -> one plain state object.
 export class Input {
   constructor(canvas) {
-    this.c = canvas; this.keys = new Set(); this.pressed = new Set(); this.dx = 0; this.dy = 0; this.wheel = 0; this.aim = false; this.fire = false; this.enabled = false; this.locked = false; this.sens = 1; this.invert = false; this.drag = false; this.touch = null;
+    this.c = canvas; this.keys = new Set(); this.pressed = new Set(); this.dx = 0; this.dy = 0; this.wheel = 0; this.aim = false; this.fire = false; this.enabled = false; this.locked = false; this.sens = 1; this.invert = false; this.drag = false; this.touch = null; this.tap = false; this.off();
     addEventListener('keydown', (e) => { if (e.repeat) return; if (!this.enabled) return; const t = e.target; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; this.keys.add(e.code); this.pressed.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.clear());
@@ -14,7 +14,9 @@ export class Input {
   }
   lock() { try { const p = this.c.requestPointerLock?.(); p?.catch?.(() => { this.noLock = true; }); } catch { this.noLock = true; } }
   unlock() { if (this.locked) { this.releasing = true; document.exitPointerLock?.(); } }
-  clear() { this.keys.clear(); this.pressed.clear(); this.aim = this.fire = this.drag = false; this.dx = this.dy = this.wheel = 0; }
+  clear() { this.keys.clear(); this.pressed.clear(); this.aim = this.fire = this.drag = false; this.dx = this.dy = this.wheel = 0; this.off(); }
+  /** pressing once instead of holding: what is switched on */
+  off() { this.on = { interact: false, run: false, sneak: false }; this.was = { interact: false, run: false, sneak: false }; }
   setEnabled(b) { if (this.enabled === b) return; this.enabled = b; this.clear(); }
   down(...c) { return c.some((k) => this.keys.has(k)); }
   hit(...c) { return c.some((k) => this.pressed.has(k)); }
@@ -25,6 +27,7 @@ export class Input {
     out.lookX = this.dx * 0.0023 * this.sens; out.lookY = this.dy * 0.0021 * this.sens * (this.invert ? -1 : 1);
     out.run = this.down('ShiftLeft', 'ShiftRight'); out.sneak = this.down('KeyC', 'ControlLeft'); out.interact = this.down('KeyE'); out.aim = this.aim; out.fire = this.fire; out.wheel = this.wheel;
     if (t && this.enabled) { x += t.x || 0; y += -(t.y || 0); out.run ||= !!t.run; out.sneak ||= !!t.sneak; out.interact ||= !!t.interact; out.aim ||= !!t.aim; out.fire ||= !!t.fire; out.lookX += (t.lookDX || 0) * 0.005 * this.sens; out.lookY += (t.lookDY || 0) * 0.0045 * this.sens; t.lookDX = t.lookDY = 0; }
+    if (this.tap) { const O = this.on, W = this.was, keys = { interact: out.interact, run: this.down('ShiftLeft', 'ShiftRight'), sneak: this.down('KeyC', 'ControlLeft') }; for (const k in keys) { if (keys[k] && !W[k]) { O[k] = !O[k]; if (O[k] && k === 'run') O.sneak = false; if (O[k] && k === 'sneak') O.run = false; } W[k] = keys[k]; } if (x || y) O.interact = false; out.interact = O.interact; out.run = O.run || !!t?.run; out.sneak = O.sneak || !!t?.sneak; }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } out.x = x; out.y = y; this.dx = this.dy = this.wheel = 0; return out;
   }
   endFrame() { this.pressed.clear(); }

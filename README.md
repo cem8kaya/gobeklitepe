@@ -2,15 +2,17 @@
 
 MÖ 9500 dolaylarında, Göbeklitepe benzeri bir yerleşimde geçen üç boyutlu hayatta kalma ve günlük yaşam oyunu. Tarayıcıda çalışır, Türkçe ve İngilizcedir. Müzik yoktur, yalnızca doğanın ve el işinin sesi duyulur.
 
-Sürüm: **v0.5.2**. [English below](#english).
+Sürüm: **v0.9.0**. [English below](#english).
 
 Bir mevsim seçerek başlarsın; altı günde bir mevsim döner. Yaz, sonbahar, kış ve ilkbahar aynı yaşamda birbirini izler, yıl tamamlanınca yaşam öğrettiğin çocuklardan biriyle sürebilir.
 
 İlk kez oynuyorsan yaşam başlarken **Bana yolu göster** seçeneğine bas: rehber yürümeyi, ateşi, suyu, toplamayı ve alet yapmayı oyunun içinde adım adım gösterir. Yardım sayfasından (H) yeniden açılır.
 
+Yazı boyutu, karşıtlık, az hareket, zamanlama yardımı ve tuş değiştirme **Erişilebilirlik** sayfasındadır (başlıkta ve molada). Moladaki **Akıcılığı ölç** oyunun cihazında ne kadar akıcı çalıştığını söyler.
+
 ## Çalıştırma
 
-`dist/index.html` tek dosyadır. Ağ bağlantısı, kütüphane ya da sunucu istemez; tarayıcıda açman ya da sitene olduğu gibi koyman yeter. WebGL 2 gerekir.
+`dist/index.html` tek dosyadır. Ağ bağlantısı, kütüphane ya da sunucu istemez; tarayıcıda açman ya da sitene olduğu gibi koyman yeter. Derleme yanına `dist/tanitim/` tanıtım sayfasını da koyar; istersen o klasörü de sitene ekle. WebGL 2 gerekir.
 
 Kaynaktan derlemek için Node.js 20.11 ya da üstü gerekir:
 
@@ -54,6 +56,7 @@ Telefonda ve tablette ekrandaki denetimler kullanılır. Geri kaydırmak önce a
 | `src/audio` | kodla üretilen doğal sesler |
 | `src/ui`, `src/data` | arayüz, mini oyunlar, eşya ve tarif listeleri, metinler |
 | `docs` | [modül kılavuzu](docs/MODULLER.md), [araştırma notu](docs/ARASTIRMA.md), `credits` kaynak kayıtları |
+| `site` | tanıtım sayfası ve görüntüleri |
 | `tests`, `tools` | testler, derleme ve deneme araçları |
 
 Sürüm geçmişi, bilinen eksikler ve plan: [GELISTIRME.md](GELISTIRME.md)
@@ -70,9 +73,9 @@ Sürüm geçmişi, bilinen eksikler ve plan: [GELISTIRME.md](GELISTIRME.md)
 
 ## English
 
-A 3D survival and daily-life game set at a Göbeklitepe-like settlement around 9500 BCE. Runs in the browser, in Turkish and English. No music, only the sounds of nature and handwork. You choose the season you begin in; every six days it turns, and once the year is complete the life can go on with one of the children you taught. New here? Choose **Show me the way** when a life begins; the help page (H) opens the guide again.
+A 3D survival and daily-life game set at a Göbeklitepe-like settlement around 9500 BCE. Runs in the browser, in Turkish and English. No music, only the sounds of nature and handwork. You choose the season you begin in; every six days it turns, and once the year is complete the life can go on with one of the children you taught. New here? Choose **Show me the way** when a life begins; the help page (H) opens the guide again. **Accessibility** (title and pause) sets the size of the words, contrast, motion, help with timing and the keys; the pause screen can measure the frame rate.
 
-**Run it.** `dist/index.html` is one self-contained file: open it, or put it on any static host. Needs WebGL 2. To build from source (Node.js 20.11 or later): `npm ci`, `npm test`, `npm run build`. The browser tools also need Playwright: `npm install --no-save playwright && npx playwright install chromium`, then `npm run play`.
+**Run it.** `dist/index.html` is one self-contained file: open it, or put it on any static host. The build also writes `dist/tanitim/`, a page that introduces the game. Needs WebGL 2. To build from source (Node.js 20.11 or later): `npm ci`, `npm test`, `npm run build`. The browser tools also need Playwright: `npm install --no-save playwright && npx playwright install chromium`, then `npm run play`.
 
 **Controls.** WASD walk, Shift run, C sneak, E interact (hold), right mouse aim, left mouse shoot or thrust, 1 bow, 2 spear, 3 torch, 4 empty hand, F eat and drink, I items, U craft, J memory, K community, M map, V camera, P frame rate, G skip a step of the guide, H help, Esc pause. On phones, use the controls on the screen.
 

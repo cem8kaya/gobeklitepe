@@ -1,4 +1,8 @@
 // How each person looks. Skin/hair tones: varied warm browns and olives of south-west Asia; clothes are hide, fur and fibre. Keys: v = home, k = Karahantepe, s = Sayburc, c = Cakmaktepe.
+import { kin } from '../data/kin.js';
+import { VILLAGER_DEFS } from './villagers.js';
+import { RESIDENTS } from '../data/network.js';
+const ELDERS = new Set([...VILLAGER_DEFS, ...RESIDENTS].filter((d) => d.age === 'elder').map((d) => d.id));
 export const PLAYER_LOOK = { id: 'player', sex: 'm', age: 'adult', scale: 1.0, seed: 3, girth: 1.0, muscle: 1.02, skin: '#9c7356', cloth: '#85643f', skirtCol: '#7c5b3a', top: 'tunic', hair: 'short', hairCol: '#2a1d15', beard: 0.25, stubble: 0.5, skirt: 0.51, beltCol: '#4d3323', pelt: true, pattern: 0, necklace: false, fur: '#5e4a37', face: { nose: 1.0, jaw: 1.02 } };
 /** v0.5: the child who has grown up and is now the player. Keys: which of the two children */
 export const HEIR_LOOKS = {
@@ -41,3 +45,18 @@ export const LOOKS = {
   c10: { mood: [0.4, 0.25, -0.1], scale: 0.89, seed: 55, girth: 1.0, skin: '#875f46', cloth: '#574331', skirtCol: '#6a523b', top: 'sleeve', sleeve: 0.25, hair: 'bun', hairCol: '#9b9389', band: true, bandCol: '#6b4630', skirt: 0.32, beltCol: '#4a3324', necklace: true, beads: 'bone', strings: 2, paint: 'chin', cape: true, cloakLen: 0.80, tools: ['stick', 'staff', 'bundle', 'food'], fur: '#6d5f4e', face: { nose: 1.1, len: 0.3, cheek: 1.1 } },
   c11: { mood: [0.55, 0.5, -0.3], scale: 0.70, seed: 56, skin: '#9d7252', cloth: '#745639', top: 'vneck', hair: 'braids', hairCol: '#24170f', skirt: 0.47, beltCol: '#4d3525', fringe: 26, necklace: true, beads: 'bone', feathers: 1, tools: ['food', 'stick'], fur: '#6f5a42', face: {} },
 };
+
+// ---------------------------------------------------------------- the years (data/kin.js)
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+const STYLES = { f: ['braids', 'bun', 'long', 'braid'], m: ['short', 'long', 'braid', 'short'], v11: ['braids', 'long', 'bun'], v12: ['short', 'long', 'braid'] }, WOMEN = new Set(['v2', 'v3', 'v7', 'v8', 'v9', 'v11']), KIDS = new Set(['v11', 'v12']);
+/** somebody else in the same place: the same trade and tools, another face */
+function other(id, L, n) {
+  const kid = KIDS.has(id), S = STYLES[kid ? id : WOMEN.has(id) ? 'f' : 'm'], h = Math.sin((L.seed || 1) * 12.9898 + n * 78.233) * 43758.5453, r = h - Math.floor(h), at = Math.max(0, S.indexOf(L.hair)), f = L.face || {};
+  return { ...L, seed: (L.seed || 1) + n * 101, hair: L.hair === 'thin' ? 'long' : S[(at + n) % S.length], hairCol: mix(L.hairCol, n % 2 ? '#3a2a1f' : '#1b130e', L.hair === 'thin' ? 0.1 : 0.55), skin: mix(L.skin, n % 2 ? '#a87f60' : '#7b5740', 0.4), cloth: mix(L.cloth, n % 2 ? '#a38a63' : '#5c4532', 0.4), scale: (L.scale || 1) * (0.975 + 0.05 * r), girth: (L.girth || 1) * (0.96 + 0.09 * r), band: !kid && n % 2 ? !L.band : L.band, bandCol: L.bandCol || '#8b4a30', ...(L.beard && { beard: Math.max(0.15, L.beard * (0.6 + 0.7 * r)) }), face: { ...f, nose: (f.nose || 1) * (1.08 - 0.16 * r), jaw: (f.jaw || 1) * (0.95 + 0.1 * r), len: 1 - (f.len ?? 0.5) } };
+}
+/** how somebody looks in generation gen: grown villagers go grey, elders white, and those who followed have a face of their own */
+export function lookOf(id, gen = 1) {
+  const L = LOOKS[id]; if (!L || gen < 2) return L; const K = kin(id, gen), turn = KIDS.has(id) ? gen - 1 : K.turn, M = turn ? other(id, L, turn) : { ...L }; if (KIDS.has(id) || /^(s12|c11)$/.test(id)) return M;
+  const elder = ELDERS.has(id), k = K.age; if (!k) return M; if (elder) return { ...M, hairCol: mix(M.hairCol, '#d2cbc0', 0.32 * k), scale: M.scale * (1 - 0.008 * k) };
+  return { ...M, hairCol: mix(M.hairCol, '#948c81', 0.2 * k), grey: Math.min(0.9, (M.grey || 0) + 0.22 * k), ...(M.beard && { beard: M.beard * (1 + 0.12 * k), beardGrey: Math.min(0.95, (M.beardGrey || 0) + 0.28 * k) }) };
+}
